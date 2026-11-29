@@ -206,7 +206,6 @@ export function ScrollFilm({
       if (endId && a && a.getAttribute('href')?.split('#')[1] === endId) {
         if (new URL(a.href).pathname !== location.pathname) return;
         e.preventDefault();
-        history.replaceState(null, '', `#${endId}`);
         toEnd(true);
         return;
       }
@@ -225,7 +224,12 @@ export function ScrollFilm({
     };
 
     measure();
-    if (endId && location.hash === `#${endId}`) toEnd(false);
+    // Opened at #endId: go to the end, then drop the anchor, so that coming back to this page
+    // (the Back button) restores the place the visitor left, not the anchor (ADR 0022).
+    if (endId && location.hash === `#${endId}`) {
+      toEnd(false);
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
     document.addEventListener('click', onClick);
     io.observe(el);
     ro.observe(el);

@@ -1,27 +1,51 @@
 /* ==========================================================================
-   The work boxes (homepage concepts round 5, option B in D)
+   The work boxes (homepage concepts round 5, option B in D; one frame since ADR 0022)
 
-   Each box is a project's world with a device in it; the device shows the product's real main
+   Each box is one dark frame with a device in it; the device shows the product's real main
    screen, rebuilt from its code with made-up data. A screen is 40em by 25em and its em is 2.5%
    of the screen's width, so it scales like a picture and stays sharp. The loops run for 8 s
-   and only while the boxes are on screen: at the film's end, in the pause tray, in the dock's
-   work pop-up, or without JavaScript. With reduced motion each screen holds its first state.
+   and only while the boxes are on screen: at the film's end, in the dock's work pop-up, or
+   without JavaScript. With reduced motion each screen holds its first state.
    ========================================================================== */
 
+/* A row of boxes, one per project: in one line from a tablet up; on a phone, a row that scrolls
+   sideways, with the next box showing at the edge. */
 .wb-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: 44%;
   gap: 0.5rem;
   min-height: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
+.wb-row::-webkit-scrollbar {
+  display: none;
+}
+/* One dark frame for every project (ADR 0022); the project's colour is only light in it. */
 .wb {
+  --acc: var(--color-mist-100);
   position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
   aspect-ratio: 3 / 4;
-  border-radius: 8px;
+  scroll-snap-align: start;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 14px;
   overflow: hidden;
+  background:
+    radial-gradient(
+      70% 60% at 50% 50%,
+      color-mix(in oklab, var(--acc) 22%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(var(--color-ink-850), var(--color-ink-950));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.8);
+  color: var(--color-mist-100);
   text-decoration: none;
   transition:
     translate 0.25s,
@@ -30,56 +54,44 @@
 .wb:hover {
   translate: 0 -3px;
 }
-.wb.crusher {
-  background: radial-gradient(130% 85% at 50% 115%, #3b2516, var(--color-basalt-950) 68%);
-  color: var(--color-stone-100);
-  border: 1px solid var(--color-stone-600);
+:is(.wb, .wbar-item, .wbar-card).crusher {
+  --acc: var(--color-signal);
 }
-.wb.clinic {
-  background: radial-gradient(130% 85% at 50% 115%, #d2ece7, var(--color-chalk-50) 68%);
-  color: var(--color-basalt-900);
-  border: 1px solid var(--color-chalk-200);
+:is(.wb, .wbar-item, .wbar-card).clinic {
+  --acc: var(--color-clinic);
+}
+:is(.wb, .wbar-item, .wbar-card).shelf {
+  --acc: var(--color-shelf-amber);
 }
 .wb-stage {
   position: relative;
   container-type: size;
   overflow: hidden;
 }
-.wb-world {
-  position: absolute;
-  inset: -4% -6% 10%;
-  opacity: 0.4;
-}
-.wb.clinic .wb-world {
-  opacity: 0.45;
-}
-.wb-desk {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 15cqb;
-}
-.wb.crusher .wb-desk {
-  background: linear-gradient(#2b221a, #17120e);
-  border-top: 1px solid #45382c;
-}
-.wb.clinic .wb-desk {
-  background: linear-gradient(#e6eeec, #d3dedb);
-  border-top: 1px solid #c4d0cd;
-}
 .wb-device {
   position: absolute;
   left: 50%;
-  bottom: 7cqb;
-  translate: -50% 0;
+  top: 50%;
+  translate: -50% -50%;
   width: min(86cqi, 119cqb);
   display: grid;
   justify-items: center;
 }
 .wb-device.monitor {
   width: min(82cqi, 111cqb);
-  bottom: 6cqb;
+}
+.wb-device.phone {
+  width: min(40cqi, 37cqb);
+}
+/* A soft shadow under the device, so it stands on something. */
+.wb-device::after {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 100%;
+  height: 8cqb;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
 }
 .wb-screen {
   display: block;
@@ -97,8 +109,8 @@
   border-radius: 0.4rem;
   background: #1b1f27;
   box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.1),
-    0 1rem 2rem -0.8rem rgb(20 40 60 / 0.35);
+    0 0 0 1px rgb(255 255 255 / 0.08),
+    0 1rem 2rem -0.8rem rgb(0 0 0 / 0.6);
 }
 .wb-base {
   position: relative;
@@ -141,21 +153,14 @@
   align-items: baseline;
   gap: 0.1rem 0.6rem;
   padding: 0.5rem 0.7rem 0.6rem;
-}
-.wb.crusher .wb-cap {
-  background: var(--color-basalt-900);
-  border-top: 1px solid var(--color-stone-600);
-}
-.wb.clinic .wb-cap {
-  background: #fff;
-  border-top: 1px solid var(--color-chalk-200);
+  border-top: 1px solid rgb(255 255 255 / 0.07);
 }
 .wb-tag {
   flex-basis: 100%;
   font: 400 0.625rem var(--font-sans);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.75;
+  color: var(--color-mist-400);
 }
 .wb-name {
   font: italic 300 1.35rem / 1 var(--font-display);
@@ -165,12 +170,15 @@
 .wb-go {
   margin-left: auto;
   font: 400 0.75rem var(--font-sans);
+  color: var(--acc);
 }
-.wb.crusher .wb-go {
-  color: var(--color-signal);
-}
-.wb.clinic .wb-go {
-  color: var(--color-clinic-700);
+/* What the project is, so a visitor can choose. */
+.wb-line {
+  flex-basis: 100%;
+  margin-top: 0.15rem;
+  font: 400 0.6875rem / 1.35 var(--font-sans);
+  color: var(--color-mist-400);
+  text-wrap: pretty;
 }
 .wb:hover .wb-go {
   text-decoration: underline;
@@ -183,12 +191,14 @@
   font: 400 0.5625rem var(--font-sans);
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  opacity: 0.6;
+  color: var(--color-mist-400);
 }
 
 @media (min-width: 48rem) {
   .wb-row {
+    grid-auto-columns: minmax(0, 1fr);
     gap: 1rem;
+    overflow: visible;
   }
   .wb {
     aspect-ratio: 16 / 11;
@@ -202,6 +212,9 @@
   .wb-name {
     font-size: clamp(1.1rem, 1.6vw, 1.5rem);
   }
+  .wb-line {
+    font-size: 0.8125rem;
+  }
 }
 
 /* In the film, the boxes fill the space the film gives them. */
@@ -212,9 +225,12 @@
   .js .hf .wb {
     aspect-ratio: auto;
   }
-  /* The data has arrived: the boxes glow once, softly. */
+  /* The data has arrived: each box glows once, softly, in its project's colour. */
   .js .hf[data-end] .wb {
-    box-shadow: 0 0 2.2rem -0.6rem color-mix(in oklab, var(--pulse) 55%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 0 2.4rem -0.8rem color-mix(in oklab, var(--acc) 60%, transparent),
+      0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.8);
     transition:
       translate 0.25s,
       box-shadow 1s 0.6s;
@@ -1384,78 +1400,78 @@
 
 /* ---------- The loops ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .wb {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .wb {
     --loop: 8s;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .wb :is(.wb-a12, .wb-b12) {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .wb :is(.wb-a12, .wb-b12) {
     animation: wb-a12 var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .wb .wb-b12 {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .wb .wb-b12 {
     animation-name: wb-b12;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .wb :is(.wb-a37, .wb-b37) {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .wb :is(.wb-a37, .wb-b37) {
     animation: wb-a37 var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .wb .wb-b37 {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .wb .wb-b37 {
     animation-name: wb-b37;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .wb :is(.wb-a50, .wb-b50) {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .wb :is(.wb-a50, .wb-b50) {
     animation: wb-a50 var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .wb .wb-b50 {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .wb .wb-b50 {
     animation-name: wb-b50;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .wb :is(.wb-a62, .wb-b62) {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .wb :is(.wb-a62, .wb-b62) {
     animation: wb-a62 var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .wb .wb-b62 {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .wb .wb-b62 {
     animation-name: wb-b62;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .wb :is(.wb-gap-a, .wb-gap-b) {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .wb :is(.wb-gap-a, .wb-gap-b) {
     animation: wb-gap-a var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .wb .wb-gap-b {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .wb .wb-gap-b {
     animation-name: wb-gap-b;
   }
 
   /* Crusher: a truck arrives on the scale, its exit weight comes in live, then it is priced. */
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .cr-card.live {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .cr-card.live {
     animation: cr-live var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .cr-kg {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .cr-kg {
     animation: cr-kg var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .cr-scale i,
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .cr-chip.live i {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .cr-scale i,
+  :is(:root:not(.js), .hf[data-end], .work-pop) .cr-chip.live i {
     animation: wb-blink 0.8s steps(2) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .cr-press {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .cr-press {
     animation: cr-press var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .cr-glow {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .cr-glow {
     animation: cr-glow var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .cr-cursor {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .cr-cursor {
     animation: cr-cursor var(--loop) infinite;
   }
 
   /* Clinic: a visit is completed and billed on WhatsApp, then the queue moves on. */
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .cx-press.p12 {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .cx-press.p12 {
     animation: cx-p12 var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .cx-press.p37 {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .cx-press.p37 {
     animation: cx-p37 var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .cx-press.p62 {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .cx-press.p62 {
     animation: cx-p62 var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .cx-done {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .cx-done {
     animation: cx-done var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .cx-toast {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .cx-toast {
     animation: cx-toast var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .hf[data-paused], .work-pop) .cx-cursor {
+  :is(:root:not(.js), .hf[data-end], .work-pop) .cx-cursor {
     animation: cx-cursor var(--loop) infinite;
   }
 }

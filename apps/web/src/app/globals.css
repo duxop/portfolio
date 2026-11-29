@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './film.css';
 @import './work-boxes.css';
+@import './work-bar.css';
 @import './world.css';
 
 @theme {

@@ -4,6 +4,7 @@ import { HomeFilm } from '@/components/home/home-film';
 import { Contact } from '@/components/sections/contact';
 import { HowIWork } from '@/components/sections/how-i-work';
 import { ProofStrip } from '@/components/sections/proof-strip';
+import { WorkBar } from '@/components/work-bar';
 
 export default function Home() {
   return (
@@ -15,6 +16,7 @@ export default function Home() {
         <HowIWork />
         <Contact />
       </main>
+      <WorkBar />
       <SiteFooter />
     </>
   );

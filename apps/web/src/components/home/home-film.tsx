@@ -2,12 +2,12 @@ import type { CSSProperties } from 'react';
 import { ScrollFilm } from '@/components/film/scroll-film';
 import { WorkBoxes } from '@/components/home/work-boxes';
 import { ResumeLink } from '@/components/resume-link';
-import { homeFilm, stack } from '@/content/home';
+import { homeFilm, projects, stack } from '@/content/home';
 import { type TechSlug, techIcons } from '@/content/tech-icons';
 import { seeded } from '@/lib/keyframes';
 
 // The home film (ADR 0015, homepage concepts round 5): a business process is read, modelled,
-// built, shipped and run, and the film ends on the stack, its data pouring into the two projects.
+// built, shipped and run, and the film ends on the stack, its data pouring into the projects.
 //
 // One clock. Every object has its own windows of time (data-tl, written below in seconds of
 // autoplay), so something changes about every second and scrolling plays it both ways. Where
@@ -389,15 +389,20 @@ export function HomeFilm() {
         ))}
       </div>
 
-      <div className="hf-works" data-tl={tl({ in: [31.8, 33], pour: [31.3, 32.3] })}>
+      <div
+        className="hf-works"
+        data-at={at(31.8)}
+        data-tl={tl({ in: [31.8, 33], pour: [31.3, 32.3] })}
+      >
         <span id="work" className="film-end" />
-        <span className="hf-pour" aria-hidden="true">
-          <i />
-          <i />
+        <span className="hf-pour" aria-hidden="true" style={{ '--n': projects.length } as Vars}>
+          {projects.map((p, k) => (
+            <i key={p.slug} style={{ '--k': k } as Vars} />
+          ))}
         </span>
         <p className="hf-works-label">
           <span>{work.label}</span>
-          <span className="hf-hint"> · {work.hint}</span>
+          <span className="hf-hint">{work.hint}</span>
         </p>
         <WorkBoxes />
       </div>

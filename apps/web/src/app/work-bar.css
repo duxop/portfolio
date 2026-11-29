@@ -1,0 +1,294 @@
+/* ==========================================================================
+   The work bar (ADR 0022)
+
+   A glass pill at the foot of the screen with each project's name. It opens into a tray with a
+   card per project: its real screen, its status, its name and one line. Hover or keyboard focus
+   opens it on a desktop; a tap opens it as a popover (work-bar.tsx). Like the work boxes it is
+   always on the home palette. Phone first; the desktop layout from 40rem.
+   ========================================================================== */
+
+.wbar {
+  position: fixed;
+  z-index: 40;
+  left: 0;
+  right: 0;
+  bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--color-mist-100);
+  transition:
+    opacity 0.25s 0.55s,
+    visibility 0s 0.55s;
+}
+/* While the film's work boxes are up, the capsule has become them (work-morph.tsx): it goes at
+   once, and comes back as their shapes land in it. */
+:root[data-boxes] .wbar {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.1s,
+    visibility 0s 0.1s;
+}
+/* On the way back, copies of the boxes shrink into the capsule (work-morph.tsx). */
+.wbar-copy {
+  position: fixed;
+  z-index: 39;
+  margin: 0;
+  pointer-events: none;
+}
+/* The capsule's shapes on their way to and from the boxes: the capsule's own glass. */
+.wbar-shape {
+  position: fixed;
+  z-index: 39;
+  pointer-events: none;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: color-mix(in oklab, var(--color-ink-900) 60%, transparent);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 0.75rem 2rem -0.75rem rgb(0 0 0 / 0.7);
+}
+
+.wbar-pill {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  height: 2.75rem;
+  padding: 0 1rem 0 1.2rem;
+  cursor: pointer;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-ink-900) 60%, transparent);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 0.75rem 2rem -0.75rem rgb(0 0 0 / 0.7);
+  color: inherit;
+  font: 400 0.6875rem var(--font-sans);
+}
+.wbar-label {
+  padding-right: 0.7rem;
+  border-right: 1px solid rgb(255 255 255 / 0.1);
+  line-height: 1.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-mist-400);
+}
+/* On a phone the names are only their dots, and a count stands in; a reader hears the names. */
+.wbar-item {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  font: italic 300 0 / 1 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+}
+.wbar-item + .wbar-item {
+  margin-left: -0.3rem;
+}
+.wbar-item i,
+.wbar-tag i {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 0.6rem var(--acc);
+}
+.wbar-count {
+  font-size: 0.8125rem;
+  color: var(--color-mist-400);
+}
+.wbar-chev {
+  width: 0.7rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  opacity: 0.55;
+  transition: rotate 0.2s;
+}
+.wbar:has(:popover-open) .wbar-chev {
+  rotate: 180deg;
+}
+
+/* The tray. Closed, it is hidden but laid out, so it can fade; it stays a moment after the
+   pointer leaves, long enough to cross the gap from the pill. */
+.wbar-tray {
+  pointer-events: auto;
+  position: fixed;
+  inset: auto auto calc(4.2rem + env(safe-area-inset-bottom, 0px)) 50%;
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+  translate: -50% 0.4rem;
+  width: min(48rem, calc(100vw - 2rem));
+  max-height: calc(100svh - 7rem);
+  overflow: auto;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 20px;
+  background: color-mix(in oklab, var(--color-ink-900) 82%, transparent);
+  backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 2rem 4rem -1.5rem rgb(0 0 0 / 0.8);
+  color: inherit;
+  transition:
+    opacity 0.2s,
+    translate 0.2s,
+    visibility 0s 0.25s;
+}
+.wbar:has(:focus-visible) .wbar-tray,
+.wbar-tray:popover-open {
+  visibility: visible;
+  opacity: 1;
+  translate: -50% 0;
+  transition:
+    opacity 0.2s,
+    translate 0.2s,
+    visibility 0s;
+}
+@media (hover: hover) {
+  .wbar:hover .wbar-tray {
+    visibility: visible;
+    opacity: 1;
+    translate: -50% 0;
+    transition:
+      opacity 0.2s,
+      translate 0.2s,
+      visibility 0s;
+  }
+}
+.wbar-h {
+  margin: 0.25rem 0.5rem 0.75rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-mist-400);
+}
+.wbar-h b {
+  font-weight: 400;
+  color: var(--color-mist-100);
+}
+.wbar-cards {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wbar-card {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.15rem 0.9rem;
+  padding: 0.5rem;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.wbar-card:hover,
+.wbar-card:focus-visible {
+  background: rgb(255 255 255 / 0.05);
+}
+.wbar-thumb {
+  grid-row: span 3;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      80% 90% at 50% 105%,
+      color-mix(in oklab, var(--acc) 38%, transparent),
+      transparent 70%
+    ),
+    var(--color-ink-950);
+}
+.wbar-thumb .wb-screen {
+  position: absolute;
+  left: 11%;
+  top: 13%;
+  width: 78%;
+  box-shadow: 0 0.6rem 1.4rem -0.4rem rgb(0 0 0 / 0.8);
+}
+.wbar-thumb .wb-screen.phone {
+  left: 50%;
+  top: 11%;
+  width: 34%;
+  translate: -50% 0;
+}
+.wbar-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-mist-400);
+}
+.wbar-name {
+  font: italic 300 1.15rem / 1.1 var(--font-display);
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
+}
+.wbar-line {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--color-mist-400);
+}
+
+@media (min-width: 40rem) {
+  .wbar {
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+  .wbar-pill {
+    gap: 1rem;
+  }
+  .wbar-label {
+    padding-right: 1rem;
+  }
+  .wbar-item {
+    gap: 0.45rem;
+    font-size: 1rem;
+  }
+  .wbar-item + .wbar-item {
+    margin-left: 0;
+  }
+  .wbar-count {
+    display: none;
+  }
+  .wbar-tray {
+    bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px));
+  }
+  .wbar-cards {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+  .wbar-card {
+    grid-template-columns: none;
+    align-content: start;
+    gap: 0.3rem;
+    padding: 0.5rem 0.5rem 0.75rem;
+  }
+  .wbar-thumb {
+    grid-row: auto;
+    margin-bottom: 0.4rem;
+  }
+  .wbar-name {
+    font-size: 1.35rem;
+  }
+  .wbar-line {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wbar,
+  .wbar-tray {
+    transition: none;
+  }
+}

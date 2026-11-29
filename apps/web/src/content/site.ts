@@ -116,14 +116,6 @@ export const chapters: Record<Project, Chapter[]> = {
   ],
 };
 
-/** What each work box's still shows (home only). */
-export const stills = {
-  crusher:
-    'Scattered rocks and spreadsheet cells pass through a crusher and come out as an ordered dashboard.',
-  clinic:
-    'A busy clinic reception, papers flying and people rushing, turns into an orderly waiting room with a queue screen.',
-};
-
 /** A project's world page (ADR 0019): its hero, statement, pictures and numbers. */
 export type WorldCopy = {
   /** The full-width wordmark at the foot of the hero. */

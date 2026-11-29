@@ -1,10 +1,9 @@
 import type { CSSProperties } from 'react';
-import { HeroStill } from '@/components/hero-stills';
 import { LiftLink } from '@/components/lift';
 import { demo, demoNote, projects } from '@/content/home';
 
-// The two work boxes at the end of the home film (homepage concepts round 5, option B in D): each
-// project's real main screen, rebuilt from its code with made-up data, on a device in its world.
+// The work boxes at the end of the home film and in the dock's pop-up (ADR 0022): each project's
+// real main screen, rebuilt from its code with made-up data, on its device in one dark frame.
 // The screens are sized in em, so they stay sharp at any size, and they move in CSS loops
 // (work-boxes.css): a truck is weighed and priced; a clinic's queue moves on.
 
@@ -449,25 +448,39 @@ export function ShelfScreen() {
   );
 }
 
-/** A product's main screen on a device in its world. */
-function WorkStage({ project }: { project: 'crusher' | 'clinic' }) {
+type ProjectId = (typeof projects)[number]['project'];
+
+/** Each product's main screen and the device it sits on in its work box. */
+const products = {
+  crusher: { device: 'laptop', Ui: CrusherScreen },
+  clinic: { device: 'monitor', Ui: ClinicScreen },
+  shelf: { device: 'phone', Ui: ShelfScreen },
+} as const;
+
+/** A product's main screen in its bezel. The lift into a world starts from it. */
+export function ProductScreen({ project }: { project: ProjectId }) {
+  const { device, Ui } = products[project];
+  return (
+    <span className={device === 'phone' ? 'wb-screen phone' : 'wb-screen'}>
+      <Ui />
+    </span>
+  );
+}
+
+/** A product's main screen on its device. */
+function WorkStage({ project }: { project: ProjectId }) {
+  const { device } = products[project];
   return (
     <span className="wb-stage" aria-hidden="true">
-      <span className="wb-world">
-        <HeroStill project={project} />
-      </span>
-      <span className="wb-desk" />
-      <span className={`wb-device ${project === 'crusher' ? 'laptop' : 'monitor'}`}>
-        <span className="wb-screen">
-          {project === 'crusher' ? <CrusherScreen /> : <ClinicScreen />}
-        </span>
-        <span className="wb-base" />
+      <span className={`wb-device ${device}`}>
+        <ProductScreen project={project} />
+        {device !== 'phone' && <span className="wb-base" />}
       </span>
     </span>
   );
 }
 
-/** The two boxes; each one links to its project's world. */
+/** The boxes, one per project; each one links to its project's world. */
 export function WorkBoxes() {
   return (
     <div className="wb-row">
@@ -485,6 +498,7 @@ export function WorkBoxes() {
             </span>
             <span className="wb-name">{p.name}</span>
             <span className="wb-go">Enter →</span>
+            <span className="wb-line">{p.line}</span>
             <span className="wb-note">{demoNote}</span>
           </span>
         </LiftLink>

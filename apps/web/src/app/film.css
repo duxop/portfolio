@@ -59,9 +59,11 @@
 
   /* The rail is a ruler (after safeworld.ai), counted from the chapters: --sub short ticks
      between two chapters (10 on a phone, 20 on a desktop), every fifth one longer, and the
-     longest, brightest line at each chapter, with its number centred on it. The spine and the ticks light up as the film passes them,
-     and a needle marks where it is. A bar along the top on a phone; a full-height ruler on a
-     desktop. Above everything in the stage, the work tray included, so play is in reach. */
+     longest, brightest line at each chapter, with its number centred on it. The spine and the
+     ticks light up as the film passes them, and a plain needle marks where it is. Every line is a
+     hairline: one device pixel on a sharp screen. On a phone a bar along the top, the ticks
+     hanging from its line and the numbers under them; on a desktop a full-height ruler. Above
+     everything in the stage, so play is in reach. */
   .js .film-rail {
     display: flex;
     position: absolute;
@@ -74,9 +76,15 @@
   }
   .film-scale {
     --sub: 10;
+    --hair: 1px;
     position: relative;
     flex: 1;
     height: 2.25rem;
+  }
+  @media (min-resolution: 2dppx) {
+    .film-scale {
+      --hair: 0.5px;
+    }
   }
   .film-scale::before,
   .film-scale::after {
@@ -84,22 +92,22 @@
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
+    top: 0;
     height: 0.6rem;
     background:
-      linear-gradient(var(--c), var(--c)) 0 100% / 100% 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) 0 0 / 100% var(--hair) no-repeat,
       repeating-linear-gradient(
           to right,
-          var(--c) 0 1px,
-          transparent 1px calc(100% / var(--n) / var(--sub) * 5)
+          var(--c) 0 var(--hair),
+          transparent var(--hair) calc(100% / var(--n) / var(--sub) * 5)
         )
-        0 100% / 100% 0.5rem no-repeat,
+        0 0 / 100% 0.5rem no-repeat,
       repeating-linear-gradient(
           to right,
-          var(--c) 0 1px,
-          transparent 1px calc(100% / var(--n) / var(--sub))
+          var(--c) 0 var(--hair),
+          transparent var(--hair) calc(100% / var(--n) / var(--sub))
         )
-        0 100% / 100% 0.28rem no-repeat;
+        0 0 / 100% 0.28rem no-repeat;
   }
   .film-scale::before {
     --c: var(--divider);
@@ -111,13 +119,12 @@
   .film-needle {
     position: absolute;
     z-index: 1;
-    bottom: 0;
+    top: 0;
     left: calc(var(--r, 0) * 100%);
-    width: 2px;
+    width: 1px;
     height: 1.1rem;
     translate: -50% 0;
     background: var(--pulse);
-    box-shadow: 0 0 6px var(--pulse);
   }
   .film-rail ol {
     position: absolute;
@@ -131,14 +138,16 @@
     top: 0;
     bottom: 0;
     left: calc(var(--k) / var(--n) * 100%);
+    display: flex;
+    align-items: flex-end;
   }
   /* Each chapter's long tick, lit once the film has reached it. */
   .film-rail li::before {
     content: '';
     position: absolute;
     left: 0;
-    bottom: 0;
-    width: 1px;
+    top: 0;
+    width: var(--hair);
     height: 1.1rem;
     background: var(--muted);
     transition: background 0.3s;
@@ -238,22 +247,22 @@
     }
     .film-scale::before,
     .film-scale::after {
-      top: 0;
+      bottom: 0;
       right: auto;
       width: 0.75rem;
       height: auto;
       background:
-        linear-gradient(var(--c), var(--c)) 0 0 / 1px 100% no-repeat,
+        linear-gradient(var(--c), var(--c)) 0 0 / var(--hair) 100% no-repeat,
         repeating-linear-gradient(
             to bottom,
-            var(--c) 0 1px,
-            transparent 1px calc(100% / var(--n) / var(--sub) * 5)
+            var(--c) 0 var(--hair),
+            transparent var(--hair) calc(100% / var(--n) / var(--sub) * 5)
           )
           0 0 / 0.85rem 100% no-repeat,
         repeating-linear-gradient(
             to bottom,
-            var(--c) 0 1px,
-            transparent 1px calc(100% / var(--n) / var(--sub))
+            var(--c) 0 var(--hair),
+            transparent var(--hair) calc(100% / var(--n) / var(--sub))
           )
           0 0 / 0.5rem 100% no-repeat;
     }
@@ -262,10 +271,9 @@
     }
     .film-needle {
       top: calc(var(--r, 0) * 100%);
-      bottom: auto;
       left: 0;
       width: 1.5rem;
-      height: 2px;
+      height: 1px;
       translate: 0 -50%;
     }
     .film-rail li {
@@ -275,10 +283,8 @@
       right: 0;
     }
     .film-rail li::before {
-      top: 0;
-      bottom: auto;
       width: 1.25rem;
-      height: 1px;
+      height: var(--hair);
     }
     /* The number's line is centred on the chapter's line; the name hangs below it. */
     .film-rail li button {
@@ -443,6 +449,9 @@
   gap: 1rem;
 }
 .hf-works-label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5em;
   margin: 0;
   font: 400 0.75rem var(--font-sans);
   letter-spacing: 0.03em;
@@ -451,6 +460,9 @@
 }
 .hf-works-label span:first-child {
   color: var(--foreground);
+}
+.hf-hint::before {
+  content: '· ';
 }
 
 @media (min-width: 48rem) {
@@ -503,12 +515,11 @@
      the board more room. */
   .js .hf-copy .film-ch {
     align-self: end;
-    padding: 2.5rem 1rem 1.25rem;
+    padding: 2.5rem 1rem 4.75rem;
     background: linear-gradient(to top, var(--background) 72%, transparent);
   }
-  /* The film has ended: the stack and the work boxes speak; on a phone, a pause does the same. */
-  .js .hf[data-end] .hf-copy,
-  .js .hf[data-paused] .hf-copy {
+  /* The film has ended: the stack and the work boxes speak. */
+  .js .hf[data-end] .hf-copy {
     opacity: 0;
     visibility: hidden;
   }
@@ -924,7 +935,7 @@
     font-style: normal;
   }
 
-  /* The end: the stack lifts, and its data pours into the two projects. */
+  /* The end: the stack lifts, and its data pours into the projects. */
   .js .hf-works {
     position: absolute;
     z-index: 7;
@@ -938,31 +949,33 @@
     transform: translateY(calc((1 - var(--in, 0)) * 2rem));
     pointer-events: none;
   }
-  .js .hf:is([data-end], [data-paused]) .hf-works {
+  /* The work bar's capsule grows into the boxes (work-morph.tsx): the label and the streams still
+     fade in with the film; the boxes grow out of the capsule with its shapes. */
+  .js[data-morph] .hf-works {
+    opacity: 1;
+    transform: none;
+  }
+  .js[data-morph] :is(.hf-works-label, .hf-pour) {
+    opacity: var(--in, 0);
+  }
+  .js[data-morph] .hf .wb-row {
+    opacity: 0;
+  }
+  .js[data-boxes] .hf .wb-row {
+    opacity: 1;
+  }
+  .js .hf[data-end] .hf-works {
     pointer-events: auto;
   }
+  /* On a phone the label is short and centred, between the two streams in view. */
   .js .hf-works-label {
-    text-align: center;
+    justify-content: center;
   }
-  /* On a phone the two streams pass either side of the short label. */
   .js .hf-hint {
     display: none;
   }
   .js .hf-works > .film-end {
     position: absolute;
-  }
-  /* Paused before the end: the work comes up as a tray over the film. */
-  .js .hf[data-paused]:not([data-end]) .hf-works {
-    opacity: 1;
-    transform: none;
-    animation: hf-tray 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .js .hf[data-paused]:not([data-end]) .hf-works::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: -3.5rem -1rem -1rem;
-    background: linear-gradient(to top, var(--background) 82%, transparent);
   }
   .js .hf-pour {
     display: block;
@@ -973,14 +986,11 @@
     height: calc(2.5cqb + 1.6rem);
     pointer-events: none;
   }
-  .js .hf[data-paused]:not([data-end]) .hf-pour {
-    display: none;
-  }
   .hf-pour i {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: calc((100% - 0.5rem) / 4);
+    left: calc((44% + 0.5rem) * var(--k) + 22%);
     width: 2px;
     margin-left: -1px;
     background: repeating-linear-gradient(to bottom, var(--pulse) 0 4px, transparent 4px 9px);
@@ -989,19 +999,28 @@
     scale: 1 var(--pour, 0);
     animation: hf-pour 0.6s linear infinite;
   }
-  .hf-pour i + i {
-    left: calc(100% - (100% - 0.5rem) / 4);
+  .hf-pour i:nth-child(n + 3) {
+    display: none;
   }
 
+  /* From a tablet up the label sits at the left, clear of the first stream; from a desktop up
+     the hint joins it at the right, clear of the last. */
   @media (min-width: 48rem) {
+    .js .hf-works-label {
+      justify-content: space-between;
+    }
+    .hf-pour i,
+    .hf-pour i:nth-child(n + 3) {
+      display: block;
+      left: calc((100% + 1rem) * (var(--k) + 0.5) / var(--n) - 0.5rem);
+    }
+  }
+  @media (min-width: 64rem) {
     .js .hf-hint {
       display: inline;
     }
-    .hf-pour i {
-      left: calc((100% - 1rem) / 4);
-    }
-    .hf-pour i + i {
-      left: calc(100% - (100% - 1rem) / 4);
+    .js .hf-hint::before {
+      content: none;
     }
   }
 
@@ -1063,10 +1082,6 @@
     }
     .js .hf[data-ch='5'] .hf-copy .film-ch:not([data-chapter='0']) .hf-note {
       display: none;
-    }
-    .js .hf[data-paused]:not([data-end]) .hf-copy {
-      opacity: 1;
-      visibility: visible;
     }
     /* A, the bench on the right; B, the whole stage under the words; C, the top, over the work.
        Each stops short of the right edge, where the dock is. */
@@ -1162,14 +1177,35 @@
       bottom: 9%;
       max-width: min(30%, 28rem);
     }
+    /* The work takes the full width, short of the dock. The ruler ends above it, in time with the
+       stack rising, just before the capsule grows into the boxes: shorter, with fewer ticks and no
+       labels, so it never looks crowded. */
     .js .hf-works {
-      left: calc(13rem + 2cqi);
-      right: 8cqi;
+      left: 2rem;
+      right: 5.5rem;
       top: 54%;
       bottom: 3%;
     }
-    .js .hf[data-paused]:not([data-end]) .hf-works::before {
-      inset: -3.5rem -8cqi -3% calc(-13rem - 2cqi);
+    .js .hf .film-rail {
+      transition: bottom 1s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    .js .hf .film-rail li button {
+      transition:
+        opacity 0.4s 0.3s,
+        visibility 0s;
+    }
+    .js .hf[data-end] .film-rail {
+      bottom: calc(46% + 1rem);
+    }
+    .js .hf[data-end] .film-scale {
+      --sub: 5;
+    }
+    .js .hf[data-end] .film-rail li button {
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.3s,
+        visibility 0s 0.3s;
     }
   }
 }
@@ -1231,11 +1267,5 @@
 @keyframes hf-pour {
   to {
     background-position: 0 9px;
-  }
-}
-@keyframes hf-tray {
-  from {
-    opacity: 0;
-    transform: translateY(2rem);
   }
 }

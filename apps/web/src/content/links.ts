@@ -29,7 +29,7 @@ export const dock = {
   label: 'Work and profiles',
   work: 'Work',
   title: 'Selected work',
-  hint: 'Step into either one',
+  hint: 'Step into any one',
   close: 'Close',
   newTab: '(opens in a new tab)',
 };
