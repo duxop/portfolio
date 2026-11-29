@@ -97,7 +97,7 @@ export const homeFilm = {
     },
     { line: '● live', lights: [] },
   ] satisfies { line: string; lights: TechSlug[] }[],
-  work: { label: 'Selected work', hint: 'Step into either one' },
+  work: { label: 'Selected work', hint: 'Step into any one' },
 };
 
 export type Layer = {
@@ -166,18 +166,44 @@ export const stack: Layer[] = [
   },
 ];
 
-/** The two project worlds, linked from the end of the film. */
+/**
+ * The project worlds, in this order in the work boxes, the dock's pop-up and the work bar.
+ * A new project is one entry here, its screen in work-boxes.tsx and its world.
+ */
 export const projects = [
-  { slug: 'crusher-erp', project: 'crusher', name: 'Crusher ERP', tag: 'Live, 24/7' },
-  { slug: 'clinicxpert', project: 'clinic', name: 'ClinicXpert', tag: '7 clinics' },
+  {
+    slug: 'crusher-erp',
+    project: 'crusher',
+    name: 'Crusher ERP',
+    tag: 'Live, 24/7',
+    line: 'Billing and ERP for a stone-crusher site.',
+  },
+  {
+    slug: 'clinicxpert',
+    project: 'clinic',
+    name: 'ClinicXpert',
+    tag: '7 clinics',
+    line: 'Clinic management, from the front desk to the doctor’s room.',
+  },
+  {
+    slug: 'shelfstack',
+    project: 'shelf',
+    name: 'Shelfstack',
+    tag: 'In build',
+    line: 'An iPhone app that warns you before supplements and skincare run out.',
+  },
 ] as const;
+
+/** The work bar at the foot of the screen (ADR 0022). */
+export const workBar = { label: 'Work', title: 'Selected work', count: 'projects' };
 
 /** Said on each work box: the screens are copies of the real apps, filled with made-up data. */
 export const demoNote = 'Demo data';
 
 /**
- * The screens in the work boxes: each one is the product's real main screen, rebuilt from its
- * code (crusher: the Live Board; ClinicXpert: Today). Every name, number and plate is made up.
+ * The products' real main screens, rebuilt from their code (crusher: the Live Board; ClinicXpert:
+ * Today; Shelfstack: Today, from its UI.md §3.1 and sample data §1.14). They show in the work
+ * boxes, the work bar and at a world's "Build". Every name, number and plate is made up.
  */
 export const demo = {
   crusher: {
@@ -341,5 +367,31 @@ export const demo = {
       completed: 'Completed',
     },
     toast: 'Bill sent on WhatsApp · INV-0231',
+  },
+  shelf: {
+    time: '1:05',
+    date: 'Thursday, Oct 29',
+    streak: '12',
+    initials: 'AM',
+    greeting: 'Good afternoon, Alex',
+    ring: { done: 3, of: 8, lead: '4 left today', next: 'Next: Lunch at 1:00 PM' },
+    /** One segment a day up to the next milestone. */
+    streakBar: { days: 12, to: 14, note: 'Day 12. 2 days to your new app icon' },
+    upNext: {
+      label: 'Up next · 1:00 PM',
+      badge: 'Now',
+      name: 'Lunch',
+      left: '1 item left',
+      item: { name: 'Probiotic', sub: '1 capsule, with food' },
+    },
+    earlier: {
+      label: 'Earlier today',
+      name: 'Morning',
+      meta: '3 of 4 done',
+      action: 'Show all',
+      item: { name: 'Sunscreen SPF 50', sub: 'Still open' },
+    },
+    later: { label: 'Later today', name: 'Night', meta: '9:30 PM · 3 items' },
+    tabs: ['Today', 'Shelf', 'Spend', 'Progress'],
   },
 } as const;

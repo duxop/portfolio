@@ -233,6 +233,9 @@
 .lift.clinic {
   background: var(--color-clinic);
 }
+.lift.shelf {
+  background: var(--color-shelf);
+}
 
 /* ---------- The screens ---------- */
 
@@ -983,6 +986,400 @@
   border-radius: 50%;
   background: #25d366;
   clip-path: circle(50%);
+}
+
+/* Shelfstack's Today on an iPhone, from personalReminder UI.md §3.1 and Theme.swift (light).
+   1em is 10 pt of the phone's 390 pt width, so the app's sizes read straight across. The app's
+   Fraunces gives way to the system serif, and Hanken Grotesk to the site's sans. */
+.wb-screen.phone {
+  padding: 3%;
+  border-radius: 16% / 7.4%;
+}
+.ss {
+  --ss-serif: ui-serif, Georgia, serif;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 390 / 844;
+  padding: 0 1.6em;
+  border-radius: 4.6em;
+  background: #f5f1e8;
+  color: #1f2420;
+  font-size: calc(100cqi / 39);
+}
+.ss > * {
+  flex: none;
+}
+.ss b {
+  font-weight: 600;
+}
+.ss small {
+  color: #5b5f58;
+}
+.ss svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ss-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 5.4em;
+  padding: 0 1.2em;
+}
+.ss-status b {
+  font-size: 1.7em;
+}
+.ss-island {
+  position: absolute;
+  left: 50%;
+  top: 1.1em;
+  width: 12.6em;
+  height: 3.7em;
+  translate: -50% 0;
+  border-radius: 2em;
+  background: #000;
+}
+.ss-battery {
+  width: 2.6em;
+  height: 1.3em;
+  padding: 0.15em;
+  border: 0.12em solid;
+  border-radius: 0.4em;
+  background: linear-gradient(90deg, currentColor 70%, transparent 70%) content-box;
+}
+.ss-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  height: 4.4em;
+  margin-top: 0.7em;
+}
+.ss-chev {
+  width: 0.9em;
+  height: 0.9em;
+  border: solid;
+  border-width: 0 0.2em 0.2em 0;
+}
+.ss-chev.left {
+  margin: 0 0.6em 0 0.8em;
+  rotate: 135deg;
+}
+.ss-chev.right {
+  color: #5b5f58;
+  rotate: -45deg;
+}
+.ss-date {
+  margin-right: auto;
+  font-size: 1.3em;
+  font-weight: 600;
+  color: #5b5f58;
+}
+.ss-chev.down {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-left: 0.3em;
+  rotate: 45deg;
+  vertical-align: 0.25em;
+}
+.ss-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-width: 4.4em;
+  height: 4.4em;
+  padding: 0 1.4em;
+  border: 0.1em solid #e4ded1;
+  border-radius: 2.2em;
+  background: #fffdf8;
+}
+.ss-pill b {
+  font-size: 1.7em;
+  font-weight: 700;
+}
+.ss-flame {
+  width: 1.8em;
+  fill: #a8411f !important;
+  stroke: none !important;
+}
+.ss-pill.add {
+  padding: 0;
+  border: 0;
+  background: #2e5e4e;
+}
+.ss-pill.add i {
+  width: 2em;
+  height: 2em;
+  background:
+    linear-gradient(#fff, #fff) center / 100% 0.24em no-repeat,
+    linear-gradient(#fff, #fff) center / 0.24em 100% no-repeat;
+}
+.ss-pill.me {
+  min-width: 3.2em;
+  height: 3.2em;
+  margin: 0 0.6em;
+  padding: 0;
+  border: 0;
+  background: #e3ece6;
+  color: #2e5e4e;
+}
+.ss-pill.me b {
+  font-size: 1.5em;
+}
+.ss-hello {
+  margin-top: 0.2em;
+  font: 500 3em / 1.2 var(--ss-serif);
+  letter-spacing: -0.01em;
+}
+.ss-card {
+  border: 0.1em solid #e4ded1;
+  border-radius: 2.8em;
+  background: #fffdf8;
+}
+.ss-ring {
+  display: flex;
+  align-items: center;
+  gap: 1.8em;
+  margin-top: 1.6em;
+  padding: 1.6em 1.8em 1.6em 1.6em;
+}
+.ss-dial {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 11.2em;
+  height: 11.2em;
+  text-align: center;
+}
+.ss-dial svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  stroke-width: 12;
+}
+.ss-dial circle {
+  stroke: #e4ded1;
+}
+.ss-dial circle + circle {
+  stroke: #2e5e4e;
+}
+.ss-dial b {
+  font: 500 3.6em / 1 var(--ss-serif);
+}
+.ss-dial small {
+  font-size: 1.3em;
+  font-weight: 600;
+}
+.ss-ring-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ss-ring-copy b {
+  font: 500 2.4em / 1.17 var(--ss-serif);
+}
+.ss-ring-copy > span:not(.ss-streak) {
+  margin-top: 0.2em;
+  font-size: 1.5em;
+  color: #5b5f58;
+}
+.ss-streak {
+  display: flex;
+  gap: 0.3em;
+  margin-top: 1em;
+}
+.ss-streak i {
+  flex: 1;
+  height: 0.6em;
+  border-radius: 0.3em;
+  background: #e4ded1;
+}
+.ss-streak i.on {
+  background: #a8411f;
+}
+.ss-ring-copy small {
+  margin-top: 0.5em;
+  font-size: 1.3em;
+  line-height: 1.38;
+}
+.ss-next {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1.6em;
+  padding: 2em 2em 0.4em;
+}
+.ss-next-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.6em;
+}
+.ss-next-top b {
+  font-size: 1.3em;
+  font-weight: 700;
+  color: #2e5e4e;
+}
+.ss-badge {
+  display: flex;
+  align-items: center;
+  height: 2em;
+  padding: 0 0.77em;
+  border-radius: 1em;
+  background: #e3ece6;
+  color: #2e5e4e;
+  font-size: 1.3em;
+  font-weight: 700;
+}
+.ss-routine {
+  margin-top: 0.33em;
+  font: 500 3.6em / 1.11 var(--ss-serif);
+  letter-spacing: -0.01em;
+}
+.ss-left {
+  font-size: 1.5em;
+  color: #5b5f58;
+}
+.ss-row {
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  min-height: 6em;
+  border-top: 0.1em solid #e4ded1;
+}
+.ss-row.lg {
+  min-height: 6.4em;
+  margin-top: 1.2em;
+}
+.ss-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.6em;
+  height: 3.6em;
+  border-radius: 50%;
+}
+.lg .ss-tile {
+  width: 4em;
+  height: 4em;
+}
+.ss-tile svg {
+  width: 2em;
+  height: 2em;
+  stroke-width: 1.6;
+}
+.ss-tile.supplement {
+  background: #f8e9cf;
+  color: #a15c00;
+}
+.ss-tile.skincare {
+  background: #f7e1e7;
+  color: #b5456c;
+}
+.ss-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ss-text b {
+  overflow: hidden;
+  font-size: 1.6em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lg .ss-text b {
+  font-size: 1.7em;
+}
+.ss-text small {
+  font-size: 1.3em;
+}
+.ss-check {
+  flex: none;
+  width: 3em;
+  height: 3em;
+  margin-right: 1.1em;
+  border: 0.2em solid #7f837b;
+  border-radius: 50%;
+}
+.lg .ss-check {
+  width: 3.4em;
+  height: 3.4em;
+}
+.ss-check.dashed {
+  border-style: dashed;
+}
+.ss-label {
+  margin: 1.23em 0 0.62em 0.31em;
+  font-size: 1.3em;
+  font-weight: 700;
+}
+.ss-group {
+  padding: 0 1.6em;
+  border-radius: 2em;
+}
+.ss-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  height: 5.2em;
+}
+.ss-group-head b {
+  font-size: 1.6em;
+  font-weight: 700;
+}
+.ss-group-head small {
+  margin-right: auto;
+  font-size: 1.4em;
+}
+.ss-group-head em {
+  font-size: 1.4em;
+  font-weight: 700;
+  color: #2e5e4e;
+}
+.ss-tabs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-around;
+  height: 8.4em;
+  padding: 0.7em 1em 0;
+  border-top: 0.1em solid #e4ded1;
+  background: #fffdf8;
+}
+.ss-tabs > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25em;
+  width: 6em;
+  font-size: 1.2em;
+  font-weight: 600;
+  color: #5b5f58;
+}
+.ss-tabs svg {
+  width: 2em;
+  height: 2em;
+  stroke-width: 1.8;
+}
+.ss-tabs .on {
+  color: #2e5e4e;
+}
+.ss-tabs::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0.8em;
+  width: 13.4em;
+  height: 0.5em;
+  translate: -50% 0;
+  border-radius: 0.25em;
+  background: #1f2420;
 }
 
 /* ---------- The loops ---------- */

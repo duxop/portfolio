@@ -24,6 +24,12 @@ const labels: Record<Visual, string> = {
     'A day calendar with dummy patients across two doctors, each appointment marked booked, arrived or in consultation.',
   'clinic-after':
     'A waiting-room queue screen with dummy data: now serving token 04, the next tokens, and reminders sent.',
+  'shelf-before':
+    'Recreation of a phone full of alarms with question marks, a nearly empty jar with an unclear expiry date, and a sticky note: buy D3 before it runs out.',
+  'shelf-flow':
+    'The Shelfstack loop: add, remind, check off, run low, restock, with exceptions such as a missed day, a bigger pack, a shared pack and a time zone change.',
+  'shelf-after':
+    'A Lock Screen with dummy data: a Lunch reminder with Done and Snooze, and a heads-up that Sunscreen SPF 50 is running low, about 6 days left.',
 };
 
 /** One case-study picture, picked by its key in the content file. */
@@ -638,6 +644,192 @@ const drawings: Record<Visual, React.ReactNode> = {
         </g>
       ))}
       <Tag x={366} y={248} text="DUMMY DATA" />
+    </g>
+  ),
+  'shelf-before': (
+    <g>
+      <rect
+        x="24"
+        y="24"
+        width="250"
+        height="312"
+        rx="4"
+        className="fill-background stroke-divider"
+      />
+      <text x="40" y="50" fontSize="11" letterSpacing="1" className="fill-muted">
+        ALARMS
+      </text>
+      {[
+        ['7:30', 'vitamin D?', true],
+        ['8:00', 'omega + D3', true],
+        ['8:05', 'sunscreen!!', false],
+        ['13:00', 'probiotic', true],
+        ['21:30', 'night cream', false],
+        ['22:00', 'magnesium??', true],
+      ].map(([time, what, on], i) => (
+        <g key={String(time)}>
+          <line x1="40" y1={66 + i * 44} x2="258" y2={66 + i * 44} className="stroke-divider" />
+          <text
+            x="40"
+            y={94 + i * 44}
+            fontSize="22"
+            fontWeight="300"
+            className="fill-foreground font-sans"
+          >
+            {time}
+          </text>
+          <text x="112" y={93 + i * 44} fontSize="10" className="fill-muted">
+            {what}
+          </text>
+          <rect
+            x="222"
+            y={80 + i * 44}
+            width="28"
+            height="16"
+            rx="8"
+            className={on ? 'fill-link' : 'fill-divider'}
+          />
+          <circle cx={on ? 242 : 230} cy={88 + i * 44} r="6" className="fill-surface" />
+        </g>
+      ))}
+      <g transform="rotate(5 370 74)">
+        <rect x="300" y="36" width="140" height="76" className="fill-shelf-amber" />
+        <text x="312" y="66" fontSize="12" fontStyle="italic" className="fill-foreground">
+          buy D3 before
+        </text>
+        <text x="312" y="86" fontSize="12" fontStyle="italic" className="fill-foreground">
+          it runs out
+        </text>
+      </g>
+      <rect x="316" y="140" width="116" height="24" rx="4" className="fill-muted" />
+      <rect
+        x="322"
+        y="160"
+        width="104"
+        height="132"
+        rx="12"
+        className="fill-none stroke-muted"
+        strokeWidth="1.5"
+      />
+      <rect x="327" y="268" width="94" height="19" rx="7" className="fill-shelf-amber" />
+      <rect x="338" y="192" width="72" height="44" rx="2" className="fill-surface stroke-divider" />
+      <text x="348" y="211" fontSize="11" className="fill-foreground">
+        D3
+      </text>
+      <text x="348" y="227" fontSize="9" className="fill-muted">
+        exp ??/26
+      </text>
+      <Tag x={330} y={306} text="RECREATION" />
+    </g>
+  ),
+
+  'shelf-flow': (
+    <Flow
+      ink="fill-link"
+      steps={[
+        [
+          { name: 'Add', who: 'scan or type' },
+          { name: 'Remind', who: 'on time' },
+          { name: 'Check off', who: 'one tap' },
+          { name: 'Run low', who: 'a heads-up' },
+          { name: 'Restock', who: 'pack size' },
+        ],
+        [
+          { name: 'Time zone', who: '1' },
+          { name: 'Missed a day', who: '2' },
+          { name: 'Shared some', who: '3' },
+          { name: 'Bigger pack', who: '4' },
+        ],
+      ]}
+    />
+  ),
+
+  'shelf-after': (
+    <g>
+      <text x="24" y="202" fontSize="10" className="fill-muted">
+        Done from the
+      </text>
+      <text x="24" y="215" fontSize="10" className="fill-muted">
+        Lock Screen
+      </text>
+      <path d="M112 208 H170" className="fill-none stroke-field" strokeDasharray="3 3" />
+      <text x="24" y="290" fontSize="10" className="fill-muted">
+        A heads-up before
+      </text>
+      <text x="24" y="303" fontSize="10" className="fill-muted">
+        it runs out
+      </text>
+      <path d="M132 294 H170" className="fill-none stroke-field" strokeDasharray="3 3" />
+      <rect x="160" y="14" width="200" height="332" rx="28" className="fill-shelf" />
+      <g className="fill-paper-25 font-sans" textAnchor="middle">
+        <text x="260" y="52" fontSize="10">
+          Thursday, October 29
+        </text>
+        <text x="260" y="102" fontSize="46" fontWeight="300">
+          1:00
+        </text>
+      </g>
+      <circle
+        cx="226"
+        cy="134"
+        r="12"
+        className="fill-none stroke-paper-25"
+        strokeOpacity="0.3"
+        strokeWidth="3"
+      />
+      <path
+        d="M226 122 A12 12 0 0 1 234.5 142.5"
+        className="fill-none stroke-paper-25"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <text x="246" y="138" fontSize="9.5" className="fill-paper-25 font-sans">
+        3 of 8 done today
+      </text>
+      <rect x="172" y="166" width="176" height="90" rx="12" className="fill-paper-25" />
+      <text x="184" y="184" fontSize="7.5" letterSpacing="0.6" className="fill-muted">
+        SHELFSTACK · NOW
+      </text>
+      <text x="184" y="201" fontSize="11" fontWeight="600" className="fill-foreground font-sans">
+        Lunch · 1:00 PM
+      </text>
+      <text x="184" y="216" fontSize="9.5" className="fill-muted font-sans">
+        Probiotic, 1 capsule, with food
+      </text>
+      <rect x="184" y="227" width="74" height="19" rx="9.5" className="fill-shelf" />
+      <rect x="262" y="227" width="74" height="19" rx="9.5" className="fill-paper-200" />
+      <text
+        x="221"
+        y="240"
+        fontSize="9.5"
+        fontWeight="600"
+        textAnchor="middle"
+        className="fill-paper-25 font-sans"
+      >
+        Done
+      </text>
+      <text
+        x="299"
+        y="240"
+        fontSize="9.5"
+        fontWeight="600"
+        textAnchor="middle"
+        className="fill-foreground font-sans"
+      >
+        Snooze
+      </text>
+      <rect x="172" y="264" width="176" height="60" rx="12" className="fill-paper-25" />
+      <text x="184" y="282" fontSize="7.5" letterSpacing="0.6" className="fill-muted">
+        SHELFSTACK · 2H AGO
+      </text>
+      <text x="184" y="298" fontSize="10" fontWeight="600" className="fill-foreground font-sans">
+        Sunscreen SPF 50 is running low
+      </text>
+      <text x="184" y="313" fontSize="9" className="fill-muted font-sans">
+        About 6 days left, around Nov 4
+      </text>
+      <rect x="230" y="334" width="60" height="3" rx="1.5" className="fill-paper-25" />
+      <Tag x={376} y={318} text="DUMMY DATA" />
     </g>
   ),
 };

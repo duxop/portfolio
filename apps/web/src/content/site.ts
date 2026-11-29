@@ -1,4 +1,5 @@
-// All copy on the site. Facts come from the resume (jobs/resume.tex, October 2026) and the brief.
+// All copy on the site. Facts come from the resume (jobs/resume.tex, October 2026) and the brief;
+// Shelfstack's come from its repo (personalReminder: ROADMAP.md, FEATURES.md, the app's code).
 // The crusher client's own figures (sales, plant count, manual work saved) stay out until the
 // owner approves them (brief §4).
 
@@ -30,7 +31,7 @@ export const emailHref = `mailto:${contact.email}?subject=${encodeURIComponent(c
 
 export type Chapter = { rail: string; label: string; heading: string; note: string };
 
-export type Project = 'crusher' | 'clinic';
+export type Project = 'crusher' | 'clinic' | 'shelf';
 
 /** Each project film's chapters after its opening (ADR 0013, ADR 0015). */
 export const chapters: Record<Project, Chapter[]> = {
@@ -87,9 +88,36 @@ export const chapters: Record<Project, Chapter[]> = {
       note: 'From the front desk to the doctor’s room, one system instead of five.',
     },
   ],
+  shelf: [
+    {
+      rail: 'The problem',
+      label: 'The problem',
+      heading: 'A routine runs out in ways a reminder can’t see.',
+      note: 'The jar empties, the serum expires, and nobody knows what the routine costs.',
+    },
+    {
+      rail: 'Research',
+      label: 'Research',
+      heading: 'Before the first screen, I studied about 45 apps and their reviews.',
+      note: 'The top complaints: a paywall after you enter your data, and reminders that don’t fire.',
+    },
+    {
+      rail: 'Build',
+      label: 'Build',
+      heading: 'Then I built a native iPhone app around one loop.',
+      note: 'Add it, get reminded, check it off, and hear before it runs out.',
+    },
+    {
+      rail: 'Now',
+      label: 'Now',
+      heading: 'It runs my routine every day. Android comes next.',
+      note: 'Pro, widgets and an iPad layout are built.',
+    },
+  ],
 };
 
-export const stills: Record<Project, string> = {
+/** What each work box's still shows (home only). */
+export const stills = {
   crusher:
     'Scattered rocks and spreadsheet cells pass through a crusher and come out as an ordered dashboard.',
   clinic:
@@ -170,6 +198,32 @@ export const worlds: Record<Project, WorldCopy> = {
       credit: 'Footage: a clinic, by Pavel Danilyuk on Pexels',
     },
   },
+  shelf: {
+    name: 'Shelfstack',
+    intro:
+      'An iPhone app for the things in a routine that run out: supplements, skincare and check-ups. It reminds you, counts what’s left and warns you before you run out.',
+    label: 'In build · on my phone every day',
+    product: 'Today: the day’s routines, one tap each, and the ring fills as you go.',
+    statement:
+      'Reminder apps remind. Then the jar runs out, the serum expires and nobody knows what the routine costs. Shelfstack keeps the routine, the shelf and the spend in one app.',
+    shots: {
+      hero: 'Hands fill a pill box with capsules from glass jars',
+    },
+    // Counted in the app's repo on 2026-11-29.
+    numbers: [
+      { value: '452', label: 'Tests' },
+      { value: '40K', label: 'Lines of Swift 6' },
+      { value: '1', label: 'Dependency, GRDB' },
+      { value: '0', label: 'Servers: the data stays on the phone' },
+    ],
+    video: {
+      src: '/media/shelf/pillbox.mp4',
+      portrait: '/media/shelf/pillbox-portrait.mp4',
+      poster: '/media/shelf/pillbox-1920.webp',
+      still: '/media/shelf/pillbox-2560.webp',
+      credit: 'Footage: supplements into a pill box, by Yaroslav Shuraev on Pexels',
+    },
+  },
 };
 
 /** The words around a world page's parts. */
@@ -202,14 +256,18 @@ export type Visual =
   | 'clinic-before'
   | 'clinic-flow'
   | 'clinic-screen'
-  | 'clinic-after';
+  | 'clinic-after'
+  | 'shelf-before'
+  | 'shelf-flow'
+  | 'shelf-after';
 
 export type Step = {
   title: string;
   body: string;
   flow?: string[];
-  visual: Visual;
-  caption: string;
+  /** The step's picture and its caption; the "Build" step shows the product's real screen instead. */
+  visual?: Visual;
+  caption?: string;
 };
 
 export type CaseStudy = {
@@ -309,6 +367,49 @@ export const caseStudies: CaseStudy[] = [
       'Google sign-in, TOTP two-factor, recovery codes, and re-authentication before sensitive actions.',
       'WhatsApp and email notifications go out from a background worker after each change is saved, and every outcome is recorded.',
       'Razorpay webhooks are safe to replay, and calendar changes appear live on every screen.',
+    ],
+  },
+  {
+    id: 'shelfstack',
+    slug: 'shelfstack',
+    project: 'shelf',
+    eyebrow: 'Case study 03',
+    title: 'Shelfstack: an iPhone app for what runs out',
+    outcome:
+      'A native iPhone app that reminds you, counts what’s left and warns you before you run out. In build.',
+    live: { href: 'https://shelfstack.dev', label: 'See shelfstack.dev' },
+    steps: [
+      {
+        title: 'The problem',
+        body: 'Supplements, skincare and check-ups live in different places: an alarm, a note, the back of the shelf. Most reminder apps say when to take something. Few know when it will run out, and none tracks supplements, skincare and habits together with what they cost.',
+        visual: 'shelf-before',
+        caption: 'Before · a recreation, not a real phone',
+      },
+      {
+        title: 'Research',
+        body: 'The top complaints were a paywall that appears after you enter your data, and reminders that don’t fire. So the free limit is clear from day one, and the reminders are built to fire.',
+        flow: ['Add', 'Remind', 'Check off', 'Run low', 'Restock'],
+        visual: 'shelf-flow',
+        caption: 'The loop the app is built around',
+      },
+      {
+        title: 'Build',
+        body: 'A native app in Swift 6 and SwiftUI. Scan a barcode or type a name, set when you take it, and check it off from Today, a reminder or a widget. Each check-off counts down the pack, so the app knows when it will run out.',
+      },
+      {
+        title: 'Now',
+        body: 'Pro, widgets and an iPad layout are built. Next is a native Android app, then the stores.',
+        visual: 'shelf-after',
+        caption: 'Now · the Lock Screen, dummy data',
+      },
+    ],
+    underTheHood: [
+      'Swift 6 with strict concurrency, SwiftUI, iOS 18 and later. One dependency: GRDB.',
+      'Local-first: the data lives in SQLite on the phone. The tables carry sync columns from day one, so sync can come later without a rewrite.',
+      'iOS keeps only 64 pending notifications per app, so a reconciler keeps the next few days of reminders scheduled inside that cap.',
+      'Pro runs on StoreKit 2 with no server. Widgets and a Live Activity show the day’s routine on the Home Screen and the Lock Screen.',
+      'Barcode scans run on the phone with VisionKit and look products up in the NIH Dietary Supplement Label Database.',
+      'Every rule lives in a pure Domain module, with 452 tests in Swift Testing. The waitlist site runs on Cloudflare Pages with a D1 database.',
     ],
   },
 ];

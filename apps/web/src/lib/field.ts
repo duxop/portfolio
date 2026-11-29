@@ -1,10 +1,11 @@
-/** The three worlds (ADR 0015). The field takes the world of the page it is under. */
-export type World = 'home' | 'crusher' | 'clinic';
+/** The four worlds (ADR 0015, ADR 0021). The field takes the world of the page it is under. */
+export type World = 'home' | 'crusher' | 'clinic' | 'shelf';
 
 /** The world a path belongs to. The project slugs start with their world's name. */
 export function worldOf(path: string): World {
   if (path.startsWith('/work/crusher')) return 'crusher';
   if (path.startsWith('/work/clinic')) return 'clinic';
+  if (path.startsWith('/work/shelf')) return 'shelf';
   return 'home';
 }
 
@@ -17,6 +18,7 @@ export const palettes: Record<World, readonly [string, string, string, string]> 
   home: ['#0a0c11', '#3d3218', '#26306e', '#3a2a55'],
   crusher: ['#15120f', '#4a1f08', '#3a2816', '#33261e'],
   clinic: ['#f6f8f7', '#dcfaf2', '#e9f3fe', '#e4fbe0'],
+  shelf: ['#f5f1e8', '#f6e7c8', '#e3ece6', '#f1e2d6'],
 };
 
 /** A `#rrggbb` colour as three 0..1 channels. */

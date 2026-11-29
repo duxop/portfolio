@@ -37,6 +37,9 @@
 .wp-shot.clinic {
   color: var(--color-basalt-900);
 }
+.wp-shot.shelf {
+  color: var(--color-moss-900);
+}
 .wp-shot.crusher.hero {
   background:
     radial-gradient(55% 45% at 66% 64%, rgb(255 140 70 / 0.42), transparent 70%),
@@ -47,6 +50,12 @@
     radial-gradient(40% 50% at 78% 28%, #fff, transparent 70%),
     radial-gradient(50% 60% at 20% 70%, #d6ece6, transparent 70%),
     linear-gradient(180deg, #f4f8f7, #dde9e5);
+}
+.wp-shot.shelf.hero {
+  background:
+    radial-gradient(45% 55% at 76% 30%, #fff8e6, transparent 70%),
+    radial-gradient(50% 60% at 22% 72%, #e3ece6, transparent 70%),
+    linear-gradient(180deg, #f5f1e8, #eadfca);
 }
 /* ---------- The hero and the statement ---------- */
 
@@ -179,6 +188,13 @@
   --glass-line: 14 124 113;
   --drop-a: 0.3;
 }
+[data-theme='shelf'] .wv {
+  --shade: 245 241 232;
+  --glow: 255 253 248;
+  --glass: 255 253 248;
+  --glass-line: 46 94 78;
+  --drop-a: 0.3;
+}
 /* Full screen and fixed in view for the whole story, under the transparent header. Its foot
    fades into the field, so the picture leaves without an edge when the story ends. */
 /* The content is pulled up over the picture, so it un-sticks exactly when the story ends. */
@@ -212,6 +228,30 @@
     rgb(var(--shade) / 0.26) 62%,
     rgb(var(--shade) / 0.78)
   );
+}
+/* Shelfstack's clip has a dark table under a light page: a stronger wash keeps the words and the
+   ruler readable over it. */
+[data-theme='shelf'] .wv-media::after {
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--shade) / 0.7),
+    rgb(var(--shade) / 0.38) 24%,
+    rgb(var(--shade) / 0.42) 62%,
+    rgb(var(--shade) / 0.82)
+  );
+}
+@media (min-width: 64rem) {
+  [data-theme='shelf'] .wv-media::after {
+    background:
+      linear-gradient(to right, rgb(var(--shade) / 0.72), transparent 20rem),
+      linear-gradient(
+        to bottom,
+        rgb(var(--shade) / 0.7),
+        rgb(var(--shade) / 0.38) 24%,
+        rgb(var(--shade) / 0.42) 62%,
+        rgb(var(--shade) / 0.82)
+      );
+  }
 }
 /* Over the footage, the centred block carries one soft shade, so it reads over any frame. */
 .wv .wp-hero-in {
@@ -347,6 +387,10 @@
 .wf-pic svg {
   border-radius: 6px;
 }
+.wf-screen.phone {
+  width: min(100%, 20rem);
+  justify-self: center;
+}
 .wf-screen .wb-screen {
   box-shadow:
     0 2.5rem 6rem -1.5rem rgb(0 0 0 / calc(0.8 * var(--drop-a))),
@@ -375,6 +419,10 @@
   .js .wf-screen {
     width: min(100%, 34rem);
   }
+  /* A phone is tall: its height, not its width, sets its size, so it fits the stage. */
+  .js .wf-screen.phone {
+    width: min(100%, 20rem, 40svh * 0.47);
+  }
   /* Each picture turns in from the right with its chapter. */
   .js .wf-ch .wf-media {
     opacity: 0;
@@ -397,6 +445,10 @@
   .wv:has(.wf-build[data-active]) .wv-video {
     filter: blur(14px) brightness(0.5) saturate(0.85);
     scale: 1.06;
+  }
+  /* On the light Paper page the footage goes pale, not dark. */
+  [data-theme='shelf'] .wv:has(.wf-build[data-active]) .wv-video {
+    filter: blur(14px) brightness(1.1) saturate(0.75);
   }
 }
 @media (min-width: 64rem) {
@@ -430,6 +482,10 @@
   }
   .js .wf-build .wf-media {
     max-width: 52rem;
+  }
+  .js .wf-build .wf-screen.phone {
+    width: min(100%, 22rem, (100svh - 13rem) * 0.47);
+    justify-self: center;
   }
   .js .wf-pic svg {
     max-height: 56svh;
@@ -575,6 +631,9 @@
 .wp-next.clinic {
   color: var(--color-basalt-900);
 }
+.wp-next.shelf {
+  color: var(--color-moss-900);
+}
 /* A soft shade under the words, so the name reads over any part of the picture: dark under
    the crusher's light words, chalk under the clinic's dark ones. */
 .wp-next::after {
@@ -594,6 +653,18 @@
 }
 .wp-next.clinic {
   --band-shade: 246 248 247;
+}
+.wp-next.shelf {
+  --band-shade: 245 241 232;
+}
+/* Its still has a dark table under dark words, so the shade reaches higher. */
+.wp-next.shelf::after {
+  background: linear-gradient(
+    to top,
+    rgb(var(--band-shade) / 0.88),
+    rgb(var(--band-shade) / 0.62) 50%,
+    rgb(var(--band-shade) / 0.12) 90%
+  );
 }
 .wp-next-tag {
   font: 400 0.75rem var(--font-sans);

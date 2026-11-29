@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react';
 import { ScrollFilm } from '@/components/film/scroll-film';
-import { ClinicScreen, CrusherScreen } from '@/components/home/work-boxes';
+import { ClinicScreen, CrusherScreen, ShelfScreen } from '@/components/home/work-boxes';
 import { BackLink, LiftLink } from '@/components/lift';
 import { CaseVisual } from '@/components/case-visual';
 import { BackgroundVideo } from '@/components/work/background-video';
 import { demoNote } from '@/content/home';
-import { type CaseStudy as Study, chapters, worldUi, worlds } from '@/content/site';
+import { type CaseStudy as Study, type Project, chapters, worldUi, worlds } from '@/content/site';
 
 // A project's world (ADR 0019), one layout for both: footage plays full screen behind the page
 // (a light stand-in plate until a world has its clip) and stays put while the name, the
@@ -17,6 +17,13 @@ import { type CaseStudy as Study, chapters, worldUi, worlds } from '@/content/si
 type Vars = CSSProperties & Record<`--${string}`, number | string>;
 
 const CHAPTER_STARTS = [0, 0.25, 0.5, 0.75];
+
+/** Each product's real main screen, shown at "Build". */
+const screens: Record<Project, () => React.JSX.Element> = {
+  crusher: CrusherScreen,
+  clinic: ClinicScreen,
+  shelf: ShelfScreen,
+};
 
 /** A stand-in for a picture: a plate in the world's colours, labelled with the shot it waits for. */
 function Shot({ kind, shot }: { kind: string; shot: string }) {
@@ -34,6 +41,7 @@ export function World({ study, next }: { study: Study; next: Study }) {
   const w = worlds[study.project];
   const story = chapters[study.project];
   const id = study.id;
+  const Screen = screens[study.project];
 
   const name = (
     <h1 id={`${id}-name`} className="wp-name">
@@ -141,9 +149,14 @@ export function World({ study, next }: { study: Study; next: Study }) {
                 {/* At "Build", the real product, and the footage pulls out of focus behind it.
                     Elsewhere, the case study's picture for the step, on a frosted card. */}
                 {c.rail === 'Build' ? (
-                  <figure id={`${id}-product`} className="wf-media wf-screen">
-                    <span className="wb-screen">
-                      {study.project === 'crusher' ? <CrusherScreen /> : <ClinicScreen />}
+                  <figure
+                    id={`${id}-product`}
+                    className={
+                      study.project === 'shelf' ? 'wf-media wf-screen phone' : 'wf-media wf-screen'
+                    }
+                  >
+                    <span className={study.project === 'shelf' ? 'wb-screen phone' : 'wb-screen'}>
+                      <Screen />
                     </span>
                     <figcaption>
                       <span className="text-link">
@@ -153,10 +166,12 @@ export function World({ study, next }: { study: Study; next: Study }) {
                     </figcaption>
                   </figure>
                 ) : (
-                  <figure className="wf-media wf-pic">
-                    <CaseVisual visual={step.visual} />
-                    <figcaption>{step.caption}</figcaption>
-                  </figure>
+                  step.visual && (
+                    <figure className="wf-media wf-pic">
+                      <CaseVisual visual={step.visual} />
+                      <figcaption>{step.caption}</figcaption>
+                    </figure>
+                  )
                 )}
               </li>
             );

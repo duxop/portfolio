@@ -1,11 +1,11 @@
-import { type Project, stills } from '@/content/site';
+import { stills } from '@/content/site';
 
 // The hero's static images, one per theme (UI_DESIGN §5.3): shown with reduced motion, without
 // WebGL, while the scene loads, and if it fails. Composed on the design canvas; transparent, so
 // they sit on the page like the 3D scene does.
 
 /** The still for one project's film. */
-export function HeroStill({ project }: { project: Project }) {
+export function HeroStill({ project }: { project: keyof typeof stills }) {
   return project === 'crusher' ? (
     <svg viewBox="0 0 480 360" className="h-full w-full" role="img" aria-label={stills.crusher}>
       <g className="fill-stone-600">

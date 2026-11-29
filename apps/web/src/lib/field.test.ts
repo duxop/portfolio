@@ -6,6 +6,7 @@ const text: Record<World, string[]> = {
   home: ['#eef0f6', '#a9b0c2', '#ffd166'],
   crusher: ['#e7e5e0', '#a39c93', '#ff6a13'],
   clinic: ['#1e1a16', '#5e574f', '#0e7c71'],
+  shelf: ['#1f2420', '#5b5f58', '#2e5e4e'],
 };
 
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -39,6 +40,7 @@ describe('the field', () => {
     expect(worldOf('/')).toBe('home');
     expect(worldOf('/work/crusher-erp')).toBe('crusher');
     expect(worldOf('/work/clinicxpert')).toBe('clinic');
+    expect(worldOf('/work/shelfstack')).toBe('shelf');
     expect(worldOf('/nope')).toBe('home');
   });
 });

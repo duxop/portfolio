@@ -306,6 +306,149 @@ export function ClinicScreen() {
   );
 }
 
+/** A category's icon on its soft round tile: a capsule for supplements, a bottle for skincare. */
+function Tile({ kind }: { kind: 'supplement' | 'skincare' }) {
+  return (
+    <span className={`ss-tile ${kind}`}>
+      <svg viewBox="0 0 20 20">
+        {kind === 'supplement' ? (
+          <>
+            <rect
+              x="2.5"
+              y="7.25"
+              width="15"
+              height="5.5"
+              rx="2.75"
+              transform="rotate(-45 10 10)"
+            />
+            <path d="M7.35 7.35l5.3 5.3" />
+          </>
+        ) : (
+          <path d="M7 8h6v8.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 7 16.5zM8.5 3.5h3V8h-3z" />
+        )}
+      </svg>
+    </span>
+  );
+}
+
+// The tab bar's four symbols, after the app's SF Symbols.
+const tabIcons = [
+  'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM8 12.2l2.7 2.7L16.2 9.4',
+  'M4 4h16v16H4zM4 10h16M4 15h16',
+  'M3 7h18v11H3zM3 11h18M7 15h3',
+  'M5 20V12M10 20V6M15 20v-9M20 20V9',
+];
+
+/** Shelfstack's Today: the day's routines, one tap each, around the ring of what's done. */
+export function ShelfScreen() {
+  const d = demo.shelf;
+  const r = 50;
+  const arc = 2 * Math.PI * r;
+  return (
+    <span className="wb-ui ss">
+      <span className="ss-status">
+        <b>{d.time}</b>
+        <i className="ss-island" />
+        <i className="ss-battery" />
+      </span>
+      <span className="ss-head">
+        <i className="ss-chev left" />
+        <span className="ss-date">
+          {d.date} <i className="ss-chev down" />
+        </span>
+        <span className="ss-pill add">
+          <i />
+        </span>
+        <span className="ss-pill">
+          <svg viewBox="0 0 20 20" className="ss-flame">
+            <path d="M10 1.5c1.2 3.4 5 5 5 9.6a5 5 0 0 1-10 0c0-2.4 1.2-3.7 2.4-4.8 0 1.8.9 2.8 1.8 3.1C8.4 6.6 9.2 4 10 1.5z" />
+          </svg>
+          <b>{d.streak}</b>
+        </span>
+        <span className="ss-pill me">
+          <b>{d.initials}</b>
+        </span>
+      </span>
+      <span className="ss-hello">{d.greeting}</span>
+      <span className="ss-card ss-ring">
+        <span className="ss-dial">
+          <svg viewBox="0 0 112 112">
+            <circle cx="56" cy="56" r={r} />
+            <circle
+              cx="56"
+              cy="56"
+              r={r}
+              strokeDasharray={`${(arc * d.ring.done) / d.ring.of} ${arc}`}
+            />
+          </svg>
+          <b>{d.ring.done}</b>
+          <small>of {d.ring.of}</small>
+        </span>
+        <span className="ss-ring-copy">
+          <b>{d.ring.lead}</b>
+          <span>{d.ring.next}</span>
+          <span className="ss-streak">
+            {Array.from({ length: d.streakBar.to }, (_, k) => (
+              <i key={k} className={k < d.streakBar.days ? 'on' : undefined} />
+            ))}
+          </span>
+          <small>{d.streakBar.note}</small>
+        </span>
+      </span>
+      <span className="ss-card ss-next">
+        <span className="ss-next-top">
+          <b>{d.upNext.label}</b>
+          <span className="ss-badge">{d.upNext.badge}</span>
+        </span>
+        <span className="ss-routine">{d.upNext.name}</span>
+        <span className="ss-left">{d.upNext.left}</span>
+        <span className="ss-row lg">
+          <Tile kind="supplement" />
+          <span className="ss-text">
+            <b>{d.upNext.item.name}</b>
+            <small>{d.upNext.item.sub}</small>
+          </span>
+          <i className="ss-check" />
+        </span>
+      </span>
+      <span className="ss-label">{d.earlier.label}</span>
+      <span className="ss-card ss-group">
+        <span className="ss-group-head">
+          <b>{d.earlier.name}</b>
+          <small>{d.earlier.meta}</small>
+          <em>{d.earlier.action}</em>
+        </span>
+        <span className="ss-row">
+          <Tile kind="skincare" />
+          <span className="ss-text">
+            <b>{d.earlier.item.name}</b>
+            <small>{d.earlier.item.sub}</small>
+          </span>
+          <i className="ss-check dashed" />
+        </span>
+      </span>
+      <span className="ss-label">{d.later.label}</span>
+      <span className="ss-card ss-group">
+        <span className="ss-group-head">
+          <b>{d.later.name}</b>
+          <small>{d.later.meta}</small>
+          <i className="ss-chev right" />
+        </span>
+      </span>
+      <span className="ss-tabs">
+        {d.tabs.map((t, k) => (
+          <span key={t} className={k === 0 ? 'on' : undefined}>
+            <svg viewBox="0 0 24 24">
+              <path d={tabIcons[k]} />
+            </svg>
+            {t}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
 /** A product's main screen on a device in its world. */
 function WorkStage({ project }: { project: 'crusher' | 'clinic' }) {
   return (
