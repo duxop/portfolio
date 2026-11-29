@@ -275,3 +275,23 @@
 **Fixed** after the owner's review: the stills looked soft. They had been cut from the already-compressed loops at 1920 px and compressed again, and the band at the foot of each page draws its still about 2,800 px wide on a 2× screen. Now every still is cut from the source clip: the crusher's band still at 2560 px (338 kB, quality 88), its video still at 1920 px (156 kB), the clinic's at 1920 px, its source size (72 kB, quality 88). The band shows its still as a lazily loaded image, so it costs nothing until it is near; its name is lower case like the heroes' (an old `uppercase` was overriding it), on a soft shade so it reads over any part of the picture.
 
 **Checked** in headless Chrome at 1414 × 876 on a 2× screen: both bands sharp and readable; the band still loads only when the band is near. Format, lint, typecheck, build and 15 tests pass.
+
+## 2026-11-29: Shelfstack, a third world
+
+**Decided** with the owner (ADR 0021): Shelfstack gets a full world in the same layout, in the app's Paper colours, with a stock clip once approved and a pill to shelfstack.dev. Home, the work boxes and the dock stay as they are: the owner is redesigning how home shows the work.
+
+**Built** on `feat/shelfstack-world`, uncommitted: `/work/shelfstack` with its four chapters (The problem, Research, Build, Now), the app's Today rebuilt on a phone at "Build", three new step pictures (the alarms and the empty jar, the loop, the Lock Screen), the numbers (452 tests, 40K lines of Swift, 1 dependency, 0 servers) and "Under the hood". The fourth theme and its field palette; the clinic's "Next project" band now leads to Shelfstack, and Shelfstack's to the crusher.
+
+**Checked** in headless Chrome at 1414 × 876 on a 2× screen, at 390 × 844 on a 3× screen, at 360 × 740, and with reduced motion; the clinic's band into Shelfstack.
+
+**Known:** at 360 × 740 the second chapter of every world (the crusher's too) runs under the ruler, and its rail label sits on the "03". It is the shared mobile layout, not this change.
+
+**Next:** the owner picks the clip; then the loop and stills as in ADR 0019.
+
+## 2026-11-29: Shelfstack's footage
+
+**Decided** with the owner: Pexels 8844916, hands filling a pill box from glass jars, by Yaroslav Shuraev.
+
+**Built**: a 17.9 s seamless loop in `apps/web/public/media/shelf/` (git ignores it): 6.7 MB landscape at 2560 × 1350, 1.8 MB portrait at 720 × 1280, stills cut from the 4K source (72 kB and 114 kB). The commands are in ADR 0021. The clip is darker than the page, so this world has a stronger cream wash, a cream band behind the ruler on a desktop, a higher shade in its band, and a pale blur at "Build".
+
+**Checked** in headless Chrome at 1414 × 876 on a 2× screen (the hero, chapters 1 and 3, the ruler readable), at 390 × 844 on a 3× screen (the portrait cut), with reduced motion (the still), and the clinic page's band into Shelfstack.

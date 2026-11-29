@@ -1,11 +1,11 @@
 # CLAUDE.md
 
-Personal portfolio site of a full-stack software engineer who understands how businesses run. Home says "I build the whole system, from the database to the deploy." The two production projects, Crusher ERP and ClinicXpert, are worlds of their own (ADR 0015). Quality bar: https://www.safeworld.ai/ (ADR 0013). Design history: https://claude.ai/artifact/QC3ffEixWSABHvfqYYtbFH.
+Personal portfolio site of a full-stack software engineer who understands how businesses run. Home says "I build the whole system, from the database to the deploy." The two production projects, Crusher ERP and ClinicXpert, and the product in build, Shelfstack, are worlds of their own (ADR 0015, ADR 0021). Quality bar: https://www.safeworld.ai/ (ADR 0013). Design history: https://claude.ai/artifact/QC3ffEixWSABHvfqYYtbFH.
 
 - Kickoff brief and lifecycle: `docs/PROJECT_BRIEF.md`
 - Requirements and design: `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/UI_DESIGN.md`, `docs/adr/`. (`docs/3D_DESIGN.md` is history: the 3D scenes were removed by ADR 0019.) Where they disagree with the brief, they win; where a newer ADR disagrees with them, the ADR wins.
 - Progress log: `docs/PROGRESS.md`
-- The facts the site may claim come from my resume, `../build-in-public/jobs/resume.tex`, and brief §4.
+- The facts the site may claim come from my resume, `../build-in-public/jobs/resume.tex`, and brief §4. Shelfstack's facts come from its repo, `../personalReminder` (ROADMAP.md, FEATURES.md and the app's code).
 
 ## Roles (changed 2026-11-28)
 
@@ -47,15 +47,15 @@ apps/web/src/
     layout.tsx            fonts (Albert Sans, JetBrains Mono), metadata, the `.js` class before paint
     page.tsx              home: header, home film, proof strip, how I work, contact, footer
     work/[slug]/page.tsx  a project world: its theme around components/work/world.tsx
-    globals.css           tokens, the three themes' roles, reveal-on-scroll
+    globals.css           tokens, the four themes' roles, reveal-on-scroll
     film.css              the scroll films: static layout first, film layout under .js
-    work-boxes.css        the work boxes: devices, the two rebuilt product screens, their loops; the lift's shape
+    work-boxes.css        the work boxes: devices, the three rebuilt product screens, their loops; the lift's shape
     world.css             a project world: footage plate, name, statement, dissolve, chapters, product, numbers, band
     not-found.tsx  robots.ts  sitemap.ts  opengraph-image.tsx
     api/v1/enquiries/     route.ts (+ route.test.ts)
   content/
     site.ts               contact, proof, project chapters, case studies, process
-    home.ts               the home film's copy, the stack, the work boxes' demo data
+    home.ts               the home film's copy, the stack, the product screens' demo data
     links.ts              the little the browser needs: résumé link, dock copy, social profiles
     resume.ts             the résumé, word for word from resume.tex; change both together
     social-icons.ts       the profiles' logos from Simple Icons (CC0)
@@ -63,7 +63,7 @@ apps/web/src/
   components/
     film/scroll-film.tsx  the film engine: scroll clock, autoplay, click hold, ruler rail, data-at, data-tl
     home/home-film.tsx    the home film (server-rendered); its timeline is in seconds
-    home/work-boxes.tsx   the two work boxes: each product's main screen on a device, demo data
+    home/work-boxes.tsx   the two work boxes, and the three products' main screens with demo data
     resume-link.tsx       the résumé link and the page's one résumé dialog
     resume-sheet.tsx      the designed résumé (loads when the dialog first opens)
     dock.tsx              Work and the social profiles on the right; Work opens the work pop-up
@@ -104,7 +104,7 @@ docs/                     brief, PRD, architecture, UI design, ADRs, progress (3
 
 ## Design tokens and themes
 
-Defined once in `globals.css` (`@theme`). Three themes, one per world (ADR 0015). A page sets `data-theme` on its wrapper (`home` is the default on `:root`); the role variables follow.
+Defined once in `globals.css` (`@theme`). Four themes, one per world (ADR 0015, ADR 0021). A page sets `data-theme` on its wrapper (`home` is the default on `:root`); the role variables follow.
 
 | Token                                                                               | Value                                   | Used in                                      |
 | ----------------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------- |
@@ -117,8 +117,9 @@ Defined once in `globals.css` (`@theme`). Three themes, one per world (ADR 0015)
 | `coral-400`                                                                         | `#FF7B72`                               | home: errors (7.3:1)                         |
 | `basalt-950` `basalt-900` `stone-600` `stone-400` `stone-100` `signal` `signal-700` | as before                               | the crusher world (dark)                     |
 | `chalk-50` `chalk-200` `clinic` `clinic-700`                                        | as before                               | the clinic world (light)                     |
+| `paper-25` `paper-50` `paper-200` `moss-600` `moss-900` `shelf` `shelf-amber`       | the app's Theme.swift (ADR 0021)        | the Shelfstack world (light)                 |
 
-The crusher and clinic pairings and contrast ratios are in UI_DESIGN §3.1. Never `signal` or `clinic` as text on a light background.
+The crusher, clinic and Shelfstack pairings and contrast ratios are in UI_DESIGN §3.1. Never `signal` or `clinic` as text on a light background.
 
 Components use the role utilities (`bg-background`, `bg-surface`, `text-foreground`, `text-muted`, `border-field`, `border-divider`, `bg-accent`, `text-on-accent`, `text-link`, `text-pulse`, `text-error`, `text-ink-crusher`, `text-ink-clinic`), never a palette token. Only the field, the stills, the case pictures, the world pictures and the home film's tiles use the palette directly. **Coloured text uses `text-link` or `text-pulse`, never `text-accent`.**
 
@@ -138,4 +139,4 @@ Fonts (ADR 0020): Albert Sans for everything (`font-sans` and `font-display`), l
 - Main content visible within about 2.5 s on a mid-range Android phone on 4G; the headline is the LCP element.
 - Initial JavaScript today, gzipped: home 196 kB, a project page 194 kB. No 3D anywhere; the colour field is a small WebGL shader. Flag any change that grows either.
 - The field is a CSS gradient when WebGL is missing, and a still frame with reduced motion.
-- Footage (ADR 0019): a still first; the video after it, only while on screen, never with reduced motion. The crusher's loop: 156 kB still, then 15.8 MB (landscape) or 3.7 MB (portrait). The clinic's: 72 kB still, then 4.7 MB or 1.4 MB. The band into each world shows a full-size still (crusher 338 kB at 2560 px, clinic 72 kB at 1920 px), loaded lazily. Stills are cut from the source clip, never from the compressed loop.
+- Footage (ADR 0019): a still first; the video after it, only while on screen, never with reduced motion. The crusher's loop: 156 kB still, then 15.8 MB (landscape) or 3.7 MB (portrait). The clinic's: 72 kB still, then 4.7 MB or 1.4 MB. Shelfstack's: 72 kB still, then 6.7 MB or 1.8 MB. The band into each world shows a full-size still (crusher 338 kB at 2560 px, clinic 72 kB at 1920 px, Shelfstack 114 kB at 2560 px), loaded lazily. Stills are cut from the source clip, never from the compressed loop.

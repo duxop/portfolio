@@ -32,6 +32,8 @@ All copy on it is draft; bracketed values are placeholders. Once approved, it re
 
 **Revision 2026-11-29, the clinic** (ADR 0019): the ClinicXpert page has the same structure as the crusher's, in its light colours: chalk shades, white glass cards, and a light stand-in plate until its footage is chosen. §4.3's separate case-study layout is no longer used.
 
+**Revision 2026-11-29, Shelfstack** ([ADR 0021](adr/0021-shelfstack-world.md)): a third world, `/work/shelfstack`, with the same structure, in the app's Paper colours (§3.1). Its "Build" chapter shows the app's Today on a phone, sized by the stage's height. A light stand-in plate shows until its clip is approved.
+
 ---
 
 ## 1. Principles
@@ -92,6 +94,20 @@ The dark table resolves both contrast failures from NFR-2, with no new tokens.
 | Text links, focus ring          | `clinic-700` `#0E7C71`, links always underlined                 | 4.76 on chalk-50, 5.07 on white                                 |
 | Errors, crusher accents         | `signal-700` `#B5470F`                                          | 5.08 on chalk-50, 5.42 on white                                 |
 | Never                           | `clinic` or `signal` as text on a light background (2.56, 2.87) | They are fills and illustration colours only in the light theme |
+
+**Shelfstack theme (light, Paper)**, 2026-11-29 (ADR 0021), from the app's `Theme.swift`.
+
+| Element                | Colour                                   | Contrast                     |
+| ---------------------- | ---------------------------------------- | ---------------------------- |
+| Page background        | `paper-50` `#F5F1E8`                     | —                            |
+| Raised surface         | `paper-25` `#FFFDF8`                     | —                            |
+| Body text              | `moss-900` `#1F2420`                     | 13.99 on paper-50            |
+| Secondary text, fields | `moss-600` `#5B5F58`                     | 5.78 on paper-50, 6.41 on 25 |
+| Decorative dividers    | `paper-200` `#E4DED1`                    | Exempt                       |
+| Primary button         | `shelf` `#2E5E4E` fill, white text       | 7.43                         |
+| Text links, focus ring | `shelf`, links always underlined         | 6.59 on paper-50, 7.31 on 25 |
+| Errors                 | `signal-700`                             | 4.81 on paper-50             |
+| Pictures only          | `shelf-amber` `#F2C46B` (the logo's jar) | Never text                   |
 
 **Errors in the dark theme** use `signal` (6.82), with a 2 px border and text, so colour is never the only cue. The design has no red.
 
