@@ -43,7 +43,7 @@ Went with the recommendation, plus the owner's changes to the ruler:
 - **One project list.** `projects` in `content/home.ts` drives the boxes, the dock's pop-up, the film's end and the bar. A new project is one entry there, its screen in `work-boxes.tsx` and its world.
 - **A finer ruler.** Every line of the film's ruler is a hairline, one device pixel on a sharp screen, and the needle is a plain line with no glow. On a phone the ruler hangs from its line: the ticks point down and the numbers sit under them.
 
-The stack's logos stay as they are. The owner wants a new look and a "power-on" start for them; that is a separate decision.
+The stack's logos stay as they are. The owner wants a new look and a "power-on" start for them; that is decided in [ADR 0023](0023-stack-power-on-and-terminal.md).
 
 ## Consequences
 

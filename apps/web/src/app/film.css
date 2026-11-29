@@ -388,9 +388,7 @@
 .hf-mess,
 .hf-doc,
 .hf-wire,
-.hf-ln,
-.hf-code,
-.hf-term,
+.hf-sh,
 .hf-pour {
   display: none;
 }
@@ -430,14 +428,10 @@
   place-items: center;
   width: 2.6rem;
   height: 2.6rem;
-  border-radius: 22%;
-  background: var(--color-ink-850);
-  border: 1px solid var(--color-ink-700);
-  box-shadow: 0 0 1.4rem -0.4rem var(--glow);
 }
 .hf-ic svg {
-  width: 55%;
-  height: 55%;
+  width: 70%;
+  height: 70%;
 }
 .hf-nm {
   font: 500 0.6875rem / 1.2 var(--font-sans);
@@ -515,7 +509,7 @@
      the board more room. */
   .js .hf-copy .film-ch {
     align-self: end;
-    padding: 2.5rem 1rem 4.75rem;
+    padding: 2.5rem 1rem 9.5rem;
     background: linear-gradient(to top, var(--background) 72%, transparent);
   }
   /* The film has ended: the stack and the work boxes speak. */
@@ -530,12 +524,12 @@
     inset: 0;
     display: block;
     pointer-events: none;
-    /* Phone: the bench and the run share the space above the words; the end sits higher. The
-       right edge is left to the dock's tab. */
+    /* Phone: the bench and the run share the space above the words and the terminal, which a
+       short phone makes smaller; the end sits higher. The right edge is left to the dock's tab. */
     --A-l: 1rem;
     --A-r: calc(100cqi - 2.25rem);
     --A-t: 6.6rem;
-    --A-b: 64cqb;
+    --A-b: min(60cqb, 100cqb - 21rem);
     --A-s: 1;
     --B-l: var(--A-l);
     --B-r: var(--A-r);
@@ -547,12 +541,6 @@
     --C-t: 4.4rem;
     --C-b: 51cqb;
     --C-s: 0.8;
-    /* Loose tools start further out from this point, then drift in and orbit. */
-    --ent-x: 0.5;
-    --ent-kx: 0.8;
-    --ent-y: 0.45;
-    --ent-ky: 0.6;
-    --orb: 2cqi;
     --chip-y: 0.03;
     --R-l: calc(
       var(--A-l) + (var(--B-l) - var(--A-l)) * var(--run, 0) + (var(--C-l) - var(--B-l)) *
@@ -581,11 +569,11 @@
     display: block;
   }
   /* These move or fade on every frame: their own layers keep that off the painter. */
-  .js :is(.hf-tile, .hf-chip, .hf-msg, .hf-doc, .hf-works, .hf-code, .hf-term) {
+  .js :is(.hf-tile, .hf-chip, .hf-msg, .hf-doc, .hf-works, .hf-sh) {
     will-change: translate, transform, opacity;
   }
 
-  /* The tools: loose and orbiting until their layer is built, then in their slot. */
+  /* The tools (ADR 0023): each drops into its slot as an unlit outline. */
   .js .hf-tile {
     position: absolute;
     left: 0;
@@ -594,74 +582,63 @@
     width: auto;
     --kx: var(--mfx);
     --ky: var(--mfy);
-    --qx: var(--mlx);
-    --qy: var(--mly);
-    --free: calc(1 - var(--in, 0));
-    --ox: calc(var(--qx) + (var(--qx) - var(--ent-x)) * var(--ent-kx) * (1 - var(--o, 0)));
-    --oy: calc(var(--qy) + (var(--qy) - var(--ent-y)) * var(--ent-ky) * (1 - var(--o, 0)));
-    --wob: calc((var(--p, 0) * var(--f) + var(--ph)) * 1rad);
-    translate: calc(
-        var(--R-l) + (var(--ox) + (var(--kx) - var(--ox)) * var(--in, 0)) * var(--R-w) +
-          cos(var(--wob)) * var(--orb) * var(--free)
-      )
-      calc(
-        var(--R-t) + (var(--oy) + (var(--ky) - var(--oy)) * var(--in, 0)) * var(--R-h) +
-          sin(var(--wob)) * var(--orb) * var(--free)
-      );
-    opacity: calc(0.3 + 0.7 * var(--in, 0));
+    translate: calc(var(--R-l) + var(--kx) * var(--R-w))
+      calc(var(--R-t) + var(--ky) * var(--R-h) - (1 - var(--in, 0)) * 1.2rem);
+    opacity: var(--in, 0);
   }
   .js .hf-t {
-    transform: translate(-50%, -50%) rotate(calc(var(--r) * var(--free)))
-      scale(calc(var(--R-s) * (0.8 + 0.2 * var(--in, 0))));
+    transform: translate(-50%, -50%) scale(calc(var(--R-s) * (0.86 + 0.14 * var(--in, 0))));
   }
   .js .hf-ic {
-    width: clamp(1.5rem, 3.7cqb, 1.9rem);
-    height: clamp(1.5rem, 3.7cqb, 1.9rem);
-    box-shadow: none;
+    width: clamp(1.4rem, 3.4cqb, 1.9rem);
+    height: clamp(1.4rem, 3.4cqb, 1.9rem);
+  }
+  .js .hf-ic path {
+    fill-opacity: 0;
+    stroke: color-mix(in oklab, var(--muted) 45%, transparent);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
   }
   .js .hf-nm {
     font-size: 0.5625rem;
     opacity: var(--in, 0);
   }
-  /* Something always moves, even when paused: the loose tools breathe. */
-  .js .hf:is([data-ch='0'], [data-ch='1'], [data-ch='2']) .hf-ic {
-    animation: hf-drift 6s ease-in-out infinite;
-    animation-delay: calc(var(--ph) * -1s);
+  /* Ship: each pipeline step checks the tools that ran it. A blink; the colour waits for power. */
+  .js .hf-tile:not([data-on]) .hf-ic[data-on] svg {
+    animation: hf-checked 0.7s ease-out;
   }
-  /* DevOps lands grey; each pipeline step lights the tools that ran it. */
-  .js .hf-tile[data-layer='ops'] .hf-ic {
-    filter: grayscale(1) brightness(0.7);
-    transition: filter 0.5s;
-  }
-  .js .hf-tile[data-layer='ops'][data-on] .hf-ic {
-    filter: none;
-    animation: hf-lit 1.1s ease-out;
-  }
-  /* Running: the tools light up in waves, left to right, as requests pass through. */
-  .js .hf:is([data-ch='5'], [data-end]) .hf-ic {
-    animation: hf-glow 2.6s ease-in-out infinite;
-    animation-delay: calc(var(--fx) * 2.6s);
-  }
-
-  /* In the opening, some tools reach toward a neighbour, trying to connect. */
-  .js .hf-ln {
-    display: block;
+  /* Run: the board flickers like a tube light that just got power... */
+  .js .hf-board::after {
+    content: '';
     position: absolute;
-    z-index: -1;
-    left: 0;
-    top: 0;
-    height: 1px;
-    --dx: calc(var(--mldx) * var(--R-w));
-    --dy: calc(var(--mldy) * var(--R-h));
-    width: hypot(var(--dx), var(--dy));
-    rotate: atan2(var(--dy), var(--dx));
-    transform-origin: 0 50%;
-    background: linear-gradient(90deg, var(--pulse), transparent);
-    opacity: calc(var(--la, 0) * (1 - var(--lb, 0)));
+    inset: 0;
+    background: radial-gradient(
+      40% 45% at calc(var(--R-l) + var(--R-w) / 2) calc(var(--R-t) + var(--R-h) / 2),
+      rgb(255 244 214 / 0.5),
+      transparent
+    );
+    opacity: 0;
   }
-  .js .hf:is([data-ch='0'], [data-ch='1']) .hf-ln {
-    animation: hf-reach 1.7s ease-in-out infinite;
-    animation-delay: calc(var(--ph) * -0.4s);
+  .js .hf-board[data-on]::after {
+    animation: hf-flash 0.6s steps(1, end);
+  }
+  .js .hf-board[data-on] :is(.hf-tile, .hf-lane) {
+    animation: hf-strike 0.6s steps(1, end);
+  }
+  /* ...then the tools strike on like neon, a group at a time, and hold a soft glow. */
+  .js .hf-tile[data-on] .hf-ic path {
+    fill-opacity: 1;
+    stroke: transparent;
+    animation: hf-neon1 0.34s steps(1, end);
+  }
+  .js .hf-tile[data-on]:nth-child(3n + 2) .hf-ic path {
+    animation-name: hf-neon2;
+  }
+  .js .hf-tile[data-on]:nth-child(3n) .hf-ic path {
+    animation-name: hf-neon3;
+  }
+  .js .hf-tile[data-on] .hf-ic svg {
+    filter: drop-shadow(0 0 0.5rem var(--glow));
   }
 
   /* The business: each message becomes a step, then the steps count requests in production. */
@@ -909,30 +886,96 @@
     opacity: var(--in, 0);
   }
 
-  /* The API call and the pipeline log, under the words on a desktop. */
-  .hf-code,
-  .hf-term {
+  /* One terminal through the whole film (ADR 0023). On a phone it is a strip of three lines under
+     the words. On a desktop it opens large on the empty stage, then glides and shrinks into place
+     under the words once the headline has shrunk away. A line shows once its second has passed, and
+     the newest lines stay in view. */
+  .js .hf-sh {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
     position: absolute;
-    z-index: 5;
-    margin: 0;
-    padding: 0.9rem 1.1rem;
-    background: var(--color-ink-900);
+    z-index: 6;
+    left: 1rem;
+    right: 2.25rem;
+    bottom: 4.75rem;
+    height: 4.2rem;
     border: 1px solid var(--color-ink-700);
-    border-radius: 6px;
-    font: 500 0.8125rem / 1.6 var(--font-mono);
+    border-radius: 8px;
+    background: rgb(10 12 17 / 0.85);
+    font: 400 0.625rem / 1.6 var(--font-mono);
     color: #c9cfdd;
+    --sx: 0px;
+    --sy: 0px;
+    --ss: 0;
+    transform-origin: 0 0;
+    translate: calc(var(--sx) * (1 - var(--dock, 0))) calc(var(--sy) * (1 - var(--dock, 0)));
+    scale: calc(1 + var(--ss) * (1 - var(--dock, 0)));
+    opacity: calc(1 - var(--gone, 0));
+  }
+  .hf-sh-bar {
+    display: none;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px solid var(--color-ink-800);
+    font-size: 0.6875rem;
+    color: var(--muted);
+  }
+  .hf-sh-bar i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-ink-700);
+  }
+  .hf-sh-bar span {
+    margin-inline: auto;
+  }
+  .hf-sh-out {
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    max-height: 100%;
+    overflow: hidden;
+    padding: 0.55rem 0.8rem;
+    mask-image: linear-gradient(transparent, #000 0.55rem);
+  }
+  .hf-sl {
+    flex: none;
     white-space: pre;
-    opacity: calc(var(--in, 0) * (1 - var(--out, 0)));
-    transform: translateY(calc((1 - var(--in, 0)) * 1rem));
+    overflow: hidden;
   }
-  .hf-code b {
-    color: #c792ea;
-    font-weight: 500;
+  .hf-sl:not([data-on]) {
+    display: none;
   }
-  .hf-code em,
-  .hf-term em {
-    color: #57c48a;
+  .hf-sl b {
+    font-weight: 400;
+    color: var(--pulse);
+  }
+  .hf-sl em {
     font-style: normal;
+    color: #57c48a;
+  }
+  .hf-sl i {
+    font-style: normal;
+    color: var(--muted);
+  }
+  .hf-ty {
+    display: inline-block;
+    vertical-align: top;
+    animation: hf-typing min(calc(var(--len) * 0.03s), 0.6s) steps(var(--len), end);
+  }
+  /* The caret waits after the newest command. */
+  .hf-sl:not(:has(~ .hf-sl[data-on])) .hf-ty::after {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+    height: 1.15em;
+    margin-left: 0.2em;
+    vertical-align: text-bottom;
+    background: currentColor;
+    animation: hf-caret 1s steps(1, end) infinite;
   }
 
   /* The end: the stack lifts, and its data pours into the projects. */
@@ -1026,6 +1069,13 @@
 
   /* A tablet keeps the phone's layout, at a size that suits the bigger screen. */
   @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .js .hf-sh {
+      height: 4.9rem;
+      font-size: 0.75rem;
+    }
+    .js .hf-copy .film-ch {
+      padding-bottom: 10.25rem;
+    }
     .js .hf-ic {
       width: 2.4rem;
       height: 2.4rem;
@@ -1046,20 +1096,20 @@
     }
   }
 
-  /* A small desktop's bench is too narrow for every name: the names join when the stack opens
-     to full size, and the lanes use their short names until then. */
+  /* A small desktop's bench is too narrow for every name: the names join when the stack lifts
+     to full width at the end, and the lanes use their short names until then. */
   @media (min-width: 64rem) and (max-width: 79.99rem) {
     .js .hf-nm {
-      opacity: calc(var(--in, 0) * var(--run, 0));
+      opacity: calc(var(--in, 0) * var(--end, 0));
     }
     .js .hf-lane .short {
       display: inline;
       position: absolute;
       left: 0;
-      opacity: calc(1 - var(--run, 0));
+      opacity: calc(1 - var(--end, 0));
     }
     .js .hf-lane .long {
-      opacity: var(--run, 0);
+      opacity: var(--end, 0);
     }
   }
 
@@ -1076,41 +1126,38 @@
       padding: 0;
       background: none;
     }
-    .js .hf[data-ch='5'] .hf-copy {
-      top: 10%;
-      width: min(70%, 56rem);
+    /* The hand-off, in order: the headline shrinks and fades away first, the terminal glides into
+       the space it leaves, and the Read chapter's words come in above it as it lands. The fade is on
+       the children, so the chapter's own fade in and out still works. */
+    .js .hf-copy .film-ch[data-chapter='0'] {
+      transform-origin: 0 0;
+      scale: calc(1 - 0.15 * var(--shrink, 0));
+      will-change: scale;
     }
-    .js .hf[data-ch='5'] .hf-copy .film-ch:not([data-chapter='0']) .hf-note {
-      display: none;
+    .js .hf-copy .film-ch[data-chapter='0'] > * {
+      opacity: calc(1 - var(--shrink, 0));
     }
-    /* A, the bench on the right; B, the whole stage under the words; C, the top, over the work.
-       Each stops short of the right edge, where the dock is. */
+    /* A, the bench on the right; B, the bench a little larger, while the words and the terminal
+       keep the left (Run); C, the top, over the work. Each stops short of the dock. */
     .js .hf-board {
       --A-l: 48cqi;
       --A-r: 93cqi;
       --A-t: 14cqb;
       --A-b: 86cqb;
-      --B-l: calc(13rem + 2cqi);
-      --B-r: 92cqi;
-      --B-t: 31cqb;
-      --B-b: 92cqb;
-      --B-s: 1.15;
+      --B-l: 46cqi;
+      --B-r: 93cqi;
+      --B-t: 12cqb;
+      --B-b: 90cqb;
+      --B-s: 1.06;
       --C-l: calc(13rem + 2cqi);
       --C-r: 92cqi;
       --C-t: -1.8cqb;
       --C-b: 54.3cqb;
       --C-s: 0.9;
-      --ent-x: 0.1;
-      --ent-kx: 0.7;
-      --ent-y: 0.5;
-      --ent-ky: 0.7;
-      --orb: 1.1cqi;
     }
     .js .hf-tile {
       --kx: var(--fx);
       --ky: var(--fy);
-      --qx: var(--lx);
-      --qy: var(--ly);
     }
     .js .hf-ic {
       width: clamp(2.4rem, 3.25cqi, 3.6rem);
@@ -1119,10 +1166,6 @@
     .js .hf-nm,
     .js .hf-lane {
       font-size: clamp(0.625rem, 0.86cqi, 1rem);
-    }
-    .js .hf-ln {
-      --dx: calc(var(--ldx) * var(--R-w));
-      --dy: calc(var(--ldy) * var(--R-h));
     }
     .js .hf-chip {
       font-size: clamp(0.75rem, 1cqi, 1.125rem);
@@ -1170,12 +1213,20 @@
     .js .hf-lane {
       --ky: var(--fy);
     }
-    .js .hf-code,
-    .js .hf-term {
-      display: block;
+    .js .hf-sh {
       left: 13rem;
-      bottom: 9%;
-      max-width: min(30%, 28rem);
+      right: auto;
+      top: 62cqb;
+      bottom: 7cqb;
+      height: auto;
+      width: min(30%, 28rem);
+      font-size: 0.75rem;
+      --sx: calc(52cqi - 13rem);
+      --sy: -32cqb;
+      --ss: 0.15;
+    }
+    .hf-sh-bar {
+      display: flex;
     }
     /* The work takes the full width, short of the dock. The ruler ends above it, in time with the
        stack rising, just before the capsule grows into the boxes: shorter, with fewer ticks and no
@@ -1210,34 +1261,141 @@
   }
 }
 
-@keyframes hf-drift {
-  50% {
-    translate: 0 -0.3rem;
-  }
-}
-@keyframes hf-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 1.2rem -0.5rem var(--glow);
-  }
-  50% {
-    box-shadow: 0 0 1.8rem 0 var(--glow);
-    border-color: var(--glow);
-  }
-}
-@keyframes hf-lit {
+@keyframes hf-checked {
   from {
-    box-shadow: 0 0 0 0.4rem var(--glow);
-    border-color: var(--glow);
+    filter: brightness(3.4);
   }
 }
-@keyframes hf-reach {
-  0%,
-  100% {
-    scale: 0.3 1;
+@keyframes hf-strike {
+  0% {
+    filter: brightness(1);
   }
-  55% {
-    scale: 0.9 1;
+  5% {
+    filter: brightness(3.4);
+  }
+  11% {
+    filter: brightness(0.5);
+  }
+  18% {
+    filter: brightness(2.6);
+  }
+  23% {
+    filter: brightness(0.35);
+  }
+  42% {
+    filter: brightness(3.6);
+  }
+  49% {
+    filter: brightness(0.7);
+  }
+  58% {
+    filter: brightness(2.2);
+  }
+  68% {
+    filter: brightness(1.5);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+@keyframes hf-flash {
+  5% {
+    opacity: 0.25;
+  }
+  11% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.15;
+  }
+  23% {
+    opacity: 0;
+  }
+  42% {
+    opacity: 0.3;
+  }
+  49% {
+    opacity: 0.05;
+  }
+  58% {
+    opacity: 0.12;
+  }
+  68% {
+    opacity: 0;
+  }
+}
+/* Three neon strikes, so neighbours never flicker in step. */
+@keyframes hf-neon1 {
+  0% {
+    fill-opacity: 0.9;
+  }
+  12% {
+    fill-opacity: 0.05;
+  }
+  22% {
+    fill-opacity: 1;
+  }
+  34% {
+    fill-opacity: 0.15;
+  }
+  58% {
+    fill-opacity: 0.2;
+  }
+  66% {
+    fill-opacity: 1;
+  }
+}
+@keyframes hf-neon2 {
+  0% {
+    fill-opacity: 0.2;
+  }
+  9% {
+    fill-opacity: 1;
+  }
+  18% {
+    fill-opacity: 0;
+  }
+  40% {
+    fill-opacity: 0.8;
+  }
+  48% {
+    fill-opacity: 0.1;
+  }
+  74% {
+    fill-opacity: 1;
+  }
+}
+@keyframes hf-neon3 {
+  0% {
+    fill-opacity: 1;
+  }
+  15% {
+    fill-opacity: 0.1;
+  }
+  26% {
+    fill-opacity: 0.6;
+  }
+  31% {
+    fill-opacity: 0;
+  }
+  52% {
+    fill-opacity: 1;
+  }
+  60% {
+    fill-opacity: 0.3;
+  }
+  70% {
+    fill-opacity: 1;
+  }
+}
+@keyframes hf-typing {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes hf-caret {
+  50% {
+    opacity: 0;
   }
 }
 @keyframes hf-flow {

@@ -79,24 +79,60 @@ export const homeFilm = {
     '  status    Status   @default(OPEN)',
     '}',
   ],
-  api: {
-    call: 'POST /api/v1/orders',
-    checks: ['body checked by zod', 'scoped to the tenant', 'row locked, no double billing'],
-    done: '201 Created',
+  /**
+   * One terminal session through the whole film, from `mkdir` to production. `at` is the film's
+   * second; each command comes just before what it makes on the right. A step's `checks` blink
+   * the tools that ran it.
+   */
+  terminal: {
+    title: '~/erp',
+    lines: [
+      { at: 0, line: '$ mkdir erp && cd erp' },
+      { at: 1, line: '$ git init' },
+      { at: 1.5, line: 'Initialized empty Git repository' },
+      { at: 2.1, line: '$ npm init -y' },
+      { at: 2.6, line: 'Wrote to ~/erp/package.json' },
+      { at: 3.1, line: '$ git add . && git commit -m "init"' },
+      { at: 4.3, line: '$ open orders.xlsx' },
+      { at: 5.1, line: '$ cat >> NOTES.md' },
+      { at: 5.9, line: '- month-end close: 3 days' },
+      { at: 7.1, line: '- order 218: who paid?' },
+      { at: 8.3, line: '- stock ≠ godown' },
+      { at: 8.7, line: '- #REF! in row 217' },
+      { at: 9.4, line: '$ npx prisma init' },
+      { at: 10.2, line: '✓ prisma/schema.prisma created' },
+      { at: 12.4, line: '$ docker compose up -d db' },
+      { at: 13, line: '✓ postgres started' },
+      { at: 13.6, line: '$ npx prisma migrate dev' },
+      { at: 14.4, line: '✓ migration applied' },
+      { at: 15.9, line: '$ npm install express zod jsonwebtoken' },
+      { at: 16.6, line: 'added 94 packages in 3s' },
+      { at: 17.1, line: '$ npm install next react tailwindcss' },
+      { at: 17.8, line: 'added 312 packages in 8s' },
+      { at: 18.3, line: '$ npm test' },
+      { at: 18.7, line: '✓ body checked by zod' },
+      { at: 19, line: '✓ scoped to the tenant' },
+      { at: 19.3, line: '✓ row locked, no double billing' },
+      { at: 19.6, line: 'Tests  3 passed' },
+      { at: 20.3, line: '$ git push origin main' },
+      { at: 21, line: '✓ lint · typecheck', checks: ['githubactions'] },
+      { at: 22, line: '✓ 955 tests passed', checks: ['vitest'] },
+      { at: 23, line: '✓ image built', checks: ['docker'] },
+      { at: 24, line: '✓ terraform plan · no drift', checks: ['terraform'] },
+      {
+        at: 25,
+        line: '✓ smoke test · production',
+        checks: ['amazonwebservices', 'googlecloud', 'cloudflare', 'nginx'],
+      },
+      { at: 25.6, line: '● live' },
+      { at: 26.2, line: '$ tail -f logs/access.log' },
+      { at: 28.9, line: 'POST /api/v1/orders    201  38ms' },
+      { at: 29.3, line: 'GET  /api/v1/stock     200   9ms' },
+      { at: 29.7, line: 'POST /api/v1/invoices  201  41ms' },
+      { at: 30.1, line: 'POST /api/v1/payments  201  35ms' },
+      { at: 30.5, line: 'GET  /api/v1/reports   200  62ms' },
+    ] satisfies { at: number; line: string; checks?: TechSlug[] }[],
   },
-  /** Each pipeline step lights the tools that ran it. */
-  pipeline: [
-    { line: '$ git push origin main', lights: [] },
-    { line: '✓ lint · typecheck', lights: ['githubactions'] },
-    { line: '✓ 955 tests passed', lights: ['vitest'] },
-    { line: '✓ image built', lights: ['docker'] },
-    { line: '✓ terraform plan · no drift', lights: ['terraform'] },
-    {
-      line: '✓ smoke test · production',
-      lights: ['amazonwebservices', 'googlecloud', 'cloudflare', 'nginx'],
-    },
-    { line: '● live', lights: [] },
-  ] satisfies { line: string; lights: TechSlug[] }[],
   work: { label: 'Selected work', hint: 'Step into any one' },
 };
 

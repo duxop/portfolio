@@ -8,6 +8,7 @@ import { seeded } from '@/lib/keyframes';
 
 // The home film (ADR 0015, homepage concepts round 5): a business process is read, modelled,
 // built, shipped and run, and the film ends on the stack, its data pouring into the projects.
+// A terminal types the command behind each change, and at Run the stack powers on (ADR 0023).
 //
 // One clock. Every object has its own windows of time (data-tl, written below in seconds of
 // autoplay), so something changes about every second and scrolling plays it both ways. Where
@@ -41,10 +42,11 @@ const LAND: Record<'ui' | 'api' | 'data' | 'ops', [number, number]> = {
   ui: [17.7, 0.25],
   ops: [20.2, 0.12],
 };
-/** The pipeline's beats, one per log line, in seconds. */
-const PIPE = [20.3, 21, 22, 23, 24, 25, 25.6];
+/** The power-on: the board flickers here, then the tools light in these groups, in seconds. */
+const STRIKE = 26.8;
+const POWER = [27.35, 27.65, 27.95, 28.25];
 
-/** Brand colours too dark to read on the dark tiles are lifted to near-white. */
+/** Brand colours too dark to read on the dark page are lifted to near-white. */
 function readable(hex: string) {
   const n = parseInt(hex, 16);
   const lum = 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
@@ -56,76 +58,72 @@ const f3 = (n: number) => Math.round(n * 1000) / 1000;
 
 function tiles() {
   const rand = seeded(7);
-  const lit = new Map<TechSlug, number>();
-  homeFilm.pipeline.forEach((step, i) => {
-    for (const slug of step.lights) lit.set(slug, PIPE[i]!);
-  });
-  const layers = stack.map((layer) => {
+  const checked = new Map<TechSlug, number>();
+  for (const { at: t, checks } of homeFilm.terminal.lines) {
+    for (const slug of checks ?? []) checked.set(slug, t);
+  }
+  // The power-on lights the tools in random groups, not row by row.
+  const power = new Map(
+    stack
+      .flatMap((l) => l.items.map(([slug]) => ({ slug, key: rand() })))
+      .sort((a, b) => a.key - b.key)
+      .map(({ slug }, k, all) => {
+        const group = POWER[Math.floor((k * POWER.length) / all.length)]!;
+        return [slug, group + rand() * 0.1] as const;
+      }),
+  );
+  return stack.map((layer) => {
     const [first, gap] = LAND[layer.id];
     const items = layer.items.map(([slug, name], i) => {
       // Integrations sit apart from the rest of the backend row, after a gap.
       const slot = layer.id === 'api' && i >= 6 ? i + 1 : i;
       const start = first + i * gap;
-      const r = rand();
-      // Loose, the tools float anywhere; DevOps waits low, then rises into the bottom row.
-      const low = layer.id === 'ops';
-      const loose = {
-        x: -0.02 + rand() * 1.02,
-        y: low ? 0.8 + rand() * 0.25 : 0.02 + rand() * 0.8,
-        mx: 0.04 + rand() * 0.92,
-        my: low ? 0.84 + rand() * 0.18 : 0.04 + rand() * 0.76,
-      };
       const icon = techIcons[slug];
+      const colour = readable(icon.hex);
       const style: Vars = {
         '--fx': f3(deskX(slot)),
         '--fy': ROW[layer.id],
         '--mfx': f3(phoneX(i % 5)),
         '--mfy': PHONE_ROWS[layer.id][Math.floor(i / 5)] ?? 0,
-        '--lx': f3(loose.x),
-        '--ly': f3(loose.y),
-        '--mlx': f3(loose.mx),
-        '--mly': f3(loose.my),
-        '--f': f3(28 + rand() * 18),
-        '--ph': f3(rand() * 6.28),
-        '--r': `${f3((rand() - 0.5) * 50)}deg`,
-        '--glow': `${readable(icon.hex)}66`,
+        '--glow': `${colour}66`,
       };
-      const timeline = tl({ o: [r * 0.5, 3.2 + r * 0.6], in: [start, start + 0.85] });
-      return { slug, name, icon, style, timeline, lit: lit.get(slug), loose };
+      const timeline = tl({ in: [start, start + 0.85] });
+      return {
+        slug,
+        name,
+        icon,
+        colour,
+        style,
+        timeline,
+        checked: checked.get(slug),
+        power: power.get(slug)!,
+      };
     });
     return { layer, items, first };
   });
+}
 
-  // Every fourth tool reaches toward its nearest neighbour in the opening, trying to connect.
-  const flat = layers.flatMap((l) => l.items);
-  const nearest = (i: number, key: 'desk' | 'phone') => {
-    const a = flat[i]!.loose;
-    let best = { dx: 0, dy: 0, d: Infinity };
-    flat.forEach((b, j) => {
-      if (j === i) return;
-      const dx = key === 'desk' ? b.loose.x - a.x : b.loose.mx - a.mx;
-      const dy = key === 'desk' ? b.loose.y - a.y : b.loose.my - a.my;
-      const d = Math.hypot(dx, dy);
-      if (d < best.d) best = { dx, dy, d };
-    });
-    return best;
-  };
-  const lines = new Map<number, { style: Vars; timeline: string }>();
-  for (let i = 1, j = 0; i < flat.length; i += 4, j++) {
-    const desk = nearest(i, 'desk');
-    const phone = nearest(i, 'phone');
-    lines.set(i, {
-      style: {
-        '--ldx': f3(desk.dx),
-        '--ldy': f3(desk.dy),
-        '--mldx': f3(phone.dx),
-        '--mldy': f3(phone.dy),
-      },
-      timeline: tl({ la: [2 + j * 0.25, 2.8 + j * 0.25], lb: [4.4, 5.2] }),
-    });
+/** A terminal line: a command types itself out; a check gets its mark; the rest is output. */
+function shellLine(line: string) {
+  if (line.startsWith('$ ')) {
+    return (
+      <>
+        <b>$</b>{' '}
+        <span className="hf-ty" style={{ '--len': line.length - 2 } as Vars}>
+          {line.slice(2)}
+        </span>
+      </>
+    );
   }
-  let n = 0;
-  return layers.map((l) => ({ ...l, items: l.items.map((t) => ({ ...t, line: lines.get(n++) })) }));
+  if (line.startsWith('✓') || line.startsWith('●')) {
+    return (
+      <>
+        <em>{line[0]}</em>
+        {line.slice(1)}
+      </>
+    );
+  }
+  return <i>{line}</i>;
 }
 
 const MESSAGES = [
@@ -135,7 +133,7 @@ const MESSAGES = [
 ];
 
 export function HomeFilm() {
-  const { opening, chapters, messages, business, sheet, schema, api, pipeline, work } = homeFilm;
+  const { opening, chapters, messages, business, sheet, schema, terminal, work } = homeFilm;
   const stepIndex = (name: string) => business.findIndex((b) => b.name === name);
   const fed = messages.map((m) => stepIndex(m.step));
   let later = 0;
@@ -153,7 +151,7 @@ export function HomeFilm() {
       className="hf"
     >
       <ol className="hf-copy film-chapters">
-        <li data-chapter="0" className="film-ch gap-6">
+        <li data-chapter="0" className="film-ch gap-6" data-tl={tl({ shrink: [3, 3.6] })}>
           <p className="type-label text-[0.8125rem] text-pulse">{opening.eyebrow}</p>
           <h1
             id="home-h"
@@ -187,7 +185,11 @@ export function HomeFilm() {
         ))}
       </ol>
 
-      <div className="hf-board" data-tl={tl({ run: [26, 27.4], end: [31, 32.4] })}>
+      <div
+        className="hf-board"
+        data-at={at(STRIKE)}
+        data-tl={tl({ run: [26, 26.8], end: [31, 32.4] })}
+      >
         <div className="hf-biz" aria-hidden="true">
           <span
             className="hf-flow"
@@ -201,7 +203,7 @@ export function HomeFilm() {
               <span
                 key={b.name}
                 className="hf-chip"
-                data-tl={tl({ in: [t, t + 0.5], cnt: [27.2, 31], gone: [31, 31.8] })}
+                data-tl={tl({ in: [t, t + 0.5], cnt: [28.9, 31], gone: [31, 31.8] })}
                 style={{ '--fx': f3(chipX(i).desk), '--mfx': f3(chipX(i).phone) } as Vars}
               >
                 {b.name}
@@ -255,7 +257,7 @@ export function HomeFilm() {
         <div
           className="hf-doc"
           aria-hidden="true"
-          data-tl={tl({ in: [4, 4.8], m: [10.6, 11.6], drop: [15, 15.9], fade: [15.55, 15.95] })}
+          data-tl={tl({ in: [4.6, 5.3], m: [10.6, 11.6], drop: [15, 15.9], fade: [15.55, 15.95] })}
           style={
             {
               '--tx': f3(deskX(0)),
@@ -309,7 +311,7 @@ export function HomeFilm() {
             key={x.desk}
             className="hf-wire"
             aria-hidden="true"
-            data-tl={tl({ in: [18.4 + i * 0.4, 19.4 + i * 0.4], pk: [26, 26.8] })}
+            data-tl={tl({ in: [18.4 + i * 0.4, 19.4 + i * 0.4], pk: [28.6, 29.2] })}
             style={{ '--fx': f3(x.desk), '--mfx': f3(x.phone), '--k': i } as Vars}
           >
             <i />
@@ -329,24 +331,25 @@ export function HomeFilm() {
               <span className="short">{layer.short}</span>
             </span>
             <ul className="hf-layer" aria-label={layer.name}>
-              {items.map(({ slug, name, icon, style, timeline, lit, line }) => (
+              {items.map(({ slug, name, icon, colour, style, timeline, checked, power }) => (
                 <li
                   key={slug}
                   className="hf-tile"
-                  data-layer={layer.id}
                   data-tl={timeline}
-                  data-at={lit === undefined ? undefined : at(lit)}
+                  data-at={at(power)}
                   style={style}
                 >
                   <span className="hf-t">
-                    <span className="hf-ic">
+                    <span
+                      className="hf-ic"
+                      data-at={checked === undefined ? undefined : at(checked)}
+                    >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path fill={readable(icon.hex)} d={icon.path} />
+                        <path fill={colour} d={icon.path} />
                       </svg>
                     </span>
                     <span className="hf-nm">{name}</span>
                   </span>
-                  {line && <i className="hf-ln" data-tl={line.timeline} style={line.style} />}
                 </li>
               ))}
             </ul>
@@ -354,39 +357,24 @@ export function HomeFilm() {
         ))}
       </div>
 
-      <pre
-        className="hf-code"
-        aria-hidden="true"
-        data-tl={tl({ in: [16.8, 17.4], out: [19.7, 20.1] })}
-      >
-        <b>{api.call.split(' ')[0]}</b> {api.call.split(' ')[1]}
-        {api.checks.map((line, i) => (
-          <span key={line} className="hf-line" data-at={at(17.6 + i * 0.4)}>
-            {'  '}
-            <em>✓</em> {line}
-          </span>
-        ))}
-        <span className="hf-line" data-at={at(18.9)}>
-          <em>{api.done.split(' ')[0]}</em> {api.done.split(' ').slice(1).join(' ')}
-        </span>
-      </pre>
       <div
-        className="hf-term"
+        className="hf-sh"
         aria-hidden="true"
-        data-tl={tl({ in: [20, 20.5], out: [25.9, 26.4] })}
+        data-tl={tl({ dock: [3.3, 4.2], gone: [31, 31.8] })}
       >
-        {pipeline.map(({ line }, i) => (
-          <span key={line} className="hf-line" data-at={at(PIPE[i]!)}>
-            {line.startsWith('✓') || line.startsWith('●') ? (
-              <>
-                <em>{line[0]}</em>
-                {line.slice(1)}
-              </>
-            ) : (
-              line
-            )}
-          </span>
-        ))}
+        <p className="hf-sh-bar">
+          <i />
+          <i />
+          <i />
+          <span>{terminal.title}</span>
+        </p>
+        <div className="hf-sh-out">
+          {terminal.lines.map(({ at: t, line }) => (
+            <span key={t} className="hf-sl" data-at={at(t)}>
+              {shellLine(line)}
+            </span>
+          ))}
+        </div>
       </div>
 
       <div
