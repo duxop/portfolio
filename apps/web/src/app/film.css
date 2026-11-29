@@ -1,0 +1,1241 @@
+/* ==========================================================================
+   Scroll films (ADR 0013, ADR 0015)
+
+   Static first. The rules outside the media query are the layout for reduced motion and for
+   no JavaScript: everything readable, nothing moving. The film layout switches on only under
+   `prefers-reduced-motion: no-preference` and `.js` (set on <html> before the first paint).
+   ScrollFilm writes data-ch, data-end, data-paused and --p on the <section>.
+   ========================================================================== */
+
+.film {
+  position: relative;
+}
+.film-rail {
+  display: none;
+}
+.film-ch {
+  display: grid;
+  align-content: start;
+}
+.film-ch:not([data-chapter='0']) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .film {
+    height: var(--film-length, 520svh);
+  }
+  .js .film-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  /* Chapters sit on top of one another; only the active one shows. */
+  .js .film-chapters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .js .film-ch {
+    display: grid;
+    grid-area: 1 / 1;
+    align-content: start;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(0.75rem);
+    transition:
+      opacity 0.45s ease,
+      transform 0.45s ease,
+      visibility 0s linear 0.45s;
+  }
+  .js .film-ch[data-active] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.6s ease 0.1s,
+      transform 0.6s ease 0.1s;
+  }
+
+  /* The rail is a ruler (after safeworld.ai), counted from the chapters: --sub short ticks
+     between two chapters (10 on a phone, 20 on a desktop), every fifth one longer, and the
+     longest, brightest line at each chapter, with its number centred on it. The spine and the ticks light up as the film passes them,
+     and a needle marks where it is. A bar along the top on a phone; a full-height ruler on a
+     desktop. Above everything in the stage, the work tray included, so play is in reach. */
+  .js .film-rail {
+    display: flex;
+    position: absolute;
+    z-index: 8;
+    top: 3.5rem;
+    left: 1rem;
+    right: 1rem;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+  .film-scale {
+    --sub: 10;
+    position: relative;
+    flex: 1;
+    height: 2.25rem;
+  }
+  .film-scale::before,
+  .film-scale::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0.6rem;
+    background:
+      linear-gradient(var(--c), var(--c)) 0 100% / 100% 1px no-repeat,
+      repeating-linear-gradient(
+          to right,
+          var(--c) 0 1px,
+          transparent 1px calc(100% / var(--n) / var(--sub) * 5)
+        )
+        0 100% / 100% 0.5rem no-repeat,
+      repeating-linear-gradient(
+          to right,
+          var(--c) 0 1px,
+          transparent 1px calc(100% / var(--n) / var(--sub))
+        )
+        0 100% / 100% 0.28rem no-repeat;
+  }
+  .film-scale::before {
+    --c: var(--divider);
+  }
+  .film-scale::after {
+    --c: var(--pulse);
+    clip-path: inset(0 calc((1 - var(--r, 0)) * 100%) 0 0);
+  }
+  .film-needle {
+    position: absolute;
+    z-index: 1;
+    bottom: 0;
+    left: calc(var(--r, 0) * 100%);
+    width: 2px;
+    height: 1.1rem;
+    translate: -50% 0;
+    background: var(--pulse);
+    box-shadow: 0 0 6px var(--pulse);
+  }
+  .film-rail ol {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .film-rail li {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--k) / var(--n) * 100%);
+  }
+  /* Each chapter's long tick, lit once the film has reached it. */
+  .film-rail li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 1px;
+    height: 1.1rem;
+    background: var(--muted);
+    transition: background 0.3s;
+  }
+  .film-rail li[data-past]::before {
+    background: var(--pulse);
+  }
+  .film-rail li button {
+    display: grid;
+    gap: 0.15rem;
+    cursor: pointer;
+    padding: 0;
+    translate: -50% 0;
+    color: var(--muted);
+    font: 400 0.6875rem / 1.25 var(--font-sans);
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+    transition: color 0.15s;
+  }
+  .film-rail li button:hover,
+  .film-rail li button[aria-current] .film-rail-name {
+    color: var(--foreground);
+  }
+  .film-rail li button[aria-current] {
+    color: var(--pulse);
+  }
+  .film-rail-name,
+  .film-skip {
+    display: none;
+  }
+  .film-rail-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .film-play {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    cursor: pointer;
+    border: 1px solid var(--field);
+    border-radius: 4px;
+    color: var(--foreground);
+    transition:
+      border-color 0.15s,
+      color 0.15s;
+  }
+  .film-play:hover {
+    border-color: var(--foreground);
+  }
+  /* Held by a click: a ring runs down for the 10 seconds the film waits. */
+  .film[data-held] .film-play {
+    border-color: transparent;
+    color: var(--pulse);
+  }
+  .film[data-held] .film-play::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 2px;
+    border-radius: 5px;
+    background: conic-gradient(var(--pulse) var(--held), var(--divider) 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: film-held 10s linear forwards;
+  }
+  .film-skip {
+    font: 400 0.6875rem var(--font-sans);
+    text-transform: uppercase;
+    color: var(--muted);
+    text-underline-offset: 4px;
+  }
+  .film-skip:hover {
+    color: var(--foreground);
+    text-decoration: underline;
+  }
+
+  @media (min-width: 64rem) {
+    .js .film-rail {
+      flex-direction: column;
+      align-items: stretch;
+      top: 6rem;
+      bottom: 2.5rem;
+      left: 2rem;
+      right: auto;
+      width: 9rem;
+      gap: 1.5rem;
+    }
+    .film-scale {
+      --sub: 20;
+      height: auto;
+    }
+    .film-scale::before,
+    .film-scale::after {
+      top: 0;
+      right: auto;
+      width: 0.75rem;
+      height: auto;
+      background:
+        linear-gradient(var(--c), var(--c)) 0 0 / 1px 100% no-repeat,
+        repeating-linear-gradient(
+            to bottom,
+            var(--c) 0 1px,
+            transparent 1px calc(100% / var(--n) / var(--sub) * 5)
+          )
+          0 0 / 0.85rem 100% no-repeat,
+        repeating-linear-gradient(
+            to bottom,
+            var(--c) 0 1px,
+            transparent 1px calc(100% / var(--n) / var(--sub))
+          )
+          0 0 / 0.5rem 100% no-repeat;
+    }
+    .film-scale::after {
+      clip-path: inset(0 0 calc((1 - var(--r, 0)) * 100%) 0);
+    }
+    .film-needle {
+      top: calc(var(--r, 0) * 100%);
+      bottom: auto;
+      left: 0;
+      width: 1.5rem;
+      height: 2px;
+      translate: 0 -50%;
+    }
+    .film-rail li {
+      top: calc(var(--k) / var(--n) * 100%);
+      bottom: auto;
+      left: 0;
+      right: 0;
+    }
+    .film-rail li::before {
+      top: 0;
+      bottom: auto;
+      width: 1.25rem;
+      height: 1px;
+    }
+    /* The number's line is centred on the chapter's line; the name hangs below it. */
+    .film-rail li button {
+      position: absolute;
+      left: 1.7rem;
+      top: 0;
+      translate: 0 -0.5em;
+      padding: 0;
+    }
+    .film-rail li button > span:first-child {
+      line-height: 1;
+    }
+    .film-rail-name,
+    .film-skip {
+      display: block;
+    }
+    .film-rail-name {
+      font-size: 0.8125rem;
+    }
+  }
+}
+
+/* ==========================================================================
+   The home film (homepage concepts, round 5): a business process becomes the stack
+
+   Static first: the headline, the business, the stack in rows and the two work boxes.
+   In the film, the stage is a size container and the board covers it, so cq units are the
+   stage. Each object holds fractions of a region R (--fx/--fy on a desktop, --mfx/--mfy on a
+   phone), and R moves between three layouts: A, the bench (chapters 0–4); B, the full stage
+   (Run); C, the top, over the work boxes (the end). --run and --end move it. Each object's own
+   windows (--in, --fly, --drop, …) come from data-tl, so everything rides the one clock.
+   ========================================================================== */
+
+@property --held {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes film-held {
+  from {
+    --held: 360deg;
+  }
+  to {
+    --held: 0deg;
+  }
+}
+
+@property --R-l {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --R-t {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --R-w {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --R-h {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --R-s {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+.hf .film-stage {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 6rem 1rem 4rem;
+  display: grid;
+  gap: 2.5rem;
+}
+.hf-board {
+  display: grid;
+  gap: 1rem;
+}
+.hf-biz {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.hf-chip {
+  font: 600 0.8125rem / 1 var(--font-sans);
+  padding: 0.45em 0.85em;
+  border-radius: 99px;
+  background: var(--color-ink-800);
+  border: 1px solid var(--color-ink-700);
+  white-space: nowrap;
+}
+.hf-cnt,
+.hf-flow,
+.hf-link,
+.hf-mess,
+.hf-doc,
+.hf-wire,
+.hf-ln,
+.hf-code,
+.hf-term,
+.hf-pour {
+  display: none;
+}
+.hf-row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.hf-lane {
+  padding-top: 0.85rem;
+  font: 400 0.6875rem var(--font-sans);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hf-lane .long {
+  display: none;
+}
+.hf-layer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hf-tile {
+  width: 4.1rem;
+}
+.hf-t {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+}
+.hf-ic {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 22%;
+  background: var(--color-ink-850);
+  border: 1px solid var(--color-ink-700);
+  box-shadow: 0 0 1.4rem -0.4rem var(--glow);
+}
+.hf-ic svg {
+  width: 55%;
+  height: 55%;
+}
+.hf-nm {
+  font: 500 0.6875rem / 1.2 var(--font-sans);
+  color: var(--foreground);
+  white-space: nowrap;
+}
+.hf-works {
+  display: grid;
+  gap: 1rem;
+}
+.hf-works-label {
+  margin: 0;
+  font: 400 0.75rem var(--font-sans);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hf-works-label span:first-child {
+  color: var(--foreground);
+}
+
+@media (min-width: 48rem) {
+  .hf .film-stage {
+    padding-inline: 2rem;
+  }
+  .hf-row {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+  .hf-lane .long {
+    display: inline;
+  }
+  .hf-lane .short {
+    display: none;
+  }
+}
+@media (min-width: 64rem) {
+  .hf .film-stage {
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+    padding-top: 8rem;
+  }
+  .hf-works {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- The home film, playing ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hf {
+    --film-length: 600svh;
+  }
+  .js .hf .film-stage {
+    display: block;
+    max-width: none;
+    padding: 0;
+    container-type: size;
+  }
+  .js .hf-copy {
+    position: absolute;
+    z-index: 5;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transition:
+      opacity 0.4s,
+      visibility 0.4s;
+  }
+  /* On a phone each chapter sits at the bottom on its own backdrop, so a short chapter leaves
+     the board more room. */
+  .js .hf-copy .film-ch {
+    align-self: end;
+    padding: 2.5rem 1rem 1.25rem;
+    background: linear-gradient(to top, var(--background) 72%, transparent);
+  }
+  /* The film has ended: the stack and the work boxes speak; on a phone, a pause does the same. */
+  .js .hf[data-end] .hf-copy,
+  .js .hf[data-paused] .hf-copy {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* One coordinate system: the board covers the stage, and the layouts are regions of it. */
+  .js .hf-board {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+    /* Phone: the bench and the run share the space above the words; the end sits higher. The
+       right edge is left to the dock's tab. */
+    --A-l: 1rem;
+    --A-r: calc(100cqi - 2.25rem);
+    --A-t: 6.6rem;
+    --A-b: 64cqb;
+    --A-s: 1;
+    --B-l: var(--A-l);
+    --B-r: var(--A-r);
+    --B-t: var(--A-t);
+    --B-b: var(--A-b);
+    --B-s: 1;
+    --C-l: 1rem;
+    --C-r: calc(100cqi - 2.25rem);
+    --C-t: 4.4rem;
+    --C-b: 51cqb;
+    --C-s: 0.8;
+    /* Loose tools start further out from this point, then drift in and orbit. */
+    --ent-x: 0.5;
+    --ent-kx: 0.8;
+    --ent-y: 0.45;
+    --ent-ky: 0.6;
+    --orb: 2cqi;
+    --chip-y: 0.03;
+    --R-l: calc(
+      var(--A-l) + (var(--B-l) - var(--A-l)) * var(--run, 0) + (var(--C-l) - var(--B-l)) *
+        var(--end, 0)
+    );
+    --R-t: calc(
+      var(--A-t) + (var(--B-t) - var(--A-t)) * var(--run, 0) + (var(--C-t) - var(--B-t)) *
+        var(--end, 0)
+    );
+    --R-w: calc(
+      var(--A-r) - var(--A-l) + (var(--B-r) - var(--B-l) - var(--A-r) + var(--A-l)) *
+        var(--run, 0) + (var(--C-r) - var(--C-l) - var(--B-r) + var(--B-l)) * var(--end, 0)
+    );
+    --R-h: calc(
+      var(--A-b) - var(--A-t) + (var(--B-b) - var(--B-t) - var(--A-b) + var(--A-t)) *
+        var(--run, 0) + (var(--C-b) - var(--C-t) - var(--B-b) + var(--B-t)) * var(--end, 0)
+    );
+    --R-s: calc(
+      var(--A-s) + (var(--B-s) - var(--A-s)) * var(--run, 0) + (var(--C-s) - var(--B-s)) *
+        var(--end, 0)
+    );
+  }
+  .js .hf-row,
+  .js .hf-layer,
+  .js .hf-biz {
+    display: block;
+  }
+  /* These move or fade on every frame: their own layers keep that off the painter. */
+  .js :is(.hf-tile, .hf-chip, .hf-msg, .hf-doc, .hf-works, .hf-code, .hf-term) {
+    will-change: translate, transform, opacity;
+  }
+
+  /* The tools: loose and orbiting until their layer is built, then in their slot. */
+  .js .hf-tile {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    width: auto;
+    --kx: var(--mfx);
+    --ky: var(--mfy);
+    --qx: var(--mlx);
+    --qy: var(--mly);
+    --free: calc(1 - var(--in, 0));
+    --ox: calc(var(--qx) + (var(--qx) - var(--ent-x)) * var(--ent-kx) * (1 - var(--o, 0)));
+    --oy: calc(var(--qy) + (var(--qy) - var(--ent-y)) * var(--ent-ky) * (1 - var(--o, 0)));
+    --wob: calc((var(--p, 0) * var(--f) + var(--ph)) * 1rad);
+    translate: calc(
+        var(--R-l) + (var(--ox) + (var(--kx) - var(--ox)) * var(--in, 0)) * var(--R-w) +
+          cos(var(--wob)) * var(--orb) * var(--free)
+      )
+      calc(
+        var(--R-t) + (var(--oy) + (var(--ky) - var(--oy)) * var(--in, 0)) * var(--R-h) +
+          sin(var(--wob)) * var(--orb) * var(--free)
+      );
+    opacity: calc(0.3 + 0.7 * var(--in, 0));
+  }
+  .js .hf-t {
+    transform: translate(-50%, -50%) rotate(calc(var(--r) * var(--free)))
+      scale(calc(var(--R-s) * (0.8 + 0.2 * var(--in, 0))));
+  }
+  .js .hf-ic {
+    width: clamp(1.5rem, 3.7cqb, 1.9rem);
+    height: clamp(1.5rem, 3.7cqb, 1.9rem);
+    box-shadow: none;
+  }
+  .js .hf-nm {
+    font-size: 0.5625rem;
+    opacity: var(--in, 0);
+  }
+  /* Something always moves, even when paused: the loose tools breathe. */
+  .js .hf:is([data-ch='0'], [data-ch='1'], [data-ch='2']) .hf-ic {
+    animation: hf-drift 6s ease-in-out infinite;
+    animation-delay: calc(var(--ph) * -1s);
+  }
+  /* DevOps lands grey; each pipeline step lights the tools that ran it. */
+  .js .hf-tile[data-layer='ops'] .hf-ic {
+    filter: grayscale(1) brightness(0.7);
+    transition: filter 0.5s;
+  }
+  .js .hf-tile[data-layer='ops'][data-on] .hf-ic {
+    filter: none;
+    animation: hf-lit 1.1s ease-out;
+  }
+  /* Running: the tools light up in waves, left to right, as requests pass through. */
+  .js .hf:is([data-ch='5'], [data-end]) .hf-ic {
+    animation: hf-glow 2.6s ease-in-out infinite;
+    animation-delay: calc(var(--fx) * 2.6s);
+  }
+
+  /* In the opening, some tools reach toward a neighbour, trying to connect. */
+  .js .hf-ln {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    top: 0;
+    height: 1px;
+    --dx: calc(var(--mldx) * var(--R-w));
+    --dy: calc(var(--mldy) * var(--R-h));
+    width: hypot(var(--dx), var(--dy));
+    rotate: atan2(var(--dy), var(--dx));
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, var(--pulse), transparent);
+    opacity: calc(var(--la, 0) * (1 - var(--lb, 0)));
+  }
+  .js .hf:is([data-ch='0'], [data-ch='1']) .hf-ln {
+    animation: hf-reach 1.7s ease-in-out infinite;
+    animation-delay: calc(var(--ph) * -0.4s);
+  }
+
+  /* The business: each message becomes a step, then the steps count requests in production. */
+  .js .hf-chip {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    top: 0;
+    font-size: 0.5625rem;
+    --kx: var(--mfx);
+    translate: calc(var(--R-l) + var(--kx) * var(--R-w))
+      calc(var(--R-t) + var(--chip-y) * var(--R-h));
+    transform: translate(-50%, -50%) scale(calc(var(--R-s) * (0.6 + 0.4 * var(--in, 0))));
+    opacity: calc(var(--in, 0) * (1 - var(--gone, 0)));
+  }
+  .js .hf-cnt {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    translate: -50% -0.35rem;
+    counter-reset: n calc(var(--n) * var(--cnt, 0));
+    font: 500 0.9em var(--font-mono);
+    color: var(--pulse);
+    opacity: min(1, calc(var(--cnt, 0) * 12));
+  }
+  .js .hf-cnt::after {
+    content: counter(n);
+  }
+  .js .hf-flow {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    height: 1px;
+    --kx: 0.1;
+    --kw: 0.8;
+    translate: calc(var(--R-l) + var(--kx) * var(--R-w))
+      calc(var(--R-t) + var(--chip-y) * var(--R-h));
+    width: calc(var(--kw) * var(--R-w));
+    transform-origin: 0 50%;
+    scale: var(--in, 0) 1;
+    background: linear-gradient(90deg, var(--color-ink-600), var(--pulse), var(--color-ink-600)) 0
+      0 / 200% 100%;
+    opacity: calc(var(--in, 0) * (1 - var(--gone, 0)));
+    animation: hf-flow 2s linear infinite;
+  }
+
+  .js .hf-mess {
+    display: block;
+  }
+  .hf-msg {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    top: 0;
+    width: max-content;
+    max-width: 62cqi;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.75rem 0.75rem 0.75rem 0.15rem;
+    background: var(--color-ink-800);
+    border: 1px solid var(--color-ink-700);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 0.35);
+    --kx: var(--mx);
+    --ky: var(--my);
+    --gx: var(--mtx);
+    translate: calc(var(--R-l) + (var(--kx) + (var(--gx) - var(--kx)) * var(--fly, 0)) * var(--R-w))
+      calc(var(--R-t) + (var(--ky) + (var(--chip-y) - var(--ky)) * var(--fly, 0)) * var(--R-h));
+    transform: translate(-50%, -50%) translateY(calc((1 - var(--in, 0)) * 0.8rem))
+      scale(calc(1 - 0.75 * var(--fly, 0)));
+    opacity: calc(var(--in, 0) * (1 - var(--fly, 0) * var(--fly, 0)));
+  }
+  .hf-msg small {
+    display: block;
+    font: 400 0.625rem var(--font-sans);
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+  }
+  .hf-msg:not([data-on]) .hf-txt {
+    visibility: hidden;
+  }
+  .hf-dots {
+    position: absolute;
+    left: 0.8rem;
+    bottom: 0.85rem;
+    display: flex;
+    gap: 0.25rem;
+  }
+  .hf-msg[data-on] .hf-dots {
+    display: none;
+  }
+  .hf-dots i {
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: hf-type 0.9s ease-in-out infinite;
+  }
+  .hf-dots i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .hf-dots i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  /* The sheet the business runs on becomes the model, then drops into the database. */
+  .js .hf-doc {
+    display: grid;
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    top: 0;
+    width: 76cqi;
+    overflow: hidden;
+    border-radius: 6px;
+    --kx: 0.5;
+    --ky: 0.5;
+    --gx: var(--mtx);
+    --gy: var(--mty);
+    translate: calc(
+        var(--R-l) + (var(--kx) + (var(--gx) - var(--kx)) * var(--drop, 0)) * var(--R-w)
+      )
+      calc(var(--R-t) + (var(--ky) + (var(--gy) - var(--ky)) * var(--drop, 0)) * var(--R-h));
+    transform: translate(-50%, -50%) translateY(calc((1 - var(--in, 0)) * 3rem))
+      rotate(calc(-4deg * (1 - var(--m, 0)))) scale(calc(1 - 0.9 * var(--drop, 0)));
+    opacity: calc(var(--in, 0) * (1 - var(--fade, 0)));
+    background: color-mix(in oklab, #f2f3f5, var(--color-ink-900) calc(var(--m, 0) * 100%));
+    border: 1px solid color-mix(in oklab, #dfe2e7, var(--color-ink-700) calc(var(--m, 0) * 100%));
+    box-shadow: 0 1rem 2rem rgb(0 0 0 / 0.45);
+  }
+  .hf-sheet,
+  .hf-schema {
+    grid-area: 1 / 1;
+    font: 500 0.5625rem / 1.55 var(--font-mono);
+  }
+  .hf-sheet {
+    align-self: start;
+    color: #1a1c20;
+    opacity: calc(1 - var(--m, 0));
+  }
+  .hf-sheet div {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    padding: 0.2rem 0.6rem;
+    border-bottom: 1px solid #dfe2e7;
+    transition:
+      opacity 0.35s,
+      translate 0.35s;
+  }
+  .hf-sheet div[data-on] {
+    opacity: 0;
+    translate: 0 -0.3rem;
+  }
+  .hf-sheet .hd {
+    background: #dfe2e7;
+    color: #5a616c;
+  }
+  .hf-sheet .bad {
+    color: #c0392b;
+  }
+  .hf-sheet .bad[data-on] {
+    animation: hf-flash 0.8s ease-out 2;
+  }
+  .hf-schema {
+    margin: 0;
+    padding: 0.65rem 0.9rem;
+    color: #c9cfdd;
+    white-space: pre;
+    opacity: var(--m, 0);
+  }
+  .hf-schema b {
+    color: #c792ea;
+    font-weight: 500;
+  }
+  .hf-schema i {
+    color: var(--muted);
+    font-style: normal;
+  }
+  .hf-line {
+    display: block;
+    opacity: 0.15;
+    transition: opacity 0.3s;
+  }
+  .hf-schema .hf-line:not([data-on]) {
+    opacity: 0;
+  }
+  .hf-line[data-on] {
+    opacity: 1;
+  }
+
+  /* Wires join the layers; in production, packets run down them. */
+  .js .hf-wire {
+    display: block;
+    position: absolute;
+    z-index: 0;
+    left: 0;
+    top: 0;
+    width: 1px;
+    --kx: var(--mfx);
+    --wt: calc(0.07 + 0.17 * var(--end, 0));
+    translate: calc(var(--R-l) + var(--kx) * var(--R-w)) calc(var(--R-t) + var(--wt) * var(--R-h));
+    height: calc((0.92 - var(--wt)) * var(--R-h));
+  }
+  .js .hf-wire::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent, var(--pulse) 12% 88%, transparent);
+    transform-origin: top;
+    scale: 1 var(--in, 0);
+    opacity: 0.4;
+  }
+  .js .hf-wire i {
+    position: absolute;
+    left: -2px;
+    top: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--pulse);
+    box-shadow: 0 0 6px var(--pulse);
+    opacity: var(--pk, 0);
+    animation: hf-down 2.8s linear infinite;
+    animation-delay: calc(var(--k) * -0.9s);
+  }
+  .js .hf-wire i + i {
+    animation-delay: calc(var(--k) * -0.9s - 1.4s);
+  }
+
+  .js .hf-lane {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    padding: 0;
+    font-size: 0.5625rem;
+    --ky: var(--mfy);
+    translate: var(--R-l) calc(var(--R-t) + var(--ky) * var(--R-h));
+    transform-origin: 0 50%;
+    transform: translateY(-50%) scale(var(--R-s));
+    opacity: var(--in, 0);
+  }
+
+  /* The API call and the pipeline log, under the words on a desktop. */
+  .hf-code,
+  .hf-term {
+    position: absolute;
+    z-index: 5;
+    margin: 0;
+    padding: 0.9rem 1.1rem;
+    background: var(--color-ink-900);
+    border: 1px solid var(--color-ink-700);
+    border-radius: 6px;
+    font: 500 0.8125rem / 1.6 var(--font-mono);
+    color: #c9cfdd;
+    white-space: pre;
+    opacity: calc(var(--in, 0) * (1 - var(--out, 0)));
+    transform: translateY(calc((1 - var(--in, 0)) * 1rem));
+  }
+  .hf-code b {
+    color: #c792ea;
+    font-weight: 500;
+  }
+  .hf-code em,
+  .hf-term em {
+    color: #57c48a;
+    font-style: normal;
+  }
+
+  /* The end: the stack lifts, and its data pours into the two projects. */
+  .js .hf-works {
+    position: absolute;
+    z-index: 7;
+    left: 1rem;
+    right: 1rem;
+    top: 53%;
+    bottom: 1rem;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.6rem;
+    opacity: var(--in, 0);
+    transform: translateY(calc((1 - var(--in, 0)) * 2rem));
+    pointer-events: none;
+  }
+  .js .hf:is([data-end], [data-paused]) .hf-works {
+    pointer-events: auto;
+  }
+  .js .hf-works-label {
+    text-align: center;
+  }
+  /* On a phone the two streams pass either side of the short label. */
+  .js .hf-hint {
+    display: none;
+  }
+  .js .hf-works > .film-end {
+    position: absolute;
+  }
+  /* Paused before the end: the work comes up as a tray over the film. */
+  .js .hf[data-paused]:not([data-end]) .hf-works {
+    opacity: 1;
+    transform: none;
+    animation: hf-tray 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .js .hf[data-paused]:not([data-end]) .hf-works::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -3.5rem -1rem -1rem;
+    background: linear-gradient(to top, var(--background) 82%, transparent);
+  }
+  .js .hf-pour {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -2.5cqb;
+    height: calc(2.5cqb + 1.6rem);
+    pointer-events: none;
+  }
+  .js .hf[data-paused]:not([data-end]) .hf-pour {
+    display: none;
+  }
+  .hf-pour i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc((100% - 0.5rem) / 4);
+    width: 2px;
+    margin-left: -1px;
+    background: repeating-linear-gradient(to bottom, var(--pulse) 0 4px, transparent 4px 9px);
+    box-shadow: 0 0 8px var(--pulse);
+    transform-origin: top;
+    scale: 1 var(--pour, 0);
+    animation: hf-pour 0.6s linear infinite;
+  }
+  .hf-pour i + i {
+    left: calc(100% - (100% - 0.5rem) / 4);
+  }
+
+  @media (min-width: 48rem) {
+    .js .hf-hint {
+      display: inline;
+    }
+    .hf-pour i {
+      left: calc((100% - 1rem) / 4);
+    }
+    .hf-pour i + i {
+      left: calc(100% - (100% - 1rem) / 4);
+    }
+  }
+
+  /* A tablet keeps the phone's layout, at a size that suits the bigger screen. */
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .js .hf-ic {
+      width: 2.4rem;
+      height: 2.4rem;
+    }
+    .js .hf-nm,
+    .js .hf-lane {
+      font-size: 0.6875rem;
+    }
+    .js .hf-chip {
+      font-size: 0.75rem;
+    }
+    .js .hf-doc {
+      width: 26rem;
+    }
+    .hf-sheet,
+    .hf-schema {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* A small desktop's bench is too narrow for every name: the names join when the stack opens
+     to full size, and the lanes use their short names until then. */
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .js .hf-nm {
+      opacity: calc(var(--in, 0) * var(--run, 0));
+    }
+    .js .hf-lane .short {
+      display: inline;
+      position: absolute;
+      left: 0;
+      opacity: calc(1 - var(--run, 0));
+    }
+    .js .hf-lane .long {
+      opacity: var(--run, 0);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .js .hf-copy {
+      left: 13rem;
+      right: auto;
+      top: 24%;
+      bottom: auto;
+      width: min(29%, 27rem);
+    }
+    .js .hf-copy .film-ch {
+      align-self: start;
+      padding: 0;
+      background: none;
+    }
+    .js .hf[data-ch='5'] .hf-copy {
+      top: 10%;
+      width: min(70%, 56rem);
+    }
+    .js .hf[data-ch='5'] .hf-copy .film-ch:not([data-chapter='0']) .hf-note {
+      display: none;
+    }
+    .js .hf[data-paused]:not([data-end]) .hf-copy {
+      opacity: 1;
+      visibility: visible;
+    }
+    /* A, the bench on the right; B, the whole stage under the words; C, the top, over the work.
+       Each stops short of the right edge, where the dock is. */
+    .js .hf-board {
+      --A-l: 48cqi;
+      --A-r: 93cqi;
+      --A-t: 14cqb;
+      --A-b: 86cqb;
+      --B-l: calc(13rem + 2cqi);
+      --B-r: 92cqi;
+      --B-t: 31cqb;
+      --B-b: 92cqb;
+      --B-s: 1.15;
+      --C-l: calc(13rem + 2cqi);
+      --C-r: 92cqi;
+      --C-t: -1.8cqb;
+      --C-b: 54.3cqb;
+      --C-s: 0.9;
+      --ent-x: 0.1;
+      --ent-kx: 0.7;
+      --ent-y: 0.5;
+      --ent-ky: 0.7;
+      --orb: 1.1cqi;
+    }
+    .js .hf-tile {
+      --kx: var(--fx);
+      --ky: var(--fy);
+      --qx: var(--lx);
+      --qy: var(--ly);
+    }
+    .js .hf-ic {
+      width: clamp(2.4rem, 3.25cqi, 3.6rem);
+      height: clamp(2.4rem, 3.25cqi, 3.6rem);
+    }
+    .js .hf-nm,
+    .js .hf-lane {
+      font-size: clamp(0.625rem, 0.86cqi, 1rem);
+    }
+    .js .hf-ln {
+      --dx: calc(var(--ldx) * var(--R-w));
+      --dy: calc(var(--ldy) * var(--R-h));
+    }
+    .js .hf-chip {
+      font-size: clamp(0.75rem, 1cqi, 1.125rem);
+      --kx: var(--fx);
+    }
+    .js .hf-flow {
+      --kx: var(--fx);
+      --kw: var(--fw);
+    }
+    .js .hf-link {
+      display: block;
+      position: absolute;
+      z-index: 2;
+      left: 0;
+      top: 0;
+      width: 1px;
+      translate: calc(var(--R-l) + var(--fx) * var(--R-w)) calc(var(--R-t) + 0.057 * var(--R-h));
+      height: calc(0.33 * var(--R-h));
+      background: repeating-linear-gradient(to bottom, var(--pulse) 0 4px, transparent 4px 8px);
+      transform-origin: top;
+      scale: 1 var(--in, 0);
+      opacity: calc(1 - var(--out, 0));
+    }
+    .hf-msg {
+      --kx: var(--dx);
+      --ky: var(--dy);
+      --gx: var(--tx);
+      max-width: 17rem;
+    }
+    .js .hf-doc {
+      width: 21rem;
+      --kx: 0.4;
+      --ky: 0.52;
+      --gx: var(--tx);
+      --gy: var(--ty);
+    }
+    .hf-sheet,
+    .hf-schema {
+      font-size: 0.75rem;
+    }
+    .js .hf-wire {
+      --kx: var(--fx);
+      height: calc((0.87 - var(--wt)) * var(--R-h));
+    }
+    .js .hf-lane {
+      --ky: var(--fy);
+    }
+    .js .hf-code,
+    .js .hf-term {
+      display: block;
+      left: 13rem;
+      bottom: 9%;
+      max-width: min(30%, 28rem);
+    }
+    .js .hf-works {
+      left: calc(13rem + 2cqi);
+      right: 8cqi;
+      top: 54%;
+      bottom: 3%;
+    }
+    .js .hf[data-paused]:not([data-end]) .hf-works::before {
+      inset: -3.5rem -8cqi -3% calc(-13rem - 2cqi);
+    }
+  }
+}
+
+@keyframes hf-drift {
+  50% {
+    translate: 0 -0.3rem;
+  }
+}
+@keyframes hf-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 1.2rem -0.5rem var(--glow);
+  }
+  50% {
+    box-shadow: 0 0 1.8rem 0 var(--glow);
+    border-color: var(--glow);
+  }
+}
+@keyframes hf-lit {
+  from {
+    box-shadow: 0 0 0 0.4rem var(--glow);
+    border-color: var(--glow);
+  }
+}
+@keyframes hf-reach {
+  0%,
+  100% {
+    scale: 0.3 1;
+  }
+  55% {
+    scale: 0.9 1;
+  }
+}
+@keyframes hf-flow {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes hf-type {
+  50% {
+    opacity: 0.25;
+    translate: 0 -0.12rem;
+  }
+}
+@keyframes hf-flash {
+  50% {
+    background: #fbd5d0;
+  }
+}
+@keyframes hf-down {
+  from {
+    top: 0%;
+  }
+  to {
+    top: 100%;
+  }
+}
+@keyframes hf-pour {
+  to {
+    background-position: 0 9px;
+  }
+}
+@keyframes hf-tray {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}

@@ -1,26 +1,64 @@
 @import 'tailwindcss';
+@import './film.css';
+@import './work-boxes.css';
+@import './world.css';
 
 @theme {
+  /* Home: the engineer's own look (ADR 0015) */
+  --color-ink-950: #0a0c11;
+  --color-ink-900: #11141b;
+  --color-ink-850: #141824;
+  --color-ink-800: #1b2232;
+  --color-ink-700: #2b3349;
+  --color-ink-600: #3a4157;
+  --color-mist-400: #a9b0c2;
+  --color-mist-100: #eef0f6;
+  --color-pulse-400: #ffd166;
+  --color-coral-400: #ff7b72;
+  /* The crusher world */
   --color-basalt-950: #15120f;
   --color-basalt-900: #1e1a16;
   --color-stone-600: #5e574f;
   --color-stone-400: #a39c93;
   --color-stone-100: #e7e5e0;
-  --color-chalk-50: #f6f8f7;
-  --color-chalk-200: #d3dad8;
   --color-signal: #ff6a13;
   --color-signal-700: #b5470f;
+  /* The clinic world */
+  --color-chalk-50: #f6f8f7;
+  --color-chalk-200: #d3dad8;
   --color-clinic-700: #0e7c71;
   --color-clinic: #19b5a5;
 }
 
 @theme inline {
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-albert);
   --font-mono: var(--font-jetbrains-mono);
-  --font-barlow-condensed: var(--font-barlow);
+  --font-display: var(--font-albert);
 }
 
-:root {
+/* Three themes, one per world. A page sets data-theme on its wrapper; home is the default.
+   The role names are the same in each, so a component is right in every world (ADR 0012). */
+:root,
+[data-theme='home'] {
+  color-scheme: dark;
+  --background: var(--color-ink-950);
+  --surface: var(--color-ink-900);
+  --foreground: var(--color-mist-100);
+  --muted: var(--color-mist-400);
+  --field: var(--color-mist-400);
+  --divider: var(--color-ink-700);
+  --accent: var(--color-mist-100);
+  --on-accent: var(--color-ink-950);
+  --link: var(--color-pulse-400);
+  --focus: var(--color-pulse-400);
+  --error: var(--color-coral-400);
+  --pulse: var(--color-pulse-400);
+  /* Each case study's own colour, in a shade that passes contrast on this theme. */
+  --ink-crusher: var(--color-signal);
+  --ink-clinic: var(--color-clinic);
+}
+
+[data-theme='crusher'] {
   color-scheme: dark;
   --background: var(--color-basalt-950);
   --surface: var(--color-basalt-900);
@@ -33,10 +71,12 @@
   --link: var(--color-signal);
   --focus: var(--color-signal);
   --error: var(--color-signal);
-  --other: var(--color-clinic);
+  --pulse: var(--color-signal);
+  --ink-crusher: var(--color-signal);
+  --ink-clinic: var(--color-clinic);
 }
 
-:root[data-theme='light'] {
+[data-theme='clinic'] {
   color-scheme: light;
   --background: var(--color-chalk-50);
   --surface: var(--color-white);
@@ -49,7 +89,9 @@
   --link: var(--color-clinic-700);
   --focus: var(--color-clinic-700);
   --error: var(--color-signal-700);
-  --other: var(--color-signal-700);
+  --pulse: var(--color-clinic-700);
+  --ink-crusher: var(--color-signal-700);
+  --ink-clinic: var(--color-clinic-700);
 }
 
 /* inline: each class reads the role variable on the element, so it follows the active theme. */
@@ -65,5 +107,89 @@
   --color-link: var(--link);
   --color-focus: var(--focus);
   --color-error: var(--error);
-  --color-other: var(--other);
+  --color-pulse: var(--pulse);
+  --color-ink-crusher: var(--ink-crusher);
+  --color-ink-clinic: var(--ink-clinic);
+}
+
+@layer base {
+  html {
+    /* Anchor jumps and focused elements never land under the 48 px sticky header (WCAG C43). */
+    scroll-padding-top: 4rem;
+  }
+  /* A dialog (the résumé, the work) keeps the page behind it still. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    /* clip, not hidden: it stops sideways scroll without breaking position: sticky. */
+    overflow-x: clip;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--pulse);
+    color: var(--background);
+  }
+}
+
+/* ---------- Type (ADR 0020) ----------
+   The big words are light and in lower case, after Federico Pian's use of Safiro; Albert Sans is
+   its free near-twin. The page's text stays as written, so screen readers and copy-paste get
+   the real capitals. */
+@utility type-display {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  text-transform: lowercase;
+}
+/* Labels: small capitals in the same family, after Federico Pian's (eyebrows, dates, nav, notes).
+   Each use sets its own size. */
+@utility type-label {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+@utility type-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+}
+
+/* ---------- Reveal on scroll ----------
+   CSS scroll-driven animations: no JavaScript. Where unsupported, or with reduced motion, content
+   simply shows. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-reveal] {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+    [data-draw] {
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
 }
