@@ -34,6 +34,8 @@ All copy on it is draft; bracketed values are placeholders. Once approved, it re
 
 **Revision 2026-11-29, Shelfstack** ([ADR 0021](adr/0021-shelfstack-world.md)): a third world, `/work/shelfstack`, with the same structure, in the app's Paper colours (§3.1). Its "Build" chapter shows the app's Today on a phone, sized by the stage's height. A light stand-in plate shows until its clip is approved.
 
+**Revision 2026-11-29, the work bar** ([ADR 0022](adr/0022-work-bar-and-one-frame.md)): every work box is one dark frame, with the project's colour only as light; three boxes sit in a row (on a phone, a row that scrolls sideways). A work bar at the foot of home keeps the projects in reach and replaces the film's pause tray; at the film's end its capsule grows into the three boxes, which take the full width under a shorter ruler, and they shrink back into it when they leave the screen. The way back from a project is split by intent: Back returns to the place you left and shrinks into what you clicked (a box, the capsule, the dock's Work button); "← All work" lands at the boxes. Every line of the ruler is a hairline and the needle has no glow; on a phone the ruler's ticks hang down from its line, with the numbers under them.
+
 ---
 
 ## 1. Principles

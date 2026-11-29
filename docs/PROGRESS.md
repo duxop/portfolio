@@ -295,3 +295,19 @@
 **Built**: a 17.9 s seamless loop in `apps/web/public/media/shelf/` (git ignores it): 6.7 MB landscape at 2560 × 1350, 1.8 MB portrait at 720 × 1280, stills cut from the 4K source (72 kB and 114 kB). The commands are in ADR 0021. The clip is darker than the page, so this world has a stronger cream wash, a cream band behind the ruler on a desktop, a higher shade in its band, and a pale blur at "Build".
 
 **Checked** in headless Chrome at 1414 × 876 on a 2× screen (the hero, chapters 1 and 3, the ruler readable), at 390 × 844 on a 3× screen (the portrait cut), with reduced motion (the still), and the clinic page's band into Shelfstack.
+
+## 2026-11-29: One frame for the work, the work bar, a finer ruler
+
+**Decided** with the owner from design round 7 (ADR 0022, https://claude.ai/artifact/VSUhK7pHxe3RiqQ9z7JDxE): one dark frame for every work box, and a work bar at the foot of home. The owner also asked for a finer ruler: hairlines, a needle with no glow, and on a phone the ticks hanging down with the numbers under them. The stack's logos stay as they are until their new look is decided.
+
+**Built** on `feat/work-bar`, cut from `feat/shelfstack-world`, uncommitted: the frame and three boxes in a row (`work-boxes.css`, `work-boxes.tsx`); Shelfstack's box on a phone; one stream per box; the label at the row's ends; the work bar (`work-bar.tsx`, `work-bar.css`) on home; the pause tray removed; the ruler. `hero-stills.tsx` and the `stills` copy are deleted. Note: commit `aa04be2` already holds this change's `content/home.ts` (the third project and the bar's copy), so it does not type-check on its own; this change completes it.
+
+**Checked**: format, lint, typecheck, 16 tests and the build pass. In headless Chrome at 1414 × 876 on a 2× screen (the film, the open bar, the end, the pop-up), at 768 × 1024, at 390 × 844 on a 3× screen, at 360 × 740 (the open bar), and with reduced motion. Home's initial JavaScript: 192 kB gzipped; its HTML: 61.6 kB gzipped.
+
+**Then, the same day:** the owner asked for the bar to come back below the film, for its capsule to grow into the boxes and shrink back, and for the work to take the full width. Built in `work-morph.tsx` (one glass shape per box, flown with the Web Animations API), with the ruler ending above the work on a desktop. Checked frame by frame at a tenth of the speed (the DevTools protocol's animation rate) at 1414 × 876 and 390 × 844, the shrink when scrolling on below the film, and the checks above again. Home's initial JavaScript: 192.6 kB gzipped.
+
+**Then, polish:** the ruler shortens with the stack (from 31 s, over 1 s), sparser and without labels; each box's screen flies inside its glass shape and shows from halfway; on the way back, copies of the boxes shrink into the capsule; each box carries its project's one line. Checked frame by frame at a tenth of the speed, and at 1414 × 876 and 390 × 844. Home's initial JavaScript: 192.9 kB gzipped.
+
+**Then, the way back** (decided with the owner: split by intent): Back returns to the place you left and the shape shrinks into what you clicked (a film box, the capsule, the dock's Work button); "← All work" lands at the boxes and shrinks into the project's box; the capsule, then the middle, if the target is off screen. A box target waits under the cover until the page holds still. The film no longer writes `#work` into the address, because on Back the router smooth-scrolled to the anchor, 224 px past the place left. Checked the four ways in and out (a bar card mid-film, a film box, "← All work", the dock's pop-up), each frame by frame at a quarter of the speed; Back lands at the same scroll position.
+
+**Next:** the stack logos' new look and a "power-on" start; the bar on every page once the worlds are ready for it.

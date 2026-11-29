@@ -45,17 +45,18 @@ CI (`.github/workflows/ci.yml`) runs format check, lint, typecheck, build and te
 apps/web/src/
   app/
     layout.tsx            fonts (Albert Sans, JetBrains Mono), metadata, the `.js` class before paint
-    page.tsx              home: header, home film, proof strip, how I work, contact, footer
+    page.tsx              home: header, home film, proof strip, how I work, contact, work bar, footer
     work/[slug]/page.tsx  a project world: its theme around components/work/world.tsx
     globals.css           tokens, the four themes' roles, reveal-on-scroll
     film.css              the scroll films: static layout first, film layout under .js
-    work-boxes.css        the work boxes: devices, the three rebuilt product screens, their loops; the lift's shape
+    work-boxes.css        the work boxes: one dark frame, devices, the three rebuilt product screens, their loops; the lift's shape
+    work-bar.css          the work bar: the pill, the tray, the cards (ADR 0022)
     world.css             a project world: footage plate, name, statement, dissolve, chapters, product, numbers, band
     not-found.tsx  robots.ts  sitemap.ts  opengraph-image.tsx
     api/v1/enquiries/     route.ts (+ route.test.ts)
   content/
     site.ts               contact, proof, project chapters, case studies, process
-    home.ts               the home film's copy, the stack, the product screens' demo data
+    home.ts               the home film's copy, the stack, the project list, the product screens' demo data
     links.ts              the little the browser needs: résumé link, dock copy, social profiles
     resume.ts             the résumé, word for word from resume.tex; change both together
     social-icons.ts       the profiles' logos from Simple Icons (CC0)
@@ -63,15 +64,17 @@ apps/web/src/
   components/
     film/scroll-film.tsx  the film engine: scroll clock, autoplay, click hold, ruler rail, data-at, data-tl
     home/home-film.tsx    the home film (server-rendered); its timeline is in seconds
-    home/work-boxes.tsx   the two work boxes, and the three products' main screens with demo data
+    home/work-boxes.tsx   the work boxes, one per project, and the three products' main screens with demo data
+    work-bar.tsx          the work bar at the foot of home (ADR 0022): a pill that opens into a card per project
+    work-morph.tsx        the bar's capsule grows into the film's work boxes and back (ADR 0022)
     resume-link.tsx       the résumé link and the page's one résumé dialog
     resume-sheet.tsx      the designed résumé (loads when the dialog first opens)
     dock.tsx              Work and the social profiles on the right; Work opens the work pop-up
     work/world.tsx        a project's world (ADR 0019): hero, statement, dissolve, chapters film, product, numbers, case study, next band
-    lift.tsx              the lift into a world, the move-out back home (also on the Back button)
+    lift.tsx              the lift into a world; the move-out back home, into what was clicked (also on the Back button)
     work/background-video.tsx  the muted loop behind a world's story; plays only on screen, never with reduced motion
     field.tsx             the colour field behind every page, in the root layout (ADR 0019)
-    site-header.tsx  site-footer.tsx  hero-stills.tsx  case-visual.tsx
+    site-header.tsx  site-footer.tsx  case-visual.tsx
     sections/             proof-strip, how-i-work, contact, enquiry-form
     ui/                   stat
   lib/
@@ -121,7 +124,7 @@ Defined once in `globals.css` (`@theme`). Four themes, one per world (ADR 0015, 
 
 The crusher, clinic and Shelfstack pairings and contrast ratios are in UI_DESIGN §3.1. Never `signal` or `clinic` as text on a light background.
 
-Components use the role utilities (`bg-background`, `bg-surface`, `text-foreground`, `text-muted`, `border-field`, `border-divider`, `bg-accent`, `text-on-accent`, `text-link`, `text-pulse`, `text-error`, `text-ink-crusher`, `text-ink-clinic`), never a palette token. Only the field, the stills, the case pictures, the world pictures and the home film's tiles use the palette directly. **Coloured text uses `text-link` or `text-pulse`, never `text-accent`.**
+Components use the role utilities (`bg-background`, `bg-surface`, `text-foreground`, `text-muted`, `border-field`, `border-divider`, `bg-accent`, `text-on-accent`, `text-link`, `text-pulse`, `text-error`, `text-ink-crusher`, `text-ink-clinic`), never a palette token. Only the field, the case pictures, the world pictures, the home film's tiles, the work boxes and the work bar use the palette directly. **Coloured text uses `text-link` or `text-pulse`, never `text-accent`.**
 
 Fonts (ADR 0020): Albert Sans for everything (`font-sans` and `font-display`), loaded with `next/font`, upright and italic. Big words use `type-display` (300, lower case), mid headings `type-title` (400, lower case), labels `type-label` (small capitals). Project names are light italic, lower case. JetBrains Mono (`font-mono`) only for code-like content: the home film's schema and logs, the product screens' data.
 
