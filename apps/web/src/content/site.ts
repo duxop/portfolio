@@ -20,8 +20,8 @@ export const contact = {
   email: 'hello@buildwithshivam.in',
   emailSubject: 'Enquiry from buildwithshivam.in',
   bio: "I build software around how a business already works. You'll talk to me directly, from the first call to handover.",
-  // Set to { src: '/shivam.jpg' } once the photo is in apps/web/public.
-  photo: null as { src: string } | null,
+  // A square crop of the owner's photo, without its metadata (the original is not in the repo).
+  photo: { src: '/shivam.jpg' } as { src: string } | null,
   formNote: "Goes to my inbox. This site doesn't store it.",
   replyTime: 'one working day',
 };

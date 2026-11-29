@@ -335,3 +335,16 @@
 **Next:** the owner commits the run (two commits, commands in the session); the bar on every page once the worlds are ready for it.
 
 **Then, after the owner's review:** the dots are smaller, sharper and 34 px apart, and only on home. The opening's hand-off is reordered: the headline shrinks and fades out first (3–3.6 s), the terminal glides across the empty stage (3.3–4.2 s), and the Read words come in above it as it lands. Recorded during real autoplay, frame by frame: no overlap, and frame times stay smooth.
+
+## 2026-11-30: The owner's photo, and what stands before the launch
+
+**Built**: the owner's photo in the contact section (`public/shivam.jpg`): a 512 px square crop of the original, on the face, so a stranger at the photo's edge is left out, and without its metadata, because an iPhone photo carries the place it was taken. The original (`docs/IMG_2921.jpg`) is not committed.
+
+**Found before the deploy:**
+
+- buildwithshivam.in answers 522 on every path: Cloudflare cannot reach the origin behind it, so the domain's DNS does not reach Vercel yet.
+- `origin/main` is 9 commits behind the local `main`; the last change on GitHub is PR #22.
+- The footage is not in git (ADR 0019) and the media store does not exist yet, so a deploy from git serves the three worlds without their footage or stills.
+- `.claude/settings.json` denies Claude `git push`, `git merge` and `vercel`.
+
+**Next:** the owner decides how the footage reaches production and points the domain at Vercel; then the merge, the push and the deploy.
