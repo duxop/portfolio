@@ -55,6 +55,7 @@ export const resume = {
       stack: 'TypeScript, Next.js, Node.js, PostgreSQL, AWS',
       when: 'Jul 2026 – Present',
       href: '/work/crusher-erp',
+      project: 'crusher',
       points: [
         'Designed and shipped, **solo in 10 weeks**, a **production multi-tenant ERP** (weighbridge, GST billing, double-entry ledger) that runs **24/7** at a live crusher site.',
         'Isolated tenants at two levels, a Prisma extension that scopes every query and PostgreSQL **Row-Level Security** keyed on transaction-local session variables, with a CI check that fails on any table missing a policy.',
@@ -69,6 +70,7 @@ export const resume = {
       stack: 'TypeScript, Next.js, Node.js, PostgreSQL, Prisma, AWS',
       when: '',
       href: '/work/clinicxpert',
+      project: 'clinic',
       live: { label: 'clinicxpert.in ↗', href: 'https://clinicxpert.in' },
       points: [
         'Runs **7 live clinics** migrated from the first version, with a **realtime appointment calendar**, prescriptions written by pen or dictated by voice, GST billing with prepaid packages, **WhatsApp** reminders and QR walk-in registration.',

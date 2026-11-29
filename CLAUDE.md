@@ -47,7 +47,7 @@ apps/web/src/
     layout.tsx            fonts (Albert Sans, JetBrains Mono), metadata, the `.js` class before paint
     page.tsx              home: header, home film, proof strip, how I work, contact, work bar, footer
     work/[slug]/page.tsx  a project world: its theme around components/work/world.tsx
-    globals.css           tokens, the four themes' roles, reveal-on-scroll
+    globals.css           tokens, the four themes' roles, reveal-on-scroll, the scrollbar, the field's dots
     film.css              the scroll films: static layout first, film layout under .js
     work-boxes.css        the work boxes: one dark frame, devices, the three rebuilt product screens, their loops; the lift's shape
     work-bar.css          the work bar: the pill, the tray, the cards (ADR 0022)
@@ -56,7 +56,7 @@ apps/web/src/
     api/v1/enquiries/     route.ts (+ route.test.ts)
   content/
     site.ts               contact, proof, project chapters, case studies, process
-    home.ts               the home film's copy, the stack, the project list, the product screens' demo data
+    home.ts               the home film's copy and its terminal's script, the stack, the project list, the product screens' demo data
     links.ts              the little the browser needs: résumé link, dock copy, social profiles
     resume.ts             the résumé, word for word from resume.tex; change both together
     social-icons.ts       the profiles' logos from Simple Icons (CC0)
@@ -73,7 +73,7 @@ apps/web/src/
     work/world.tsx        a project's world (ADR 0019): hero, statement, dissolve, chapters film, product, numbers, case study, next band
     lift.tsx              the lift into a world; the move-out back home, into what was clicked (also on the Back button)
     work/background-video.tsx  the muted loop behind a world's story; plays only on screen, never with reduced motion
-    field.tsx             the colour field behind every page, in the root layout (ADR 0019)
+    field.tsx             the colour field behind every page and its dot grid, in the root layout (ADR 0019, 0024)
     site-header.tsx  site-footer.tsx  case-visual.tsx
     sections/             proof-strip, how-i-work, contact, enquiry-form
     ui/                   stat

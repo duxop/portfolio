@@ -311,3 +311,27 @@
 **Then, the way back** (decided with the owner: split by intent): Back returns to the place you left and the shape shrinks into what you clicked (a film box, the capsule, the dock's Work button); "← All work" lands at the boxes and shrinks into the project's box; the capsule, then the middle, if the target is off screen. A box target waits under the cover until the page holds still. The film no longer writes `#work` into the address, because on Back the router smooth-scrolled to the anchor, 224 px past the place left. Checked the four ways in and out (a bar card mid-film, a film box, "← All work", the dock's pop-up), each frame by frame at a quarter of the speed; Back lands at the same scroll position.
 
 **Next:** the stack logos' new look and a "power-on" start; the bar on every page once the worlds are ready for it.
+
+## 2026-11-29: The stack's power-on, and one terminal through the film
+
+**Decided** with the owner from design round 8, a playable prototype (ADR 0023, https://claude.ai/artifact/CBLrzmcv4wPqDybYQa8seD): the neon look with less glow; no current running along the rows; a flicker, then the tools light in four random groups within about 2 s; and one terminal that types the whole project's journey, from `mkdir` to the production log.
+
+**Built** on `feat/stack-power-on`, cut from `main`, uncommitted: the tiles, the floating logos and their reaching lines are gone (`home-film.tsx`, `film.css`). Each logo drops into place as an unlit outline; each pipeline step blinks its tools; at Run the stack flickers and strikes on like neon. The terminal's 40 lines and their seconds are in `content/home.ts`; it replaces the API box and the pipeline box. On a desktop it opens large on the empty stage and glides on a diagonal into place under the words while the headline shrinks away; on a phone or tablet it is a three-line strip under the words. On a desktop the Run chapter keeps its words on the left. The sheet comes in at 4.6 s, after `open orders.xlsx`.
+
+**Checked**: format, lint, typecheck, 16 tests and the build pass. In headless Chrome at 1414 × 876 (17 moments, and the terminal's move and the glow at 2×), at 390 × 844 on a 3× screen, at 360 × 740, at 768 × 1024, and with reduced motion at 1414 and 390 (the stack in colour, no tiles, no terminal). Home's initial JavaScript is unchanged at 193.1 kB gzipped, a project page's at 185.4 kB; home's HTML is 60.8 kB.
+
+**Next:** the owner watches the power-on on a real phone; the bar on every page once the worlds are ready for it.
+
+## 2026-11-30: A diagonal glide, a glass header, one contact container, a résumé in colour
+
+**Decided** with the owner (ADR 0023 updated, ADR 0024): the terminal glides on a diagonal while the headline shrinks; the header shows the field; the links are centred on the screen; the browser's own scrollbar, styled; contact in one container that fits one screen; the résumé's layout kept, with colour. A texture for the field: three mockups in design round 9 (https://claude.ai/artifact/Y8dM4g5a59Xvx86U4AZjA9), waiting for the owner's pick.
+
+**Built** on `feat/stack-power-on`, uncommitted (the permission check blocked `git add`, so the run's per-task commits were not made): the glide (`home-film.tsx`, `film.css`); the header (`site-header.tsx`); the scrollbar (`globals.css`); contact (`contact.tsx`, `enquiry-form.tsx`); the résumé (`resume-sheet.tsx`, `resume.ts`).
+
+**Checked** in headless Chrome: the glide at 1414 × 876, frame by frame from 2.9 to 4.3 s; the header's links centred at 1414 and 768 px, and the glass on home and the clinic page; the scrollbar on home and the clinic page; contact at the page's end at 1414 × 876 and 1280 × 720, and on a 390 × 844 phone; the résumé on home, the crusher page and the clinic page, its eight links, the case-study link into the crusher page, and the PDF download (the same bytes as `resume.pdf`).
+
+**Then, the texture:** the owner picked A, the dot grid. Built as one fixed CSS layer over the field (`field.tsx`, `globals.css`), white on the dark worlds and dark on the light ones. Checked on home (the opening and Run, at 2×), on a 3× phone, and over the clinic's and Shelfstack's fields.
+
+**Next:** the owner commits the run (two commits, commands in the session); the bar on every page once the worlds are ready for it.
+
+**Then, after the owner's review:** the dots are smaller, sharper and 34 px apart, and only on home. The opening's hand-off is reordered: the headline shrinks and fades out first (3–3.6 s), the terminal glides across the empty stage (3.3–4.2 s), and the Read words come in above it as it lands. Recorded during real autoplay, frame by frame: no overlap, and frame times stay smooth.

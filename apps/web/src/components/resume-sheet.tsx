@@ -1,9 +1,52 @@
 import Link from 'next/link';
-import { Fragment, type ReactNode } from 'react';
+import { type CSSProperties, Fragment, type ReactNode } from 'react';
 import { resume } from '@/content/resume';
+import { socialIcons } from '@/content/social-icons';
 
 // The résumé, designed for the screen (ADR 0017): the same words as the PDF, set in the site's
-// type, in whichever world it opens. Download PDF gives the real file.
+// type, in whichever world it opens. Download PDF gives the real file. Its colour comes from that
+// world's roles, and each project carries its own (ADR 0024).
+
+/** The header's wash: the world's pulse from the left, the clinic's teal from the right. */
+const WASH =
+  'radial-gradient(55% 130% at 0% 0%, color-mix(in oklab, var(--pulse) 22%, transparent), transparent 72%), radial-gradient(45% 130% at 100% 0%, color-mix(in oklab, var(--ink-clinic) 14%, transparent), transparent 72%)';
+
+/** A small mark for each way to reach me: a drawn phone and envelope, the profiles' own logos. */
+function ContactIcon({ href }: { href: string }) {
+  const logo = href.includes('linkedin')
+    ? socialIcons.linkedin
+    : href.includes('github')
+      ? socialIcons.github
+      : null;
+  if (logo) {
+    return (
+      <svg viewBox="0 0 24 24" className="size-3.5 shrink-0" aria-hidden="true">
+        <path fill="currentColor" d={logo} />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-3.5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {href.startsWith('tel:') ? (
+        <path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2" />
+      ) : (
+        <>
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m3 7 9 6 9-6" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 /** Sets the **bold** runs of a line as strong text. */
 function Rich({ text }: { text: string }) {
@@ -20,8 +63,14 @@ function Rich({ text }: { text: string }) {
 
 function Heading({ n, children }: { n: string; children: ReactNode }) {
   return (
-    <h3 className="type-label mb-6 text-[0.75rem] text-muted">
-      <span className="text-pulse">{n}</span> / {children}
+    <h3 className="type-label mb-6 flex items-center gap-3 text-[0.75rem] text-muted">
+      <span>
+        <span className="text-pulse">{n}</span> / {children}
+      </span>
+      <span
+        aria-hidden="true"
+        className="h-px flex-1 bg-linear-to-r from-pulse/40 to-transparent"
+      />
     </h3>
   );
 }
@@ -46,7 +95,10 @@ export function ResumeSheet() {
   const l = r.labels;
   return (
     <article className="px-5 py-8 text-[0.9375rem] leading-relaxed text-muted md:px-12 md:py-12">
-      <header>
+      <header
+        className="-mx-5 -mt-8 border-b border-divider px-5 pt-8 pb-8 md:-mx-12 md:-mt-12 md:px-12 md:pt-12 md:pb-10"
+        style={{ backgroundImage: WASH }}
+      >
         <p className="type-label text-[0.75rem] text-pulse">{r.role}</p>
         <h2
           id="resume-h"
@@ -60,8 +112,11 @@ export function ResumeSheet() {
               <a
                 href={c.href}
                 {...(c.href.startsWith('http') && { target: '_blank', rel: 'noopener' })}
-                className="inline-flex rounded-full border border-divider px-3 py-1.5 text-[0.75rem] break-all text-foreground transition-colors hover:border-pulse"
+                className="inline-flex items-center gap-1.5 rounded-full border border-pulse/30 bg-background/50 px-3 py-1.5 text-[0.75rem] break-all text-foreground transition-colors hover:border-pulse"
               >
+                <span className="text-pulse">
+                  <ContactIcon href={c.href} />
+                </span>
                 {c.label}
               </a>
             </li>
@@ -69,17 +124,14 @@ export function ResumeSheet() {
         </ul>
       </header>
 
-      <dl
-        aria-label={l.glance}
-        className="mt-10 grid grid-cols-2 border-y border-divider md:grid-cols-4"
-      >
+      <dl aria-label={l.glance} className="grid grid-cols-2 border-b border-divider md:grid-cols-4">
         {r.glance.map((g, i) => (
           <div
             key={g.label}
             className={`flex flex-col-reverse justify-end py-5 pr-4 ${i % 2 ? 'border-l border-divider pl-4' : ''} ${i === 2 ? 'border-t border-divider md:border-t-0 md:border-l md:pl-4' : ''} ${i === 3 ? 'border-t md:border-t-0' : ''}`}
           >
             <dt className="mt-2 text-[0.8125rem] leading-snug">{g.label}</dt>
-            <dd className="text-[2rem] leading-none font-bold tracking-[-0.02em] text-foreground">
+            <dd className="text-[2rem] leading-none font-bold tracking-[-0.02em] text-pulse">
               {g.value}
             </dd>
           </div>
@@ -95,7 +147,7 @@ export function ResumeSheet() {
                 <li key={job.org} className="relative">
                   <span
                     aria-hidden="true"
-                    className={`absolute top-[0.55rem] -left-[1.85rem] size-2.5 rounded-full ring-4 ring-surface ${i === 0 ? 'bg-pulse' : 'bg-divider'}`}
+                    className={`absolute top-[0.55rem] -left-[1.85rem] size-2.5 rounded-full ring-4 ring-surface ${i === 0 ? 'bg-pulse shadow-[0_0_12px_var(--pulse)]' : 'bg-divider'}`}
                   />
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <h4 className="text-[1.125rem] font-semibold text-foreground">{job.org}</h4>
@@ -115,10 +167,15 @@ export function ResumeSheet() {
             <Heading n="02">{l.projects}</Heading>
             <div className="grid gap-5">
               {r.projects.map((p) => (
-                <div key={p.name} className="rounded-lg border border-divider bg-background/40 p-5">
+                <div
+                  key={p.name}
+                  className="rounded-lg border border-l-[3px] border-divider border-l-(--tone) bg-background/40 bg-linear-to-r from-(--tone)/10 to-transparent to-60% p-5"
+                  style={{ '--tone': `var(--ink-${p.project})` } as CSSProperties}
+                >
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <h4 className="text-[1.125rem] font-semibold text-foreground">
-                      {p.name} <span className="font-normal text-muted">· {p.what}</span>
+                      <span className="text-(--tone)">{p.name}</span>{' '}
+                      <span className="font-normal text-muted">· {p.what}</span>
                     </h4>
                     {p.when && <p className="type-label text-[0.75rem]">{p.when}</p>}
                   </div>
@@ -164,7 +221,7 @@ export function ResumeSheet() {
                     {s.items.map((item) => (
                       <li
                         key={item}
-                        className="rounded border border-divider px-2 py-1 text-[0.6875rem] leading-tight text-foreground"
+                        className="rounded border border-pulse/25 bg-pulse/5 px-2 py-1 text-[0.6875rem] leading-tight text-foreground"
                       >
                         {item}
                       </li>

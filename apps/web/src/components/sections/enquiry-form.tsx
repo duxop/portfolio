@@ -7,7 +7,7 @@ type Name = 'name' | 'phone' | 'email' | 'message' | 'business';
 type Errors = Partial<Record<Name, string>>;
 type State = 'idle' | 'sending' | 'sent' | 'failed';
 
-const ORDER: Name[] = ['name', 'phone', 'email', 'message', 'business'];
+const ORDER: Name[] = ['name', 'business', 'phone', 'email', 'message'];
 
 /** Turns zod's field errors (one list per field) into one message per field. */
 function firstOf(details: Record<string, string[] | undefined>): Errors {
@@ -70,7 +70,7 @@ export function EnquiryForm() {
 
   if (state === 'sent') {
     return (
-      <div role="status" className="flex flex-col gap-4 rounded bg-surface p-6 md:p-8">
+      <div role="status" className="flex flex-col gap-4">
         <svg
           width="32"
           height="32"
@@ -134,20 +134,29 @@ export function EnquiryForm() {
         onSubmit={onSubmit}
         aria-labelledby="form-h"
         aria-busy={state === 'sending'}
-        className="flex flex-col gap-5 rounded bg-surface p-5 md:p-8"
+        className="flex flex-col gap-4"
       >
-        <h3 id="form-h" className="type-title text-[1.75rem]">
+        <h3 id="form-h" className="type-title text-[1.375rem]">
           Or send a message
         </h3>
-        <Field
-          name="name"
-          label="Name (required)"
-          error={errors.name}
-          autoComplete="name"
-          maxLength={100}
-          required
-        />
-        <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            name="name"
+            label="Name (required)"
+            error={errors.name}
+            autoComplete="name"
+            maxLength={100}
+            required
+          />
+          <Field
+            name="business"
+            label="Business name (optional)"
+            error={errors.business}
+            autoComplete="organization"
+            maxLength={100}
+          />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field
             name="phone"
             label="Phone or WhatsApp"
@@ -167,7 +176,7 @@ export function EnquiryForm() {
             hint="phone-hint"
           />
         </div>
-        <p id="phone-hint" className="-mt-3 text-sm text-muted">
+        <p id="phone-hint" className="-mt-2 text-sm text-muted">
           One of phone or email, so I can reply.
         </p>
         <Field
@@ -177,13 +186,6 @@ export function EnquiryForm() {
           maxLength={2000}
           required
           textarea
-        />
-        <Field
-          name="business"
-          label="Business name (optional)"
-          error={errors.business}
-          autoComplete="organization"
-          maxLength={100}
         />
         {/* The honeypot (ADR 0006): hidden from people and screen readers, filled only by bots. */}
         <div hidden>
@@ -197,7 +199,7 @@ export function EnquiryForm() {
           <button
             type="submit"
             disabled={state === 'sending'}
-            className="h-12 cursor-pointer rounded bg-accent px-6 font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-70"
+            className="h-11 cursor-pointer rounded bg-accent px-6 font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-70"
           >
             {state === 'sending' ? 'Sending…' : state === 'failed' ? 'Try again' : 'Send message'}
           </button>
@@ -232,13 +234,13 @@ function Field({ name, label, error, hint, textarea, type = 'text', ...rest }: F
   };
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[0.9375rem] font-semibold">
+      <label htmlFor={id} className="text-[0.875rem] font-semibold">
         {label}
       </label>
       {textarea ? (
-        <textarea rows={5} {...common} className={`${common.className} resize-y py-3`} />
+        <textarea rows={4} {...common} className={`${common.className} resize-y py-2.5`} />
       ) : (
-        <input type={type} {...common} className={`${common.className} h-12`} />
+        <input type={type} {...common} className={`${common.className} h-11`} />
       )}
       {error && (
         <p id={`${id}-error`} className="flex gap-1.5 text-sm text-error">

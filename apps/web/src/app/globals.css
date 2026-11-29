@@ -143,6 +143,48 @@
   html {
     /* Anchor jumps and focused elements never land under the 48 px sticky header (WCAG C43). */
     scroll-padding-top: 4rem;
+    /* The browser's own scrollbar, thin and quiet (ADR 0024): a grey that reads on the dark and
+       the light worlds, over a clear track. It keeps every native way to scroll. */
+    scrollbar-width: thin;
+    scrollbar-color: rgb(169 176 194 / 0.45) transparent;
+  }
+  /* Safari before scrollbar-color: the same pill through its own pseudo-elements. */
+  @supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: 99px;
+      background: rgb(169 176 194 / 0.45) padding-box;
+    }
+  }
+  /* Home's texture (ADR 0024): a sparse grid of small, sharp dots over the colour field, strongest
+     near the top middle and gone at the corners. Only on home; it fades out with the field's own
+     blend on the way into a world. */
+  .field-dots {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: -10;
+    height: 100lvh;
+    pointer-events: none;
+    background-image: radial-gradient(circle, rgb(255 255 255 / 0.3) 0.6px, transparent 0.7px);
+    background-size: 34px 34px;
+    mask-image: radial-gradient(130% 95% at 50% 35%, #000 35%, transparent 100%);
+    transition: opacity 1s;
+  }
+  /* A dot this small vanishes on a 1× screen; there it is a little larger. */
+  @media (max-resolution: 1.5dppx) {
+    .field-dots {
+      background-image: radial-gradient(circle, rgb(255 255 255 / 0.3) 0.9px, transparent 1.1px);
+    }
+  }
+  .field-dots:not([data-world='home']) {
+    opacity: 0;
   }
   /* A dialog (the résumé, the work) keeps the page behind it still. */
   html:has(dialog[open]) {

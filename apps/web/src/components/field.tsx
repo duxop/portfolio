@@ -133,11 +133,14 @@ export function Field() {
   }, [world]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-0 -z-10 h-lvh w-full"
-      style={{ background: fieldFallback(world) }}
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-0 -z-10 h-lvh w-full"
+        style={{ background: fieldFallback(world) }}
+      />
+      <div aria-hidden="true" className="field-dots" data-world={world} />
+    </>
   );
 }
