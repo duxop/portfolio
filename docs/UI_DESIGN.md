@@ -16,6 +16,22 @@ All copy on it is draft; bracketed values are placeholders. Once approved, it re
 
 **Revision: Approved**, 2026-10-09. Two storyboard amendments from the scene design ([`3D_DESIGN.md`](3D_DESIGN.md); ADR 0010, ADR 0011): no text inside a scene, so the clinic's wall screen shows a `clinic` block and rows instead of words, and seated patients hold a `clinic` token card instead of a number (§5.2). §5 now points at the scene design. How the two themes are built (the `data-theme` attribute, a semantic token layer over §3.1's tables, the before-paint script) is ADR 0012.
 
+**Revision 2026-11-28** ([ADR 0013](adr/0013-hero-film.md)): the hero (§4.1, §5) is a film after safeworld.ai. A sticky stage holds a chapter rail on the left, the chapter's words and the scene. The page plays the film by scrolling itself, the visitor's scroll fast-forwards it, and a pause button and a "Skip the story" link sit in the rail. The case studies (§4.3) are steppers: a sticky step list, the steps, and a sticky picture per step. The pictures are labelled SVG recreations and dummy-data screens. Accent-coloured text uses the link role, so the light theme never has teal text on white.
+
+**Revision 2026-11-29** ([ADR 0019](adr/0019-field-lift-and-footage-worlds.md)): a soft colour field is the background of every page (§3.5). Pages have no background colour of their own. A backdrop behind text runs edge to edge, so its sides never show over the field. Each world's palette keeps its text at 4.5:1 or more over any mix (`lib/field.test.ts`).
+
+**Revision 2026-11-29, later** (ADR 0019): a project's page is a film of real places: the footage with the project's name across the full width (its letters rise in), one big sentence whose words light up as it scrolls by, the footage breaking into blocks of the world's colours, the four chapters on the film engine (a full screen each over its own picture, the ruler numbered 01 to 04), the product's main screen at full size, the numbers, the case study, and a band into the next world. Into a world goes the lift; out of it, back home, the same shape covers the page and shrinks into the project's box. The browser's Back button gets the move-out too, because the site never reloads between pages.
+
+**Revision 2026-11-29, footage** (ADR 0019): on the crusher's page the footage plays full screen behind the hero, the statement and the chapters, under a clear header, while their words scroll up over it on soft shades. At "Build" the Live Board rises over the footage and settles. The chapters' coloured plates are gone from that page; the clinic keeps its stand-ins until its footage is decided.
+
+**Revision 2026-11-29, type** ([ADR 0020](adr/0020-type-after-federico-pian.md)): one family, Albert Sans, after Federico Pian's Safiro. Big words light (300) and in lower case; labels, nav and buttons in small capitals; project names light italic, centred on the hero with a row of small capitals under them. §3.2's type scale and fonts are replaced; JetBrains Mono stays only for code-like content.
+
+**Revision 2026-11-29, chapters** (ADR 0017, ADR 0019): the crusher's chapters hold still in the middle over the footage, with the ruler on the left; at "Build" the footage pulls out of focus and the Live Board turns in beside the words. The ruler's ticks are counted from the chapters, so each chapter's number sits on the longest line.
+
+**Revision 2026-11-29, one story** (ADR 0019): on the crusher's page the chapters are the case study: each carries its step's paragraph and picture beside the words; the separate case-study section is gone, and "Under the hood" follows the numbers. The ruler's short ticks are denser again (20 per chapter on a desktop), every fifth one longer.
+
+**Revision 2026-11-29, the clinic** (ADR 0019): the ClinicXpert page has the same structure as the crusher's, in its light colours: chalk shades, white glass cards, and a light stand-in plate until its footage is chosen. §4.3's separate case-study layout is no longer used.
+
 ---
 
 ## 1. Principles
@@ -126,6 +142,7 @@ These are the pieces each section is built from. Each one is a file in `componen
   - each 3D scene is replaced by its static image.
 - **Pinning on a case study is CSS `position: sticky`,** not a JavaScript pin. It's native, it needs no JavaScript, and reduced motion doesn't affect it. The hero is the only JavaScript pin (§5).
 - Ambient motion, such as the hero's idle drift, pauses when the tab is hidden or the scene is off screen.
+- **The field** (ADR 0019) drifts slowly behind every page and blends to a new world's colours in 1 s. With reduced motion it is a still frame and changes colour at once.
 
 ## 4. The page, section by section
 
