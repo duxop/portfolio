@@ -6,6 +6,8 @@ What the portfolio site must do, and how we will know it works. This is the prod
 
 **Amended 2026-10-09** (two themes, decided 2026-10-08, and the 3D design of 2026-10-09): one hero scene per theme, built from primitives (FR-4; ADR 0010, ADR 0011; [`3D_DESIGN.md`](3D_DESIGN.md)); the case studies use still images (FR-6, FR-7, §5); a theme toggle in the header (FR-2); no model files (NFR-1); M5 is the clinic scene (Q5).
 
+**Amended 2026-11-28** (Claude builds the site; the owner reviews): the hero is a self-playing film with chapters, a rail and scroll fast-forward, after safeworld.ai (FR-4; [ADR 0013](adr/0013-hero-film.md)). The enquiry endpoint is a Next.js route handler (FR-10; [ADR 0014](adr/0014-enquiry-route-handler.md)). The proof strip (FR-5, Q1) uses numbers that are the owner's to publish: 2 systems in production, 7 live clinics (the resume of October 2026; the brief said 6), a crusher site that runs on it 24/7, and 9 weeks to build and launch. The headline is option A (Q10). The step durations (Q6) and the reply time ("one working day") are proposals for the owner to confirm. §9's "I write all the code" no longer applies.
+
 ---
 
 ## 1. The shape of it

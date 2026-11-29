@@ -1,18 +1,18 @@
 import './globals.css';
 
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { Analytics } from '@vercel/analytics/next';
+import { Albert_Sans, JetBrains_Mono } from 'next/font/google';
+import { Field } from '@/components/field';
+import { MoveOut } from '@/components/lift';
+import { site } from '@/content/site';
 
-import { Barlow_Condensed, Inter, JetBrains_Mono } from 'next/font/google';
-
-const inter = Inter({
+// One family for the whole site (ADR 0020), as Federico Pian uses Safiro for his: light and in
+// lower case for the big words, regular for reading, its italic for emphasis.
+const albertSans = Albert_Sans({
   subsets: ['latin'],
-  variable: '--font-inter',
-});
-
-const barlowCondensed = Barlow_Condensed({
-  subsets: ['latin'],
-  weight: ['600', '700'],
-  variable: '--font-barlow',
+  style: ['normal', 'italic'],
+  variable: '--font-albert',
 });
 
 const jetBrainsMono = JetBrains_Mono({
@@ -21,36 +21,47 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Shivam's Portfolio",
-  description: "Shivam Sangwan's Portfolio",
+  metadataBase: new URL(site.url),
+  title: site.title,
+  description: site.description,
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    url: '/',
+    siteName: site.name,
+    title: site.title,
+    description: site.description,
+    locale: 'en_IN',
+  },
+  twitter: { card: 'summary_large_image' },
 };
 
-// Runs before the first paint, so a visitor never sees the wrong theme flash. It's a string, so
-// TypeScript and ESLint can't check it: test it in the browser.
-const themeScript = `
-  try {
-    const saved = localStorage.getItem('theme');
-    const theme =
-      saved === 'light' || saved === 'dark'
-        ? saved
-        : matchMedia('(prefers-color-scheme: light)').matches
-          ? 'light'
-          : 'dark';
-    document.documentElement.dataset.theme = theme;
-  } catch {}
-`;
+export const viewport: Viewport = {
+  themeColor: '#0a0c11',
+};
+
+// Marks the page as scripted before the first paint, so the film layout (film.css) and the static
+// layout never swap after load. It's a string, so TypeScript and ESLint can't check it.
+const jsScript = `document.documentElement.classList.add('js')`;
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${barlowCondensed.variable} ${jetBrainsMono.variable} antialiased`}
+      // Next turns smooth scrolling off while it moves to a new page, so a film doesn't rewind.
+      data-scroll-behavior="smooth"
+      className={`${albertSans.variable} ${jetBrainsMono.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: jsScript }} />
       </head>
-      <body className="bg-background text-foreground">{children}</body>
+      <body className="bg-background font-sans text-foreground">
+        <Field />
+        <MoveOut />
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

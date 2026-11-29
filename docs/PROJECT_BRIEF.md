@@ -101,7 +101,7 @@ Use the latest stable versions at install time and check that React Three Fiber 
 
 The project runs the way a product team runs one: decide what and why, design how, plan, build the pipeline, retire the biggest risk, then build in milestones. Each stage has an output and an exit check. Do not start a stage until the previous one passes.
 
-**Roles:** I write every line of code, and I decide and approve. Claude writes the planning docs after we plan each one in conversation, drafts tickets, reviews every pull request, and keeps `CLAUDE.md`, this brief and `docs/PROGRESS.md` current. For code it gives the goal, the spec, the docs links and pointers to my own crusher and clinicXpert work, never the code itself. TypeScript is learned as each step needs it. See `CLAUDE.md`.
+**Roles (changed 2026-11-28):** Claude builds the site, code included, and keeps the docs current; I decide, review, test and commit. Until then the roles were: Claude writes the planning docs after we plan each one in conversation, drafts tickets, reviews every pull request, and keeps `CLAUDE.md`, this brief and `docs/PROGRESS.md` current. For code it gives the goal, the spec, the docs links and pointers to my own crusher and clinicXpert work, never the code itself. TypeScript is learned as each step needs it. See `CLAUDE.md`.
 
 **Left out on purpose**, because they solve team problems a solo project does not have: sprints, standups, story points, CODEOWNERS, multiple reviewers, and a separate staging environment (Vercel previews do that job).
 

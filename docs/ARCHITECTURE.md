@@ -6,6 +6,8 @@ How the portfolio site is built and run. This is the engineering half of the des
 
 **Amended 2026-10-09:** one 3D scene per theme, from primitives, scrubbed by scroll (§3; ADR 0010, ADR 0011; [`3D_DESIGN.md`](3D_DESIGN.md)); the theme is set before the first paint (§3; ADR 0012); no model files (§3 budgets); R1 covers both scenes.
 
+**Amended 2026-11-28:** there is one deployable. The enquiry route is `apps/web/src/app/api/v1/enquiries/route.ts`, with no `apps/api`, no proxy and no Related Projects ([ADR 0014](adr/0014-enquiry-route-handler.md)). §1's diagram, §2's `api` and `contracts` rows, and §6's `api` column and `API_ORIGIN` no longer apply. The hero is a film scrubbed by scroll and played by autoplay, on plain three.js with no Fiber and no GSAP ([ADR 0013](adr/0013-hero-film.md)). Measured initial JavaScript: 199 kB gzipped. The three.js chunk is 136 kB gzipped and loads after the page.
+
 ---
 
 ## 1. The system in one picture
@@ -65,14 +67,14 @@ The page has no request-time data. All copy lives in typed files under `apps/web
 
 - the enquiry form;
 - the scroll and motion setup (Lenis, GSAP, ScrollTrigger, Motion);
-- the 3D canvas.
+- the colour field (`components/field.tsx`, ADR 0019): one WebGL canvas in the root layout, behind every page. The root layout stays mounted between pages, so the field keeps drifting and blends to the next world's colours. The server renders it with a CSS gradient of the same colours, which shows before the first frame and where WebGL is missing.
 
 **Load order.** Each stage is useful without the next:
 
 1. **HTML, CSS and fonts** (`next/font`). The hero headline is the LCP element (PRD NFR-1). Every section's text is here, so the page reads with JavaScript off (FR-1). The theme is set before the first paint: a small inline script in the `<head>` reads the saved choice or the device setting and marks the `<html>` element, so there is no flash of the wrong theme (FR-2). How that is built, with the semantic token layer over the palette, is [ADR 0012](adr/0012-two-themes.md).
 2. **Hydration** of the form and the header. The WhatsApp and email links never needed JavaScript.
 3. **Motion**, after hydration. With `prefers-reduced-motion`, nothing animates and every element sits in its final state.
-4. **3D**, last: one separately loaded chunk per theme's scene (`next/dynamic`, client-only), requested only when WebGL is available and reduced motion is off, and only for the current theme. Switching themes unmounts one scene before the other loads, so one is ever in memory. The scenes are three.js primitives with no model files (ADR 0010), scrubbed by scroll (ADR 0011); the design is [`3D_DESIGN.md`](3D_DESIGN.md). A static image of the refined state is in the HTML from the start; the canvas replaces it once ready, and the image stays if the chunk fails (FR-4, NFR-4).
+4. **3D**: none since ADR 0019. The project pages are server-rendered HTML; their chapters run on the same film engine as home, and their pictures are footage (step 4 of round 6), with a still shown first.
 
 **Budgets** (PRD NFR-1):
 
@@ -231,19 +233,27 @@ Crusher's API tests (`../crusher/apps/api/tests`) are the reference for the supe
 
 ## 11. Decision index
 
-| ADR                                                | Decision                                                          | Status   |
-| -------------------------------------------------- | ----------------------------------------------------------------- | -------- |
-| [0001](adr/0001-monorepo-pnpm-turborepo.md)        | Monorepo on pnpm workspaces and Turborepo                         | Accepted |
-| [0002](adr/0002-separate-express-api.md)           | The enquiry endpoint lives in a separate Express app              | Accepted |
-| [0003](adr/0003-hosting-vercel-hobby.md)           | Vercel Hobby, before and after launch                             | Accepted |
-| [0004](adr/0004-email-resend.md)                   | Send enquiry emails with Resend from buildwithshivam.in           | Accepted |
-| [0005](adr/0005-typescript-6.md)                   | Pin TypeScript 6.0                                                | Accepted |
-| [0006](adr/0006-spam-and-rate-limiting.md)         | Honeypot and a Vercel WAF rate-limit rule                         | Accepted |
-| [0007](adr/0007-analytics-vercel-web-analytics.md) | Page views from Vercel; contact actions counted from the messages | Accepted |
-| [0008](adr/0008-pnpm-10.md)                        | Pin pnpm 10.34.6 with the `packageManager` field                  | Accepted |
-| [0009](adr/0009-eslint-9.md)                       | Pin ESLint 9.39.5, because Next's lint plugins stop at ESLint 9   | Accepted |
-| [0010](adr/0010-hero-scenes-from-primitives.md)    | Hero scenes from three.js primitives, no Blender                  | Accepted |
-| [0011](adr/0011-scroll-driven-scene-animation.md)  | One scroll trigger, one frame loop, keyframes per instance        | Accepted |
-| [0012](adr/0012-two-themes.md)                     | Two themes: `data-theme`, semantic roles, an inline script        | Accepted |
+| ADR                                                   | Decision                                                                     | Status             |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------ |
+| [0001](adr/0001-monorepo-pnpm-turborepo.md)           | Monorepo on pnpm workspaces and Turborepo                                    | Accepted           |
+| [0002](adr/0002-separate-express-api.md)              | The enquiry endpoint lives in a separate Express app                         | Superseded by 0014 |
+| [0003](adr/0003-hosting-vercel-hobby.md)              | Vercel Hobby, before and after launch                                        | Accepted           |
+| [0004](adr/0004-email-resend.md)                      | Send enquiry emails with Resend from buildwithshivam.in                      | Accepted           |
+| [0005](adr/0005-typescript-6.md)                      | Pin TypeScript 6.0                                                           | Accepted           |
+| [0006](adr/0006-spam-and-rate-limiting.md)            | Honeypot and a Vercel WAF rate-limit rule                                    | Accepted           |
+| [0007](adr/0007-analytics-vercel-web-analytics.md)    | Page views from Vercel; contact actions counted from the messages            | Accepted           |
+| [0008](adr/0008-pnpm-10.md)                           | Pin pnpm 10.34.6 with the `packageManager` field                             | Accepted           |
+| [0009](adr/0009-eslint-9.md)                          | Pin ESLint 9.39.5, because Next's lint plugins stop at ESLint 9              | Accepted           |
+| [0010](adr/0010-hero-scenes-from-primitives.md)       | Hero scenes from three.js primitives, no Blender                             | Superseded by 0019 |
+| [0011](adr/0011-scroll-driven-scene-animation.md)     | One scroll trigger, one frame loop, keyframes per instance                   | Superseded by 0013 |
+| [0012](adr/0012-two-themes.md)                        | Two themes: `data-theme`, semantic roles, an inline script                   | Superseded by 0015 |
+| [0013](adr/0013-hero-film.md)                         | The hero as a self-playing film, after safeworld.ai                          | Accepted           |
+| [0014](adr/0014-enquiry-route-handler.md)             | The enquiry endpoint as a Next.js route handler                              | Accepted           |
+| [0015](adr/0015-home-identity-and-project-worlds.md)  | A home identity of its own, with the two projects as worlds                  | Accepted           |
+| [0016](adr/0016-living-film-and-real-screens.md)      | A living home film, the real product screens, the wave and the résumé viewer | Accepted           |
+| [0017](adr/0017-film-control-dock-and-resume-page.md) | Film control for readers, a ruler rail, the dock, and a designed résumé      | Accepted           |
+| [0018](adr/0018-circular-reveal-into-a-project.md)    | A circular reveal into a project's world                                     | Superseded by 0019 |
+| [0019](adr/0019-field-lift-and-footage-worlds.md)     | A colour field, a lift into each project, and worlds of real footage         | Accepted           |
+| [0020](adr/0020-type-after-federico-pian.md)          | One light family, Albert Sans, after Federico Pian's Safiro                  | Accepted           |
 
 Still to decide, each at the milestone named: the alerting tool (M6), the security header set (M2), the browser-side validation approach (M2), where `API_ORIGIN` lives locally (M0), and the initial-JavaScript budget (after the spike).

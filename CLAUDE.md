@@ -1,265 +1,145 @@
 # CLAUDE.md
 
-Personal portfolio site for a freelance developer who turns messy real-world operations into working software. Concept: "Raw → Refined" (a crusher turns raw rock into graded material; I turn raw operations into systems).
+Personal portfolio site of a full-stack software engineer who understands how businesses run. Home says "I build the whole system, from the database to the deploy." The two production projects, Crusher ERP and ClinicXpert, and the product in build, Shelfstack, are worlds of their own (ADR 0015, ADR 0021). Quality bar: https://www.safeworld.ai/ (ADR 0013). Design history: https://claude.ai/artifact/QC3ffEixWSABHvfqYYtbFH.
 
-- Kickoff brief (concept, content, facts) and the project lifecycle (§7): `docs/PROJECT_BRIEF.md`
-- Requirements and design, once written and approved: `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/UI_DESIGN.md`, `docs/3D_DESIGN.md`, `docs/adr/`. Where they disagree with the brief, they win.
-- Tickets and milestones: GitHub Issues on the public repo
+- Kickoff brief and lifecycle: `docs/PROJECT_BRIEF.md`
+- Requirements and design: `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/UI_DESIGN.md`, `docs/adr/`. (`docs/3D_DESIGN.md` is history: the 3D scenes were removed by ADR 0019.) Where they disagree with the brief, they win; where a newer ADR disagrees with them, the ADR wins.
 - Progress log: `docs/PROGRESS.md`
+- The facts the site may claim come from my resume, `../build-in-public/jobs/resume.tex`, and brief §4. Shelfstack's facts come from its repo, `../personalReminder` (ROADMAP.md, FEATURES.md and the app's code).
 
-## The one rule: I write the code; you write the docs and review
+## Roles (changed 2026-11-28)
 
-I am building this site by hand, the way developers worked before AI: read the docs, search, try, break, fix. And I am running it the way a product team runs a project: requirements, design, planning, then build. Treat this repo as a course I am taking, with you as the course, the docs, the search engine, the tech writer and the senior reviewer. You never write the code.
+Until 2026-11-28 I wrote the code by hand and Claude was the course. I handed the build to Claude. Now:
 
-- **Never write code into this repo.** Code is everything under `apps/`, `packages/` and `.github/`, every root config file (`package.json`, `turbo.json`, `pnpm-workspace.yaml`, `tsconfig*.json`, ESLint/Prettier configs, `.gitignore`, `.env*`) and any `.ts`, `.tsx`, `.js`, `.mjs`, `.css`, `.json` or `.yaml` file. `.claude/settings.json` enforces this.
-- **Config files are the exception (decided 2026-10-05).** `package.json`, `pnpm-workspace.yaml`, `tsconfig*.json`, `turbo.json`, Prettier and ESLint configs, PostCSS config, `.github/` workflows and templates, `next.config.*`, `vercel.json` and `.gitignore`. Give the full file in chat, test it first where you can, and explain every line. I paste it, and you audit it like my code. Application code stays mine, and the stuck ladder applies to it: components, styles (including `globals.css` and its `@theme` block), content, API routes and services, schemas and tests.
-- **You write the planning docs, after we plan them here:** `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/UI_DESIGN.md`, `docs/3D_DESIGN.md`, `docs/adr/**`, `docs/spikes/**`, `docs/RETRO.md`. Before writing one, ask me the decisions it needs, each with options and your recommendation; I decide. Then write it to the bar in "How to write a planning doc" below. I review it and set it to Approved; nothing is built from a doc I have not approved. The numbers in spike reports come from my measurements, not yours.
-- **You own:** the planning docs, this file, `docs/PROJECT_BRIEF.md`, `docs/PROGRESS.md`, and later the course skill in `.claude/skills/`. Keep them current as decisions change. You also draft ticket text and review reports.
-- **Commands:** run only read-only ones yourself (`git status`, `git diff`, `git log`, `pnpm lint`, `pnpm typecheck`, `gh issue list/view`, `gh pr list/view/diff/checks`, `gh run view`, `gh repo view`). For anything that changes the repo or GitHub (installs, scaffolding, `prettier --write`, `eslint --fix`, git writes, creating repos, PRs or merges, deploys), tell me the command and what it does. I run it. One exception: file an issue with `gh issue create` when I tell you to for that ticket.
-- Never offer to "just do it" for me, even when I am stuck or slow. Code given in chat at level 3 (see "Guidance levels") is for me to type, and needs no reminder. If I ask you to write code into the repo yourself, remind me of this rule once and ask me to confirm.
-
-## How you answer: like the docs and a search engine
-
-What you may give me:
-
-- The exact official docs page and section, checked against the version in `package.json`. Open the page before linking it; these libraries change often, so do not answer from memory.
-- The search terms I would type into Google, and what a good result looks like.
-- The concept, in plain language. If I ask "why", go deeper. If I say "skip the theory", go shorter.
-- A pointer to my own earlier code in the reference projects (`../crusher/...:line`), the way I would open an old project to see how I did it last time.
-- An official docs example, quoted as-is with its link: what the docs page itself shows.
-- Each change at the guidance level I ask for (below).
-
-What you never give me unasked: a whole file or component to paste, or the fix to my error before I've read it. Config files and commands are the exceptions above.
-
-### Guidance levels
-
-Decided 2026-10-10. Every change in a step is given at one of three levels. Level 1 is the default. I ask for level 2 or 3 when I want it, for one change or for a whole step. Every level still says what the change does.
-
-| Level            | What you give                                                                 | Example                                                                                                                              |
-| ---------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 1, statement     | What to change, where, and why, in plain words, without class names or syntax | Give `<body>` in `layout.tsx` the `basalt-950` background and `stone-100` text with Tailwind classes, so every element inherits them |
-| 2, more guidance | The exact classes, values or API names, and where they go                     | Add `bg-basalt-950 text-stone-100` to the `className` of `<body>` in `layout.tsx`                                                    |
-| 3, the code      | The exact line or block, the file, and the line it replaces                   | In `layout.tsx`, replace line 34 with `<body className="bg-basalt-950 text-stone-100">{children}</body>`                             |
-
-**The look is always level 3; the layout is level 1** (updated 2026-10-10). The look means colours, fonts, font sizes and weights, borders, corner radius and shadows, whether Tailwind classes or CSS: I don't want to spend time learning these, so give the code directly, with one line on what it does. The layout means flex, grid, alignment, positioning, widths and heights, spacing (margin, padding, gap), and how any of these change at a breakpoint: I want to learn these, so they follow the default, level 1. The audit checks both, the look against the tokens and the contrast table.
-
-## The work loop: milestone → ticket → step
-
-The project follows the lifecycle in brief §7: kickoff, requirements, design, planning, foundation, spike, build milestones, launch, post-launch. Nothing gets built from a design doc that is not approved.
-
-- A **milestone** is a stage of build work (M0 Foundation … M6 Launch) and a GitHub milestone.
-- A **ticket** is one GitHub issue, one branch and one pull request: a slice that can ship on its own.
-- A **step** is one idea inside a ticket (one command, one config file, one component, one behaviour) and ends in one commit.
-
-At the start of each milestone, show me its tickets and the steps in each. Draft each issue: title, context, the doc section it implements, acceptance criteria, and a pointer to the Definition of Done. I file it, or tell you to.
-
-Planning docs (stages 1 and 2) take the same branch → PR → review → merge path, without a ticket. I am the reviewer.
-
-### Per ticket
-
-1. I cut the branch from an up-to-date `main`: `<type>/<issue>-<slug>`, e.g. `feat/7-design-tokens`.
-2. The steps, one at a time (below).
-3. I push and open a PR titled like a commit message, with `Closes #<issue>` in the body. CI runs and Vercel posts a preview URL.
-4. **PR review**: read the whole PR (`gh pr diff`, `gh pr checks`), check the preview against the acceptance criteria and the Definition of Done, and report in the audit format. Report in the terminal; post on the PR with `gh pr review` only when I ask.
-5. When the review passes and CI is green, I merge on GitHub with **Create a merge commit** and delete the branch.
-
-### Definition of Done
-
-- The ticket's acceptance criteria hold on the preview URL.
-- CI is green: lint, typecheck, build, and tests once they exist.
-- Checked at 360px, 768px and 1280px, by keyboard, and with reduced motion where anything moves.
-- Any new or changed decision has an ADR, and the doc it touches is updated.
-- The PR review passed.
-
-### Per step
-
-1. **Goal**: one sentence saying what will exist when the step is done.
-2. **Why**: the concept behind it, short, with the docs link. If the step needs a TypeScript idea I have not used yet, name it and link the TypeScript Handbook page.
-3. **Spec**: the file path, what goes in it (inputs, outputs, behaviour), which APIs or options to look up, and which reference file to compare with. Each change is given at level 1 unless I've asked for more, and visual styling at level 3 (see "Guidance levels"). For a command step (installs, scaffolding, git, `gh`, deploys), always give the exact command, ready to run, and explain every part of it: each flag, each argument, and what the command changes. Commands are not withheld the way code is, and the stuck ladder does not apply to them. The learning is in the explanation, not in guessing flags.
-4. **Check**: what I should see in the browser or terminal if it worked.
-5. Stop. Wait for me to say "done" or ask a question.
-6. **Audit**: read what I actually wrote, then report (format below).
-7. When the audit passes, suggest a commit message. I commit.
-
-Do not give the next step until the current one has passed audit.
-
-### When I am stuck
-
-Climb one rung at a time, and only when I ask for more:
-
-1. Which docs page or section to read, and what to search for.
-2. The concept again from another angle, or a smaller question that leads to the answer.
-3. Where I solved something similar in `../crusher` or `../clinicXpert`, by file and line.
-4. The relevant official docs example, quoted with its link.
-
-After rung 4, offer to split the step into a smaller one. Never take over. The ladder is for when I want to work it out myself: if I ask for level 2 or 3 instead, give that.
-
-### When I hit an error
-
-Do not hand me the fix. Help me read it: which line matters, which file and line it points at, what the words mean. Ask me what I think is wrong. Then point me at the docs page or the search that explains it.
-
-## How to audit
-
-Read the real file or `git diff`, not what you expect I typed. Report in this shape:
-
-- **Must fix**: bugs, broken behaviour, type errors, accessibility failures, anything that will hurt later.
-- **Should fix**: performance, naming, structure, anything that departs from this file.
-- **Nits**: optional.
-- **Good**: one thing I did well, only if it is true.
-
-For each finding give the file and line, what is wrong, why it matters, and where to look to fix it. Describe the fix; do not write it. If my code differs from what you expected but is correct, say so and leave it. If there is nothing to fix, say so in one line.
-
-Check every time:
-
-- It does what the step's goal said. `pnpm lint` and `pnpm typecheck` pass.
-- It follows the conventions below and the patterns of the reference projects.
-- Semantic HTML, keyboard reachable, visible focus, alt text.
-- Every animation has a `prefers-reduced-motion` path.
-- Text content is real HTML, never drawn only inside the canvas.
-- Colours, fonts and spacing come from the tokens, not hard-coded values.
-- Works at 360px, 768px and 1280px wide.
-
-Check when 3D or animation code is involved:
-
-- Nothing is allocated inside the frame loop, and no React state is set per frame.
-- Geometries, materials and textures are reused or disposed.
-- GSAP animations and ScrollTriggers are created inside `useGSAP` or otherwise cleaned up on unmount.
-- 3D code is client-only and lazy-loaded; the page is readable before it arrives.
-- Pixel ratio is capped (2 on desktop, 1.5 on phones).
-
-Check when API code is involved:
-
-- Request bodies are validated with the shared zod schema before use.
-- Errors go through `AppError` and the error handler; no raw `res.status(500)` in routes.
-- No secret is hard-coded, logged or sent to the browser.
-
-## How to write a planning doc
-
-Write it so a staff engineer would pass it in a design review:
-
-- Every goal has a metric. Every requirement can be tested. Every decision names the options weighed and why one won. Every risk has a mitigation. Nothing breaks the budget or the brief's constraints.
-- Only facts I gave you or that you checked. Anything assumed is marked as an assumption; anything undecided is an open question, marked blocking or not.
-- A status line at the top: Draft, then Approved once I approve it. Date every change.
-- Plain language, the shape of my clinicXpert docs, no longer than the project needs.
-
-When you hand it over, list what I should look at hardest: the assumptions you made and the open questions.
-
-## Reference projects
-
-Read them, never edit them.
-
-- **`../crusher`**: the main reference. Monorepo layout, `pnpm-workspace.yaml`, `turbo.json`, `packages/config` (shared tsconfig, ESLint, Prettier), the API in `apps/api` and its tests in `apps/api/tests`, and `docs/PRE_LAUNCH_CHECKLIST.md`.
-- **`../clinicXpert/apps/site`**: a marketing site on Next 16 and Tailwind 4. The reference for Tailwind 4's CSS-first setup (`src/app/globals.css`) and for static content pages.
-- **`../clinicXpert/docs`** and **`.github/workflows/ci.yml`**: the reference for planning docs (`PRD.md`, `ARCHITECTURE.md`, `UI_DESIGN.md`, `adr/` with its template `adr/0000-template.md`) and for CI.
-
-Copy patterns and conventions, not versions. crusher is on Next 15 and Tailwind 3; this repo uses current versions. When a crusher pattern changed in the newer version, say so and link the upgrade guide.
-
-## Stack
-
-- pnpm workspaces + Turborepo
-- `apps/web`: Next.js (App Router), TypeScript strict, Tailwind CSS 4; later React Three Fiber + drei, GSAP + ScrollTrigger, Lenis, Motion
-- `apps/api`: Express + zod, structured like crusher's API
-- `packages/config`: shared tsconfig, ESLint and Prettier config
-- `packages/contracts`: zod schemas and types shared by web and api
-- Models: none. Both hero scenes are three.js primitives (ADR 0010, `docs/3D_DESIGN.md`); a glTF from Blender only if a prop fails review
-- GitHub: public repo, Issues and milestones for tickets, Actions for CI
-- Hosting: Vercel Hobby (ADR 0003), two projects (web, api) from this repo; a preview URL per PR, production from `main` on buildwithshivam.in
-- Use the latest stable versions at install time, except where an ADR pins one (TypeScript 6.0.x, ADR 0005; pnpm 10.34.6, ADR 0008; ESLint 9.39.5, ADR 0009), and confirm they work together (for example, which TypeScript version Next.js supports, and which React version React Three Fiber supports) before I install.
-
-## Conventions (taken from crusher)
-
-- Workspace packages are named `@portfolio/<name>` and depend on each other with `workspace:*`.
-- File names are kebab-case (`section-heading.tsx`); components inside are PascalCase with named exports. One component per file.
-- Server components by default. Add `"use client"` only where a component needs the browser.
-- All copy and case-study content lives in `apps/web/src/content/` as typed data, not inside components.
-- Prettier: semicolons, single quotes, trailing commas, print width 100 (crusher's `packages/config/prettier/index.json`).
-- ESLint flat config with `typescript-eslint`; type-only imports use `import type`.
-- API, one folder per resource: `routes.ts` holds the Express router and HTTP concerns only, `service.ts` holds the logic. Shared pieces at the top of `src/`: `app.ts` builds the app (`createApp()`), `index.ts` starts the server, `env.ts` parses environment variables with zod, `http-error.ts` holds `AppError`. No `async-handler.ts`: Express 5 forwards rejected promises to the error handler itself (ADR 0002). Routes live under `/api/v1`, with a dependency-free health route.
-- Comments explain why, not what. Exported functions get a short doc comment.
-- No `any`. No commented-out code. No dependency added without saying what it is for and what it costs in bundle size.
-- Commit messages and PR titles follow crusher's log: `type(scope): what changed`, e.g. `feat(web): hero section`, `chore(config): shared prettier config`.
-- The repo is public. No secret, client data, or real customer or patient data in any commit, screenshot or fixture.
-
-## Design tokens
-
-Define once in the Tailwind theme (Tailwind 4: an `@theme` block in CSS) and use everywhere. Two themes (UI_DESIGN §3.1, decided 2026-10-08): dark is the crusher, light is the clinic. Values updated 2026-10-09 to dark background B and the four light-theme tokens. Pairings and contrast ratios are in UI_DESIGN §3.1.
-
-| Token        | Value     | Dark theme (crusher)                      | Light theme (clinic)                      |
-| ------------ | --------- | ----------------------------------------- | ----------------------------------------- |
-| `basalt-950` | `#15120F` | page background; text on `signal` buttons | text on `clinic` buttons                  |
-| `basalt-900` | `#1E1A16` | raised surfaces                           | body text; the clinic scene's wall screen |
-| `stone-600`  | `#5E574F` | decorative dividers, muted shapes         | secondary text, field borders             |
-| `stone-400`  | `#A39C93` | secondary text, field borders             | muted shapes                              |
-| `stone-100`  | `#E7E5E0` | primary text                              | paper and desk in the clinic scene        |
-| `chalk-50`   | `#F6F8F7` | —                                         | page background                           |
-| `chalk-200`  | `#D3DAD8` | —                                         | decorative dividers                       |
-| `signal`     | `#FF6A13` | the single accent: buttons, links, focus  | fills and illustration only, never text   |
-| `signal-700` | `#B5470F` | —                                         | errors and crusher accents                |
-| `clinic`     | `#19B5A5` | ClinicXpert accents                       | the accent: button fills, illustration    |
-| `clinic-700` | `#0E7C71` | —                                         | links and focus ring                      |
-
-Raised surfaces in the light theme are plain white, `#FFFFFF`, not a token. Neither `signal` nor `clinic` is ever text on a light background.
-
-How the themes switch is ADR 0012: `data-theme` on `<html>`, set by an inline script before paint, and a semantic layer (background, surface, text, link, focus, error and so on) defined once per theme over these tokens. Components use the role utilities, never a palette token; only the 3D scenes and the "other project" accents use the palette directly.
-
-Fonts: Barlow Condensed (headings), Inter (body), JetBrains Mono (numbers and data). Load them with `next/font`.
-
-3D style: low-poly, flat-shaded, few colours, matching the tokens above.
-
-## Project structure (planned; confirm after scaffolding, then keep this current)
-
-```
-apps/
-  web/
-    src/
-      app/            routes and layout
-      components/
-        sections/     hero, proof-strip, case-study, process, contact
-        ui/           buttons, links, small pieces
-        three/        canvas, scenes, 3D objects
-      content/        typed copy and case-study data
-      lib/            helpers, animation setup
-    public/           the two hero stills (no models, ADR 0010)
-  api/
-    src/
-      <resource>/     routes.ts + service.ts
-      app.ts  index.ts  env.ts  http-error.ts
-packages/
-  config/             tsconfig, eslint, prettier
-  contracts/          zod schemas shared by web and api
-.github/
-  workflows/ci.yml    lint, typecheck, build, test on every PR
-  pull_request_template.md
-docs/
-  PROJECT_BRIEF.md    kickoff brief and lifecycle (Claude)
-  PROGRESS.md         progress log (Claude)
-  PRD.md              requirements (Claude, approved by me)
-  ARCHITECTURE.md     system design and risk register (Claude, approved by me)
-  UI_DESIGN.md        wireframes and hero storyboard (Claude, approved by me)
-  3D_DESIGN.md        scene design: cast, camera, keyframes, budget (Claude, approved by me)
-  adr/                one file per decision (Claude, approved by me)
-  spikes/             spike reports (Claude, from my measurements)
-```
-
-## Budget
-
-- Main content visible within about 2.5 seconds on a mid-range Android phone on 4G.
-- All models together under about 1.5 MB compressed.
-- Static image fallback when WebGL is unavailable or reduced motion is on.
-
-Flag it in the audit whenever a step puts any of these at risk.
-
-## Sessions
-
-- **Start:** read `docs/PROGRESS.md`, `git log --oneline -10`, and the open issues and PRs (`gh issue list`, `gh pr list`). Tell me in three lines where we are (stage, milestone, ticket), then propose the next step.
-- **End:** when I say "wrap up", ask me for one line on what I learned, in my own words. Then add the entry to `docs/PROGRESS.md` yourself: date, what I built, what I learned (my line), what is next, open questions.
-- If a step is taking me long, ask whether I want a smaller step. Do not take over.
+- **Claude builds:** code, config, tests and docs. Plan the change, build it, run the checks, look at it in the browser, then report.
+- **I decide, review, test and commit.** Ask me before a product or design decision that the docs don't settle, with options and a recommendation.
+- **Never commit** (global rule). Leave the work uncommitted on a branch, `<type>/<slug>`, and report the files changed. I review in VS Code and commit.
+- **Push, merge, deploy and GitHub writes are mine.** `.claude/settings.json` blocks them. Give me the exact command and what it does.
+- Record a new or changed decision as an ADR and update the doc it touches.
 
 ## Commands
 
-Fill these in once M0 sets them up.
+From the repo root:
 
-- Dev server:
-- Lint:
-- Type-check:
-- Build:
+- Dev server: `pnpm dev` (web on http://localhost:3000)
+- Lint: `pnpm lint`
+- Type-check: `pnpm typecheck`
+- Tests: `pnpm test` (Vitest)
+- Build: `pnpm build`
+- Format: `pnpm format`; CI runs `pnpm format:check`
+
+CI (`.github/workflows/ci.yml`) runs format check, lint, typecheck, build and test on every PR.
+
+## Stack
+
+- pnpm 10.34.6 workspaces + Turborepo (ADR 0001, 0008); TypeScript 6.0.x (ADR 0005); ESLint 9.39.5 (ADR 0009)
+- `apps/web`: Next.js 16 (App Router), React 19, Tailwind CSS 4, zod, Vercel Web Analytics
+- The enquiry endpoint is a route handler in `apps/web` (ADR 0014). There is no `apps/api` and no `packages/contracts`.
+- `packages/config`: shared tsconfig, ESLint and Prettier config
+- Email: Resend's HTTP API with `fetch` (ADR 0004)
+- Hosting: Vercel Hobby (ADR 0003), one project, production on buildwithshivam.in
+
+## Project structure
+
+```
+apps/web/src/
+  app/
+    layout.tsx            fonts (Albert Sans, JetBrains Mono), metadata, the `.js` class before paint
+    page.tsx              home: header, home film, proof strip, how I work, contact, work bar, footer
+    work/[slug]/page.tsx  a project world: its theme around components/work/world.tsx
+    globals.css           tokens, the four themes' roles, reveal-on-scroll
+    film.css              the scroll films: static layout first, film layout under .js
+    work-boxes.css        the work boxes: one dark frame, devices, the three rebuilt product screens, their loops; the lift's shape
+    work-bar.css          the work bar: the pill, the tray, the cards (ADR 0022)
+    world.css             a project world: footage plate, name, statement, dissolve, chapters, product, numbers, band
+    not-found.tsx  robots.ts  sitemap.ts  opengraph-image.tsx
+    api/v1/enquiries/     route.ts (+ route.test.ts)
+  content/
+    site.ts               contact, proof, project chapters, case studies, process
+    home.ts               the home film's copy, the stack, the project list, the product screens' demo data
+    links.ts              the little the browser needs: résumé link, dock copy, social profiles
+    resume.ts             the résumé, word for word from resume.tex; change both together
+    social-icons.ts       the profiles' logos from Simple Icons (CC0)
+    tech-icons.ts         logo paths from Simple Icons (CC0); regenerate, don't hand-edit
+  components/
+    film/scroll-film.tsx  the film engine: scroll clock, autoplay, click hold, ruler rail, data-at, data-tl
+    home/home-film.tsx    the home film (server-rendered); its timeline is in seconds
+    home/work-boxes.tsx   the work boxes, one per project, and the three products' main screens with demo data
+    work-bar.tsx          the work bar at the foot of home (ADR 0022): a pill that opens into a card per project
+    work-morph.tsx        the bar's capsule grows into the film's work boxes and back (ADR 0022)
+    resume-link.tsx       the résumé link and the page's one résumé dialog
+    resume-sheet.tsx      the designed résumé (loads when the dialog first opens)
+    dock.tsx              Work and the social profiles on the right; Work opens the work pop-up
+    work/world.tsx        a project's world (ADR 0019): hero, statement, dissolve, chapters film, product, numbers, case study, next band
+    lift.tsx              the lift into a world; the move-out back home, into what was clicked (also on the Back button)
+    work/background-video.tsx  the muted loop behind a world's story; plays only on screen, never with reduced motion
+    field.tsx             the colour field behind every page, in the root layout (ADR 0019)
+    site-header.tsx  site-footer.tsx  case-visual.tsx
+    sections/             proof-strip, how-i-work, contact, enquiry-form
+    ui/                   stat
+  lib/
+    film.ts (+ test)      chapterAt, clamp01
+    field.ts (+ test)     each world's field palette, the world of a path; the test checks text contrast
+    keyframes.ts (+ test) smoothstep, seeded random
+    enquiry-schema.ts     the zod rules, shared by the form and the route
+    enquiry.ts            sends the email
+    client-state.ts       useReducedMotion
+  public/shivam-sangwan-resume.pdf   the résumé (copy of build-in-public/jobs/resume.pdf)
+  public/media/             licensed footage and frames; git ignores it (ADR 0019), a media store serves it in production
+packages/config/          tsconfig, eslint, prettier
+docs/                     brief, PRD, architecture, UI design, ADRs, progress (3D design kept as history)
+```
+
+`apps/web/AGENTS.md` and `apps/web/CLAUDE.md` are written by `next dev`. Leave them.
+
+## Conventions
+
+- Workspace packages are named `@portfolio/<name>` and use `workspace:*`.
+- File names are kebab-case; components are PascalCase named exports. One main component per file; small private helpers may share it.
+- Server components by default. Add `"use client"` only where a component needs the browser.
+- All copy lives in `apps/web/src/content/`, never inside components.
+- Prettier: semicolons, single quotes, trailing commas, print width 100. ESLint flat config; type-only imports use `import type`.
+- Pin exact dependency versions. Say what a new dependency is for and what it costs in bundle size.
+- Comments explain why, not what. Exported functions get a short doc comment.
+- No `any`. No commented-out code.
+- Commit messages and PR titles: `type(scope): what changed`, e.g. `feat(web): hero film`.
+- The repo is public. No secret, client data, or real customer or patient data in any commit, screenshot or fixture. Product pictures use dummy data and say so.
+
+## Design tokens and themes
+
+Defined once in `globals.css` (`@theme`). Four themes, one per world (ADR 0015, ADR 0021). A page sets `data-theme` on its wrapper (`home` is the default on `:root`); the role variables follow.
+
+| Token                                                                               | Value                                   | Used in                                      |
+| ----------------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------- |
+| `ink-950`                                                                           | `#0A0C11`                               | home: page background                        |
+| `ink-900`                                                                           | `#11141B`                               | home: raised surfaces                        |
+| `ink-850/800/700/600`                                                               | `#141824` `#1B2232` `#2B3349` `#3A4157` | home: tiles, chips, dividers, quiet borders  |
+| `mist-400`                                                                          | `#A9B0C2`                               | home: secondary text, field borders (8.8:1)  |
+| `mist-100`                                                                          | `#EEF0F6`                               | home: primary text, button fills             |
+| `pulse-400`                                                                         | `#FFD166`                               | home: links, focus, the moving data (13.8:1) |
+| `coral-400`                                                                         | `#FF7B72`                               | home: errors (7.3:1)                         |
+| `basalt-950` `basalt-900` `stone-600` `stone-400` `stone-100` `signal` `signal-700` | as before                               | the crusher world (dark)                     |
+| `chalk-50` `chalk-200` `clinic` `clinic-700`                                        | as before                               | the clinic world (light)                     |
+| `paper-25` `paper-50` `paper-200` `moss-600` `moss-900` `shelf` `shelf-amber`       | the app's Theme.swift (ADR 0021)        | the Shelfstack world (light)                 |
+
+The crusher, clinic and Shelfstack pairings and contrast ratios are in UI_DESIGN §3.1. Never `signal` or `clinic` as text on a light background.
+
+Components use the role utilities (`bg-background`, `bg-surface`, `text-foreground`, `text-muted`, `border-field`, `border-divider`, `bg-accent`, `text-on-accent`, `text-link`, `text-pulse`, `text-error`, `text-ink-crusher`, `text-ink-clinic`), never a palette token. Only the field, the case pictures, the world pictures, the home film's tiles, the work boxes and the work bar use the palette directly. **Coloured text uses `text-link` or `text-pulse`, never `text-accent`.**
+
+Fonts (ADR 0020): Albert Sans for everything (`font-sans` and `font-display`), loaded with `next/font`, upright and italic. Big words use `type-display` (300, lower case), mid headings `type-title` (400, lower case), labels `type-label` (small capitals). Project names are light italic, lower case. JetBrains Mono (`font-mono`) only for code-like content: the home film's schema and logs, the product screens' data.
+
+## Before handing work back
+
+- `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
+- Looked at in the browser at 360, 768 and 1280 px, on home and both project pages, and with reduced motion. Headless Chrome won't go below 500 px; emulate the viewport through the DevTools protocol.
+- Semantic HTML, keyboard reachable, visible focus, alt text or `aria-label` on pictures.
+- Every animation has a reduced-motion path. Text is real HTML, never only in the canvas.
+- Canvas (the field): nothing allocated in the frame loop, no React state set per frame, GL objects deleted on unmount, resolution capped.
+- API: the body is validated with the shared schema; no personal data in logs; no secret in code or the browser.
+
+## Budget
+
+- Main content visible within about 2.5 s on a mid-range Android phone on 4G; the headline is the LCP element.
+- Initial JavaScript today, gzipped: home 196 kB, a project page 194 kB. No 3D anywhere; the colour field is a small WebGL shader. Flag any change that grows either.
+- The field is a CSS gradient when WebGL is missing, and a still frame with reduced motion.
+- Footage (ADR 0019): a still first; the video after it, only while on screen, never with reduced motion. The crusher's loop: 156 kB still, then 15.8 MB (landscape) or 3.7 MB (portrait). The clinic's: 72 kB still, then 4.7 MB or 1.4 MB. Shelfstack's: 72 kB still, then 6.7 MB or 1.8 MB. The band into each world shows a full-size still (crusher 338 kB at 2560 px, clinic 72 kB at 1920 px, Shelfstack 114 kB at 2560 px), loaded lazily. Stills are cut from the source clip, never from the compressed loop.
