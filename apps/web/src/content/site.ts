@@ -186,7 +186,7 @@ export const worlds: Record<Project, WorldCopy> = {
     ],
     video: {
       src: media('clinic/clinic-1080.mp4'),
-      portrait: media('clinic/clinic-portrait.mp4'),
+      portrait: media('clinic/clinic-portrait-3.mp4'),
       poster: media('clinic/clinic-1080.webp'),
       still: media('clinic/clinic-1080.webp'),
       credit: 'Footage: a clinic, by Pavel Danilyuk on Pexels',
@@ -212,7 +212,7 @@ export const worlds: Record<Project, WorldCopy> = {
     ],
     video: {
       src: media('shelf/pillbox.mp4'),
-      portrait: media('shelf/pillbox-portrait.mp4'),
+      portrait: media('shelf/pillbox-portrait-2.mp4'),
       poster: media('shelf/pillbox-1920.webp'),
       still: media('shelf/pillbox-2560.webp'),
       credit: 'Footage: supplements into a pill box, by Yaroslav Shuraev on Pexels',

@@ -2,6 +2,7 @@
 // Each file keeps its path (media/crusher/belt-1440.mp4), so the site only swaps the base URL.
 // Run from apps/web, with the store's token in .env.local (git ignores it):
 //   node --env-file=.env.local scripts/upload-media.mjs
+// To put only some files, name them: ... upload-media.mjs clinic/clinic-portrait-2.mp4
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { put } from '@vercel/blob';
@@ -15,10 +16,12 @@ if (!process.env.BLOB_READ_WRITE_TOKEN) {
   process.exit(1);
 }
 
+const only = process.argv.slice(2);
 const entries = await readdir(join(PUBLIC, 'media'), { recursive: true, withFileTypes: true });
 const files = entries
   .filter((f) => f.isFile() && typeOf(f.name))
-  .map((f) => join(f.parentPath, f.name));
+  .map((f) => join(f.parentPath, f.name))
+  .filter((f) => !only.length || only.some((o) => f.endsWith(`/media/${o}`)));
 
 let base = '';
 for (const file of files) {
