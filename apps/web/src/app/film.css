@@ -928,8 +928,46 @@
     border-radius: 50%;
     background: var(--color-ink-700);
   }
+  /* The title is centred on the whole bar, not on the space after the dots. */
+  .hf-sh-bar {
+    position: relative;
+  }
   .hf-sh-bar span {
-    margin-inline: auto;
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+  }
+  /* "Play in terminal" (ADR 0027): a small box at the bar's right end, as tall as the bar's text, so
+     it never leaves the bar. The bar shows only on a desktop; a phone or a tablet types with a
+     keyboard over half the screen, so it goes with the bar. */
+  .hf-sh-play {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    margin-block: -0.15rem;
+    margin-left: auto;
+    padding: 0 0.55em;
+    border: 1px solid var(--color-ink-700);
+    border-radius: 3px;
+    line-height: 1.45;
+    color: var(--muted);
+    white-space: nowrap;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .hf-sh-play::before {
+    content: '';
+    border-left: 0.5em solid currentColor;
+    border-block: 0.32em solid transparent;
+  }
+  .hf-sh-play:hover {
+    border-color: var(--pulse);
+    color: var(--pulse);
+  }
+  .hf-sh-play:focus-visible {
+    outline: 2px solid var(--pulse);
+    outline-offset: 2px;
   }
   /* The output fills the row under the bar (a phone has no bar), so its height never depends on
      its lines: a fresh terminal starts at the top, and once the lines fill it the newest sits at

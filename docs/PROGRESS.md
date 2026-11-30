@@ -378,3 +378,15 @@
 - **The old phone cuts are deleted** from the store and from `public/media`: `clinic-portrait.mp4`, `clinic-portrait-2.mp4`, `pillbox-portrait.mp4`. They answer `404`; the live worlds play `clinic-portrait-3.mp4` and `pillbox-portrait-2.mp4`.
 
 **Still to confirm:** the WAF rate-limit rule on `POST /api/v1/enquiries` (ARCHITECTURE §5, ADR 0006). Without it, the honeypot is the only guard, and a bot can use up Resend's free 100 emails a day.
+
+## 2026-11-30: A terminal people can type in, and the GitHub profile README
+
+**Built** (ADR 0027):
+
+- **`/terminal`:** one terminal window over the colour field. It opens by typing `whoami`; visitors type `help`, `show work`, `show lines`, `contact`, `open <project>`, `neofetch`, and look around with `ls`, `cd` and `cat`. Tab completes, ↑ and ↓ walk the history, Ctrl+L clears, typos get a "did you mean". Buttons under the screen run the common commands on a phone. `?run=<command>` runs one on arrival.
+- **"Play in terminal" on the home film's terminal:** a small box at the right end of its bar, on a desktop only. It goes when the terminal fades at the end of the film.
+- **The GitHub profile README** (repo `duxop/duxop`, branch `feat/one-terminal`): one animated terminal with the whole story, a "Play with it" button to `/terminal`, and a click on the terminal to the home page. The first version, commands typed as GitHub issues, is replaced.
+
+**Checked**: the engine's 9 tests; in Chrome at 1280, 768 and 390 px, the opening, typed commands, Tab, ↑, Ctrl+L and reduced motion (the opening runs at once). The README through GitHub's own renderer at desktop and phone widths: no line runs past the phone version's edge.
+
+**Next:** the owner merges and deploys the site first, then pushes the README branch, so "Play with it" never lands on a 404. Open: which line counts the world pages show (ADR 0027).

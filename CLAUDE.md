@@ -52,6 +52,7 @@ apps/web/src/
     work-boxes.css        the work boxes: one dark frame, devices, the three rebuilt product screens, their loops; the lift's shape
     work-bar.css          the work bar: the pill, the tray, the cards (ADR 0022)
     world.css             a project world: footage plate, name, statement, dissolve, chapters, product, numbers, band
+    terminal/page.tsx     the terminal people type in (ADR 0027); terminal.css styles it
     not-found.tsx  robots.ts  sitemap.ts  opengraph-image.tsx
     api/v1/enquiries/     route.ts (+ route.test.ts)
   content/
@@ -61,12 +62,14 @@ apps/web/src/
     resume.ts             the résumé, word for word from resume.tex; change both together
     social-icons.ts       the profiles' logos from Simple Icons (CC0)
     tech-icons.ts         logo paths from Simple Icons (CC0); regenerate, don't hand-edit
+    terminal.ts           the terminal page's copy, its facts built from the rest of content/, the line counts
   components/
     film/scroll-film.tsx  the film engine: scroll clock, autoplay, click hold, ruler rail, data-at, data-tl
     home/home-film.tsx    the home film (server-rendered); its timeline is in seconds
     home/work-boxes.tsx   the work boxes, one per project, and the three products' main screens with demo data
     work-bar.tsx          the work bar at the foot of home (ADR 0022): a pill that opens into a card per project
     work-morph.tsx        the bar's capsule grows into the film's work boxes and back (ADR 0022)
+    terminal/terminal.tsx the terminal window: the opening, typing, history, Tab, quick commands (ADR 0027)
     resume-link.tsx       the résumé link and the page's one résumé dialog
     resume-sheet.tsx      the designed résumé (loads when the dialog first opens)
     dock.tsx              Work and the social profiles on the right; Work opens the work pop-up
@@ -81,6 +84,7 @@ apps/web/src/
     film.ts (+ test)      chapterAt, clamp01
     field.ts (+ test)     each world's field palette, the world of a path; the test checks text contrast
     keyframes.ts (+ test) smoothstep, seeded random
+    terminal.ts (+ test)  the terminal's engine: commands, the small file tree, completion, typo guesses
     enquiry-schema.ts     the zod rules, shared by the form and the route
     enquiry.ts            sends the email
     client-state.ts       useReducedMotion

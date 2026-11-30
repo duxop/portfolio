@@ -3,6 +3,7 @@
 @import './work-boxes.css';
 @import './work-bar.css';
 @import './world.css';
+@import './terminal.css';
 
 @theme {
   /* Home: the engineer's own look (ADR 0015) */
