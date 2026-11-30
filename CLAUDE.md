@@ -84,8 +84,10 @@ apps/web/src/
     enquiry-schema.ts     the zod rules, shared by the form and the route
     enquiry.ts            sends the email
     client-state.ts       useReducedMotion
+    media.ts              a footage file's URL: public/media in development, the Blob store in production
   public/shivam-sangwan-resume.pdf   the résumé (copy of build-in-public/jobs/resume.pdf)
-  public/media/             licensed footage and frames; git ignores it (ADR 0019), a media store serves it in production
+  public/media/             licensed footage and frames; git ignores it (ADR 0019); the Vercel Blob store serves it in production (ADR 0025)
+  scripts/upload-media.mjs  puts public/media in the Blob store (token in apps/web/.env.local)
 packages/config/          tsconfig, eslint, prettier
 docs/                     brief, PRD, architecture, UI design, ADRs, progress (3D design kept as history)
 ```

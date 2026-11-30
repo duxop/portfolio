@@ -348,3 +348,5 @@
 - `.claude/settings.json` denies Claude `git push`, `git merge` and `vercel`.
 
 **Next:** the owner decides how the footage reaches production and points the domain at Vercel; then the merge, the push and the deploy.
+
+**Then, the footage (ADR 0025):** the owner chose Vercel Blob. A public store holds the 11 files (33 MB) under their same paths; `lib/media.ts` points production at it, and `scripts/upload-media.mjs` uploads. Checked: range requests, content types, the same bytes, and a production build playing the crusher's loop from the store. The domain: bought at Hostinger, DNS on Cloudflare; the apex reaches Vercel through Cloudflare's proxy, but Vercel redirects it to `www`, which has no DNS record yet. The domain has no email records, so `hello@` cannot receive mail and Resend cannot send for it yet.

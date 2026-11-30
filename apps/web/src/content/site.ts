@@ -3,6 +3,8 @@
 // The crusher client's own figures (sales, plant count, manual work saved) stay out until the
 // owner approves them (brief §4).
 
+import { media } from '@/lib/media';
+
 export const site = {
   name: 'Shivam Sangwan',
   url: 'https://buildwithshivam.in',
@@ -158,10 +160,10 @@ export const worlds: Record<Project, WorldCopy> = {
       { value: '48', label: 'Architecture decision records' },
     ],
     video: {
-      src: '/media/crusher/belt-1440.mp4',
-      portrait: '/media/crusher/belt-portrait.mp4',
-      poster: '/media/crusher/belt-1440.webp',
-      still: '/media/crusher/belt-2560.webp',
+      src: media('crusher/belt-1440.mp4'),
+      portrait: media('crusher/belt-portrait.mp4'),
+      poster: media('crusher/belt-1440.webp'),
+      still: media('crusher/belt-2560.webp'),
       credit: 'Footage: a conveyor at a quarry, by K on Pexels',
     },
   },
@@ -183,10 +185,10 @@ export const worlds: Record<Project, WorldCopy> = {
       { value: '9/9', label: 'High-rated findings fixed before go-live' },
     ],
     video: {
-      src: '/media/clinic/clinic-1080.mp4',
-      portrait: '/media/clinic/clinic-portrait.mp4',
-      poster: '/media/clinic/clinic-1080.webp',
-      still: '/media/clinic/clinic-1080.webp',
+      src: media('clinic/clinic-1080.mp4'),
+      portrait: media('clinic/clinic-portrait.mp4'),
+      poster: media('clinic/clinic-1080.webp'),
+      still: media('clinic/clinic-1080.webp'),
       credit: 'Footage: a clinic, by Pavel Danilyuk on Pexels',
     },
   },
@@ -209,10 +211,10 @@ export const worlds: Record<Project, WorldCopy> = {
       { value: '0', label: 'Servers: the data stays on the phone' },
     ],
     video: {
-      src: '/media/shelf/pillbox.mp4',
-      portrait: '/media/shelf/pillbox-portrait.mp4',
-      poster: '/media/shelf/pillbox-1920.webp',
-      still: '/media/shelf/pillbox-2560.webp',
+      src: media('shelf/pillbox.mp4'),
+      portrait: media('shelf/pillbox-portrait.mp4'),
+      poster: media('shelf/pillbox-1920.webp'),
+      still: media('shelf/pillbox-2560.webp'),
       credit: 'Footage: supplements into a pill box, by Yaroslav Shuraev on Pexels',
     },
   },
