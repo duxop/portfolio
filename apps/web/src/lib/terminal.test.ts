@@ -66,6 +66,29 @@ describe('run', () => {
   });
 });
 
+describe('fastfetch', () => {
+  it('shows who I am, the education, the commits and the code', () => {
+    const card = say(run('fastfetch', d, []).lines);
+    expect(card).toContain(`software since ${d.since}`);
+    expect(card).toContain('BITS Pilani');
+    expect(card).toContain(d.commits.total.toLocaleString('en-US'));
+    expect(card).toContain(d.total.toLocaleString('en-US'));
+    expect(say(run('neofetch', d, []).lines)).toBe(card);
+  });
+
+  it('puts the art beside the facts when wide and above them when narrow', () => {
+    const wide = run('fastfetch', d, [], [], { cols: 100 }).lines;
+    const narrow = run('fastfetch', d, [], [], { cols: 40 }).lines;
+    expect(say(wide).split('\n')[0]).toContain('shivam');
+    expect(say(narrow).split('\n')[0]).not.toContain('shivam');
+    expect(
+      say(narrow)
+        .split('\n')
+        .every((l) => l.length <= 40),
+    ).toBe(true);
+  });
+});
+
 describe('complete', () => {
   it('fills in one match and lists several', () => {
     expect(complete('neo', d, []).value).toBe('neofetch ');

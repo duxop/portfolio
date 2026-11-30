@@ -16,7 +16,7 @@ export type TerminalCopy = {
 };
 
 /** The commands under the screen, for phones and for anyone who would rather tap. */
-const QUICK = ['help', 'whoami', 'show work', 'show lines', 'show stack', 'contact', 'neofetch'];
+const QUICK = ['help', 'fastfetch', 'whoami', 'show work', 'show lines', 'show stack', 'contact'];
 /** The screen keeps this many lines; older ones leave the top. */
 const KEEP = 600;
 /** The opening types `whoami` by itself, this fast per character. */
@@ -62,7 +62,7 @@ function Pieces({ line }: { line: Line }) {
 
 /**
  * A terminal people can type in (ADR 0027). The commands run in the browser (lib/terminal.ts) on
- * facts the page hands over. It opens by typing `whoami`, or runs `?run=<command>` from the URL;
+ * facts the page hands over. It opens by typing `fastfetch`, or runs `?run=<command>` from the URL;
  * a key press stops the opening. Enter runs, Tab completes, ↑ and ↓ walk the history, Ctrl+L
  * clears and Ctrl+C drops the line.
  */
@@ -88,7 +88,12 @@ export function Terminal({ data, copy }: { data: TerminalData; copy: TerminalCop
   };
 
   const submit = (typed: string) => {
-    const res = run(typed, data, cwd, history);
+    // How many characters fit on a line, so the fetch card can stack on a narrow screen.
+    const s = screen.current;
+    const cols = s
+      ? Math.floor((s.clientWidth - 32) / (parseFloat(getComputedStyle(s).fontSize) * 0.6))
+      : 100;
+    const res = run(typed, data, cwd, history, { cols });
     const said = typed.trim() === '!!' ? (history.at(-1) ?? '') : typed.trim();
     if (said && said !== history.at(-1)) setHistory((h) => [...h, said]);
     walk.current = null;
@@ -150,7 +155,7 @@ export function Terminal({ data, copy }: { data: TerminalData; copy: TerminalCop
   });
   useEffect(() => {
     const asked = new URLSearchParams(window.location.search).get('run')?.slice(0, 200).trim();
-    const cmd = asked || 'whoami';
+    const cmd = asked || 'fastfetch';
     const fast = !!asked || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const timers = fast
       ? [window.setTimeout(() => boot('run', cmd), 0)]

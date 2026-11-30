@@ -2,7 +2,8 @@
 // Pure, so the page and the tests run the same code. The visitor's words are only ever text: the
 // page renders them as React text, never as HTML.
 
-export type Tone = 'dim' | 'hi' | 'ok' | 'err' | 'c1' | 'c2' | 'c3';
+export type Tone =
+  'dim' | 'hi' | 'ok' | 'err' | 'key' | 'c1' | 'c2' | 'c3' | `sw${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}`;
 export type Piece = { t: string; tone?: Tone; href?: string };
 export type Line = Piece[];
 
@@ -32,6 +33,11 @@ export type TerminalData = {
   counted: string;
   contact: { label: string; text: string; href: string }[];
   resume: string;
+  /** The year of the first software role. */
+  since: string;
+  education: string;
+  /** Commits on GitHub: in all, and in the last 12 months. */
+  commits: { total: number; year: number };
   uname: string;
 };
 
@@ -64,7 +70,7 @@ export const COMMANDS: [string, string][] = [
   ['show lines', 'lines of code, by language'],
   ['contact', 'how to reach me'],
   ['open <name>', 'open a project, resume, github, linkedin or x'],
-  ['neofetch', 'everything on one card'],
+  ['fastfetch', 'everything on one card'],
   ['ls, cd, cat, pwd', 'look around the files'],
   ['history', 'what you typed (!! runs the last one)'],
   ['clear', 'clear the screen (ctrl+l)'],
@@ -77,6 +83,7 @@ const NAMES = [
   'show',
   'contact',
   'open',
+  'fastfetch',
   'neofetch',
   'ls',
   'cd',
@@ -171,6 +178,13 @@ const linesByLanguage = (d: TerminalData): Line[] => [
     p(fmt(d.total), 'hi'),
     p(` lines in ${d.projects.length} projects`, 'dim'),
   ],
+  [
+    p('commits'.padEnd(12)),
+    p(fmt(d.commits.total), 'hi'),
+    p(' on GitHub · ', 'dim'),
+    p(fmt(d.commits.year), 'hi'),
+    p(' in the last 12 months', 'dim'),
+  ],
   BLANK,
   text(
     `counted ${d.counted}: non-blank lines on each project's main branch, without lockfiles, generated code, docs or data.`,
@@ -195,29 +209,56 @@ const ART = [
   ' ___) |___) |',
   '|____/|____/ ',
 ];
-const neofetch = (d: TerminalData): Line[] => {
+/** The art's lines, top to bottom, in the projects' colours and the site's yellow. */
+const ART_TONES: Tone[] = ['c1', 'c3', 'hi', 'ok', 'c2'];
+const KEY = 11;
+
+/** Wraps a value to `cols`; lines after the first start at the value column. */
+const wrapValue = (v: string, cols: number): string[] => {
+  const out: string[] = [];
+  let line = '';
+  for (const word of v.split(' ')) {
+    if (line && line.length + 1 + word.length > cols) {
+      out.push(line);
+      line = word;
+    } else line = line ? `${line} ${word}` : word;
+  }
+  return [...out, line];
+};
+
+/**
+ * The fastfetch card: the art, then who I am, the work, the commits and the code. At `cols` of 80
+ * or more the art sits beside the facts; narrower, it sits above them.
+ */
+const fastfetch = (d: TerminalData, cols: number): Line[] => {
   const top = d.languages[0];
   const facts: [string, string][] = [
     ['role', d.title],
     ['builds', 'the whole system, database to deploy'],
-    ['work', d.projects.map((pr) => pr.slug).join(', ')],
+    ['building', `software since ${d.since}`],
+    ['education', d.education],
+    ['work', '2 in production · 1 in build'],
+    ['commits', `${fmt(d.commits.total)} on GitHub · ${fmt(d.commits.year)} in the last 12 months`],
     [
       'code',
-      `${fmt(d.total)} lines${top ? `, ${Math.round((top[1] / d.total) * 100)}% ${top[0]}` : ''}`,
+      `${fmt(d.total)} lines${top ? ` · ${Math.round((top[1] / d.total) * 100)}% ${top[0]}` : ''}`,
     ],
-    ['stack', d.stack.map((s) => s.tools[0]).join(' · ')],
     ['site', d.site],
   ];
-  return [
-    [p(ART[0]!, 'hi'), p('   '), p(`shivam@${d.site}`, 'hi')],
-    [p(ART[1]!, 'hi'), p('   '), p('-'.repeat(7 + d.site.length), 'dim')],
-    ...facts.map(([k, v], i) => [
-      p(ART[i + 2] ?? ' '.repeat(13), 'hi'),
-      p('   '),
-      p(k.padEnd(8), 'dim'),
-      p(v),
-    ]),
+  const side = cols >= 80;
+  const valueCols = Math.max(20, cols - KEY - (side ? ART[0]!.length + 3 : 0));
+  const rows: Line[] = [
+    [p('shivam', 'hi'), p('@', 'dim'), p(d.site.replace('.in', ''), 'ok')],
+    text('-'.repeat(22), 'dim'),
+    ...facts.flatMap(([k, v]) =>
+      wrapValue(v, valueCols).map((part, i) => [p((i ? '' : k).padEnd(KEY), 'key'), p(part)]),
+    ),
+    ([1, 2, 3, 4, 5, 6, 7, 8] as const).map((n) => p('   ', `sw${n}`)),
   ];
+  const art = ART.map((a, i): Line => [p(a, ART_TONES[i])]);
+  if (!side) return [...art, BLANK, ...rows];
+  const blank = ' '.repeat(ART[0]!.length);
+  return rows.map((r, i) => [...(art[i] ?? [p(blank)]), p('   '), ...r]);
 };
 
 const help = (topic?: string): Line[] => {
@@ -328,7 +369,7 @@ export function run(
   d: TerminalData,
   cwd: Cwd,
   history: string[] = [],
-  now = new Date(),
+  { now = new Date(), cols = 100 }: { now?: Date; cols?: number } = {},
 ): Result {
   let input = raw.trim().replace(/\s+/g, ' ').slice(0, 200);
   if (input === '!!') input = history.at(-1) ?? '';
@@ -351,8 +392,9 @@ export function run(
       return out(whoami(d));
     case 'contact':
       return out(contactLines(d));
+    case 'fastfetch':
     case 'neofetch':
-      return out(neofetch(d));
+      return out(fastfetch(d, cols));
     case 'resume':
       return out([
         [p('the résumé: ', 'dim'), p(d.site + d.resume, 'hi', d.resume)],

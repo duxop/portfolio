@@ -104,6 +104,34 @@
 .tm-c3 {
   color: var(--color-shelf-amber);
 }
+.tm-key {
+  color: #8be9fd;
+}
+/* The fetch card's colour strip: the site's colours, then the projects'. */
+.tm-sw1 {
+  background: var(--color-ink-700);
+}
+.tm-sw2 {
+  background: var(--color-coral-400);
+}
+.tm-sw3 {
+  background: #57c48a;
+}
+.tm-sw4 {
+  background: var(--pulse);
+}
+.tm-sw5 {
+  background: var(--color-signal);
+}
+.tm-sw6 {
+  background: var(--color-clinic);
+}
+.tm-sw7 {
+  background: var(--color-shelf-amber);
+}
+.tm-sw8 {
+  background: var(--color-mist-100);
+}
 .tm-screen a {
   text-decoration: underline;
   text-decoration-color: rgb(255 209 102 / 0.4);

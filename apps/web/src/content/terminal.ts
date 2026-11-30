@@ -3,6 +3,7 @@
 import type { TerminalData } from '@/lib/terminal';
 import { homeFilm, projects, stack } from './home';
 import { resumeHref, socials } from './links';
+import { resume } from './resume';
 import { contact, emailHref, site, whatsappHref, worlds } from './site';
 
 /**
@@ -27,6 +28,15 @@ const lines = {
     ['Shell', 312],
   ] as [string, number][],
 };
+
+/**
+ * The owner's commits on GitHub, private repos included, from `terminal/count-commits.mjs` in the
+ * duxop profile repo: every year since the account began, and the last 12 months.
+ */
+const commits = { total: 1331, year: 1123 };
+
+/** The year of the first software role on the résumé. */
+const since = Math.min(...resume.experience.map((e) => Number(/\d{4}/.exec(e.when)?.[0] ?? 9999)));
 
 type Slug = (typeof projects)[number]['slug'];
 
@@ -121,6 +131,9 @@ export function terminalData(): TerminalData {
         })),
     ],
     resume: resumeHref,
+    since: String(since),
+    education: `${resume.education.school} · B.E. Mechanical + M.Sc. Physics, ${resume.education.when.slice(-4)}`,
+    commits,
     uname: 'buildwithshivam.in · Next.js 16 · React 19 · Tailwind CSS 4 · Vercel',
   };
 }
