@@ -1,8 +1,8 @@
 ---
 id: 0010
 title: Hero scenes from three.js primitives, no Blender
-status: accepted
-date: 2026-10-09
+status: superseded-by: 0019
+date: 2026-11-29
 needed-by: M4
 reversibility: easy
 decided-by: shivam
@@ -56,3 +56,5 @@ Option 1, as recommended (2026-10-09).
 ## Revisit when
 
 A prop is rejected at the M4 or M5 demo for its shape after the primitive version has been tuned in the lab page.
+
+**Superseded 2026-11-29** by [ADR 0019](0019-field-lift-and-footage-worlds.md): the project pages show real footage, and the 3D scenes and three.js were removed.

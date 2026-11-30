@@ -1,8 +1,8 @@
 ---
 id: 0011
 title: One scroll trigger, one frame loop, keyframes per instance
-status: accepted
-date: 2026-10-09
+status: superseded-by: 0013
+date: 2026-11-28
 needed-by: Stage 5
 reversibility: costly
 decided-by: shivam

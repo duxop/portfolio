@@ -1,8 +1,8 @@
 ---
 id: 0012
 title: Two themes through a data attribute, a semantic token layer and an inline script
-status: accepted
-date: 2026-10-09
+status: superseded-by: 0015 (the toggle and theme storage; the role layer stays)
+date: 2026-11-28
 needed-by: M0
 reversibility: costly
 decided-by: shivam

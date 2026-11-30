@@ -34,3 +34,6 @@ pnpm-debug.log*
 next-env.d.ts
 .vercel
 *.pem
+
+# licensed stock media (ADR 0019): served from here in development, from a media store in production
+apps/web/public/media/

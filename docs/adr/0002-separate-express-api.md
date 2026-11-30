@@ -1,8 +1,8 @@
 ---
 id: 0002
 title: The enquiry endpoint lives in a separate Express app
-status: accepted
-date: 2026-10-03
+status: superseded-by: 0014
+date: 2026-11-28
 needed-by: M0
 reversibility: easy
 decided-by: shivam

@@ -4,6 +4,10 @@ How the two hero scenes are built: the shared skeleton, the camera and lights, e
 
 **Status: Approved**, 2026-10-09. Written by Claude, approved by me the same day, after the decisions of 2026-10-09: a separate 3D design doc; both scenes from three.js primitives, with no Blender ([ADR 0010](adr/0010-hero-scenes-from-primitives.md)); one scroll trigger and one frame loop, with every instance interpolated between keyframes ([ADR 0011](adr/0011-scroll-driven-scene-animation.md)); no text inside a scene. Every number in §3 to §5 is a _proposal_: it fixes the composition well enough to build from, and gets tuned in the browser on the M4 and M5 tickets. The targets in §6 are replaced by the spike's measurements.
 
+**Amended 2026-11-28** ([ADR 0013](adr/0013-hero-film.md)): built with plain three.js (`components/three/stage.ts` plus one file per scene), not React Three Fiber, and without GSAP. The camera now pans its look-at from (−0.8, 1.4, 0) to (2.3, 1.5, 0.3) and sits at 0.95 of §3's offsets. The crusher's rocks are 0.36, 0.26 and 0.18 and scatter wider. The dashboard is at (4.1, 2.1, 0.2) at 1.2× scale, on a basalt panel that appears from 0.72. The hopper rim is an open band. Seated patients sit at seat height (0.44), because §5.2's −0.22 put them in the floor. The light intensities in `crusher-scene.ts` and `clinic-scene.ts` replace §3's. The stills are still the SVGs from the design canvas, not renders (§2.8 deferred). The spike (§7) was folded into the build: the frame rate on a real phone is still to measure, at M6.
+
+**Superseded 2026-11-29** ([ADR 0019](adr/0019-field-lift-and-footage-worlds.md)): the 3D scenes and three.js were removed from the site; the project pages show real footage instead. This file is kept as the record of what was built.
+
 ## 1. Goals and non-goals
 
 | #   | Goal                                       | Metric                                                                                                            | Checked                                 |
