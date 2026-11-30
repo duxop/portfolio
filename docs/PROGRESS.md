@@ -350,3 +350,24 @@
 **Next:** the owner decides how the footage reaches production and points the domain at Vercel; then the merge, the push and the deploy.
 
 **Then, the footage (ADR 0025):** the owner chose Vercel Blob. A public store holds the 11 files (33 MB) under their same paths; `lib/media.ts` points production at it, and `scripts/upload-media.mjs` uploads. Checked: range requests, content types, the same bytes, and a production build playing the crusher's loop from the store. The domain: bought at Hostinger, DNS on Cloudflare; the apex reaches Vercel through Cloudflare's proxy, but Vercel redirects it to `www`, which has no DNS record yet. The domain has no email records, so `hello@` cannot receive mail and Resend cannot send for it yet.
+
+## 2026-11-30: Live, then six fixes from the owner's first look
+
+**Launched**: PR #23 merged (`b683763`) and deployed on Vercel. buildwithshivam.in is the primary domain; `www` redirects to it. Cloudflare's proxy stays in front. The footage comes from the Blob store (ADR 0025).
+
+**Built** (ADR 0026), from the owner's review of the live site:
+
+- **Our own tab icon:** "SS" in the site's yellow on its near-black (`app/favicon.ico`, `app/apple-icon.png`), in place of Vercel's triangle.
+- **The home film on a phone:** the tools are icons only (the names stay for screen readers), and the opening sits in the middle of the free space, not down on the terminal.
+- **The photo:** a wider crop, so the whole face fits the circle.
+- **The work boxes come up only on a stop:** a jump to Contact no longer grows the capsule into the boxes on the way.
+- **The phone cuts:** the clinic's follows the couple from the hallway to the desk; Shelfstack's holds the jar, the hand and the pill box. New file names in the store (`clinic-portrait-2.mp4`, `pillbox-portrait-2.mp4`).
+- **Touch scroll:** the film's autoplay no longer moves the page under a resting finger or cuts a flick short, on home and on the worlds.
+
+**Checked**: the phone film at 390 × 844, 390 × 664 and 360 × 740, and with reduced motion; the photo at 1414 × 876 on a 2× screen; both worlds on a phone play the new cuts. A jump to Contact: on the live site the boxes came up at 0.5 s; on the branch they stay in the capsule, and they come up 200 ms after a stop at the film's end. With emulated touch: a finger resting for 3.5 s holds the film, and it plays again 1.6 s after the finger lifts; a flick glides to its end. Format, lint, typecheck, build and 16 tests pass. Initial JavaScript does not change (home 198 kB, a project page 190 kB, measured as on the live site).
+
+**Next:** the owner tests on a real iPhone, then commits, merges and deploys. After the deploy, delete the old phone cuts from the store. Still open: email for the domain (Cloudflare Email Routing for `hello@`, Resend domain verification, `RESEND_API_KEY` in Vercel), so the contact form works.
+
+**Then, after the owner's check on a phone:** the terminal on a phone shows four lines in a larger type, and the words and the bench above it move up to make room. In the clinic's hallway the crop now holds the nurse in the centre (all three people span more than a phone shows), then turns to the couple as she walks out (`clinic-portrait-3.mp4`, 1.5 MB). Checked at 390 × 844, 390 × 664 and 360 × 740.
+
+**Then, after a second check on the phone:** the terminal shows exactly four whole lines, the newest and the cursor at the bottom; before, half an older line faded out above them, so it looked like the middle of a scroll. The ruler moves 12 px down, clear of the header. The bench starts under the ruler, so the counts over Orders, Stock, Invoices, Payments and Reports no longer touch the ruler's numbers (they did at 390 × 664, Safari with its bars); its logos shrink with it on a short phone. Checked in Chrome at 390 × 844, 390 × 664 and 360 × 740 (no logos touch, the counts 11 px or more under the ruler, the last line flush with the terminal's bottom), and in WebKit 26 at 390 × 844 and 390 × 664. The ruler hiding under the header did not show in either engine; it now has 20 px of room.

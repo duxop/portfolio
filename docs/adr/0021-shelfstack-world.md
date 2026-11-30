@@ -50,7 +50,7 @@ ffmpeg -ss 1.2 -i src-4096.mp4 -frames:v 1 first.png   # the loop's first frame,
 cwebp -q 78 -m 6 -resize 1920 0 first.png -o pillbox-1920.webp && cwebp -q 80 -m 6 -resize 2560 0 first.png -o pillbox-2560.webp
 ```
 
-Sizes: 6.7 MB (2560 × 1350) for landscape screens, 1.8 MB (720 × 1280, cut right of the middle so the pill box stays in view) for portrait ones, a 72 kB still until the video plays, and a 114 kB still for the band. They are in `apps/web/public/media/shelf/`, which git ignores, like the other two.
+Sizes: 6.7 MB (2560 × 1350) for landscape screens, 1.8 MB (720 × 1280, cut right of the middle so the pill box stays in view; since ADR 0026, a 2.0 MB cut that also holds the near jar) for portrait ones, a 72 kB still until the video plays, and a 114 kB still for the band. They are in `apps/web/public/media/shelf/`, which git ignores, like the other two.
 
 The clip has a dark table under a light page, so this world gets a stronger cream wash over the footage, a cream band behind the ruler on a desktop, and a higher shade in its "Next project" band. At "Build" the footage blurs and goes pale (`brightness(1.1)`), not dark as on the other two pages.
 
