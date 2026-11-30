@@ -86,6 +86,8 @@ export const homeFilm = {
    */
   terminal: {
     title: '~/erp',
+    /** Opens the terminal people can type in (ADR 0027). */
+    play: 'Play in terminal',
     lines: [
       { at: 0, line: '$ mkdir erp && cd erp' },
       { at: 1, line: '$ git init' },

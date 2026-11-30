@@ -371,3 +371,22 @@
 **Then, after the owner's check on a phone:** the terminal on a phone shows four lines in a larger type, and the words and the bench above it move up to make room. In the clinic's hallway the crop now holds the nurse in the centre (all three people span more than a phone shows), then turns to the couple as she walks out (`clinic-portrait-3.mp4`, 1.5 MB). Checked at 390 × 844, 390 × 664 and 360 × 740.
 
 **Then, after a second check on the phone:** the terminal shows exactly four whole lines, the newest and the cursor at the bottom; before, half an older line faded out above them, so it looked like the middle of a scroll. The ruler moves 12 px down, clear of the header. The bench starts under the ruler, so the counts over Orders, Stock, Invoices, Payments and Reports no longer touch the ruler's numbers (they did at 390 × 664, Safari with its bars); its logos shrink with it on a short phone. Checked in Chrome at 390 × 844, 390 × 664 and 360 × 740 (no logos touch, the counts 11 px or more under the ruler, the last line flush with the terminal's bottom), and in WebKit 26 at 390 × 844 and 390 × 664. The ruler hiding under the header did not show in either engine; it now has 20 px of room.
+
+**Then, after the deploy (PR #24, `62eb13e`):**
+
+- **Email works.** Cloudflare Email Routing forwards `hello@buildwithshivam.in` to the owner's inbox. Resend has the domain verified, and `RESEND_API_KEY` is set for Production in Vercel. `ENQUIRY_TO` and `ENQUIRY_FROM` are not set, so the code's defaults apply (`hello@`, `enquiries@`). Checked: one test enquiry to the live site answered `202` and reached the inbox.
+- **The old phone cuts are deleted** from the store and from `public/media`: `clinic-portrait.mp4`, `clinic-portrait-2.mp4`, `pillbox-portrait.mp4`. They answer `404`; the live worlds play `clinic-portrait-3.mp4` and `pillbox-portrait-2.mp4`.
+
+**Still to confirm:** the WAF rate-limit rule on `POST /api/v1/enquiries` (ARCHITECTURE §5, ADR 0006). Without it, the honeypot is the only guard, and a bot can use up Resend's free 100 emails a day.
+
+## 2026-11-30: A terminal people can type in, and the GitHub profile README
+
+**Built** (ADR 0027):
+
+- **`/terminal`:** one terminal window over the colour field. It opens by typing `whoami`; visitors type `help`, `show work`, `show lines`, `contact`, `open <project>`, `neofetch`, and look around with `ls`, `cd` and `cat`. Tab completes, ↑ and ↓ walk the history, Ctrl+L clears, typos get a "did you mean". Buttons under the screen run the common commands on a phone. `?run=<command>` runs one on arrival.
+- **"Play in terminal" on the home film's terminal:** a small box at the right end of its bar, on a desktop only. It goes when the terminal fades at the end of the film.
+- **The GitHub profile README** (repo `duxop/duxop`, branch `feat/one-terminal`): one animated terminal with the whole story, a "Play with it" button to `/terminal`, and a click on the terminal to the home page. The first version, commands typed as GitHub issues, is replaced.
+
+**Checked**: the engine's 9 tests; in Chrome at 1280, 768 and 390 px, the opening, typed commands, Tab, ↑, Ctrl+L and reduced motion (the opening runs at once). The README through GitHub's own renderer at desktop and phone widths: no line runs past the phone version's edge.
+
+**Next:** the owner merges and deploys the site first, then pushes the README branch, so "Play with it" never lands on a 404. Open: which line counts the world pages show (ADR 0027).

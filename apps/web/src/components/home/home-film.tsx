@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import Link from 'next/link';
 import { ScrollFilm } from '@/components/film/scroll-film';
 import { WorkBoxes } from '@/components/home/work-boxes';
 import { ResumeLink } from '@/components/resume-link';
@@ -357,18 +358,18 @@ export function HomeFilm() {
         ))}
       </div>
 
-      <div
-        className="hf-sh"
-        aria-hidden="true"
-        data-tl={tl({ dock: [3.3, 4.2], gone: [31, 31.8] })}
-      >
+      <div className="hf-sh" data-tl={tl({ dock: [3.3, 4.2], gone: [31, 31.8] })}>
+        {/* The bar holds "Play in terminal" (ADR 0027); only the link is for screen readers. */}
         <p className="hf-sh-bar">
-          <i />
-          <i />
-          <i />
-          <span>{terminal.title}</span>
+          <i aria-hidden="true" />
+          <i aria-hidden="true" />
+          <i aria-hidden="true" />
+          <span aria-hidden="true">{terminal.title}</span>
+          <Link href="/terminal" className="hf-sh-play">
+            {terminal.play}
+          </Link>
         </p>
-        <div className="hf-sh-out">
+        <div className="hf-sh-out" aria-hidden="true">
           {terminal.lines.map(({ at: t, line }) => (
             <span key={t} className="hf-sl" data-at={at(t)}>
               {shellLine(line)}

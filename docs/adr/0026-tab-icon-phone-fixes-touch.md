@@ -62,7 +62,7 @@ node --env-file=.env.local scripts/upload-media.mjs clinic/clinic-portrait-3.mp4
 - The phone cuts: the clinic's 1.5 MB (was 1.4 MB), Shelfstack's 2.0 MB (was 1.8 MB). The clinic's is 608 × 1080, its source's own height, not scaled up.
 - The clinic's phone cut has a camera move that the landscape loop does not have.
 - `upload-media.mjs` can now put named files only.
-- The old cuts (`clinic-portrait.mp4`, `pillbox-portrait.mp4`) are still in the store and in `public/media`, and a first try at the clinic (`clinic-portrait-2.mp4`, never deployed) is in the store. Delete them after the deploy.
+- The old cuts (`clinic-portrait.mp4`, `pillbox-portrait.mp4`) are still in the store and in `public/media`, and a first try at the clinic (`clinic-portrait-2.mp4`, never deployed) is in the store. Delete them after the deploy. (Deleted on 2026-11-30, after the deploy.)
 - The work boxes come up 200 ms after the page stops, also at the end of autoplay.
 - No change to the initial JavaScript (home 198 kB, a project page 190 kB, measured the same way as the live site).
 

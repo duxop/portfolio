@@ -1,0 +1,168 @@
+/* The terminal page (ADR 0027): one window over the colour field, in the home film terminal's
+   colours. The screen scrolls; the line you type in is always its last line. */
+.tm-page {
+  display: flex;
+  padding: 4rem 1rem 1rem;
+}
+.tm {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(100%, 64rem);
+  height: calc(100dvh - 5rem);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--color-ink-700);
+  border-radius: 12px;
+  background: rgb(10 12 17 / 0.92);
+  font: 400 0.875rem / 1.6 var(--font-mono);
+  font-variant-ligatures: none;
+  color: #c9cfdd;
+  transition: border-color 0.2s;
+}
+/* The window lights up while it has the keyboard. */
+.tm:has(.tm-input:focus-visible) {
+  border-color: var(--pulse);
+}
+.tm-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--color-ink-800);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.tm-bar i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-ink-700);
+}
+.tm-bar span {
+  margin-inline: auto;
+  padding-right: 1.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tm-screen {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.9rem 1rem 1.2rem;
+  cursor: text;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-700) transparent;
+}
+.tm-line {
+  min-height: 1.6em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tm-row {
+  display: flex;
+  align-items: baseline;
+}
+.tm-prompt {
+  flex: none;
+  color: var(--muted);
+}
+.tm-prompt b {
+  font-weight: 400;
+  color: var(--pulse);
+}
+.tm-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--color-mist-100);
+  caret-color: var(--pulse);
+  caret-shape: block;
+}
+.tm-dim {
+  color: var(--muted);
+}
+.tm-hi {
+  color: var(--pulse);
+}
+.tm-ok {
+  color: #57c48a;
+}
+.tm-err {
+  color: var(--color-coral-400);
+}
+.tm-c1 {
+  color: var(--color-signal);
+}
+.tm-c2 {
+  color: var(--color-clinic);
+}
+.tm-c3 {
+  color: var(--color-shelf-amber);
+}
+.tm-screen a {
+  text-decoration: underline;
+  text-decoration-color: rgb(255 209 102 / 0.4);
+  text-underline-offset: 3px;
+}
+.tm-screen a:hover {
+  text-decoration-color: currentColor;
+}
+.tm-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.9rem;
+  border-top: 1px solid var(--color-ink-800);
+}
+.tm-quick span {
+  margin-right: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.tm-quick button {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--color-ink-700);
+  border-radius: 999px;
+  background: var(--color-ink-850);
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--color-mist-100);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.tm-quick button:hover {
+  border-color: var(--pulse);
+}
+.tm-quick button:focus-visible,
+.tm-screen a:focus-visible {
+  outline: 2px solid var(--pulse);
+  outline-offset: 2px;
+}
+
+/* A phone: a little smaller, and 16 px in the input so iOS does not zoom in on it. */
+@media (max-width: 47.99rem) {
+  .tm-page {
+    padding: 3.5rem 0.5rem 0.5rem;
+  }
+  .tm {
+    height: calc(100dvh - 4rem);
+    font-size: 0.8125rem;
+  }
+  .tm-input {
+    font-size: 16px;
+  }
+  .tm-quick {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tm-quick button {
+    flex: none;
+  }
+}
