@@ -107,6 +107,7 @@ export function ScrollFilm({
     let current = -1;
     let wasEnded = false;
     let held = false;
+    let touching = false;
     hold.current = last + firstHold;
 
     const setModeNow = (m: Mode) => {
@@ -133,7 +134,14 @@ export function ScrollFilm({
       if (document.querySelector('dialog[open]')) hold.current = Math.max(hold.current, now + 400);
       let p = clamp01((scrollY - top) / range);
       // Only once the stage is pinned: a film lower on the page waits for the visitor to reach it.
-      if (modeRef.current === 'playing' && now > hold.current && p < 1 && scrollY >= top - 1) {
+      // Never under a finger: a phone drops the visitor's drag if the page moves beneath it.
+      if (
+        modeRef.current === 'playing' &&
+        !touching &&
+        now > hold.current &&
+        p < 1 &&
+        scrollY >= top - 1
+      ) {
         target.current = (target.current ?? scrollY) + (range * dt) / (duration * 1000);
         scrollTo({ top: target.current, behavior: 'instant' });
         p = clamp01((target.current - top) / range);
@@ -187,12 +195,22 @@ export function ScrollFilm({
       hold.current = Math.max(hold.current, performance.now() + INPUT_HOLD_MS);
       target.current = null;
     };
+    const onTouch = (e: TouchEvent) => {
+      touching = e.touches.length > 0;
+      onInput();
+    };
+    // The page moved and autoplay didn't move it: a flick still gliding after the finger has
+    // lifted, or the scrollbar. The visitor still has the wheel.
+    const onScroll = () => {
+      if (target.current === null || Math.abs(scrollY - target.current) > 2) onInput();
+    };
     const io = new IntersectionObserver(([e]) => {
       visible = !!e?.isIntersecting;
       if (visible) start();
     });
     const ro = new ResizeObserver(measure);
-    const inputs = ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown'] as const;
+    const inputs = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
+    const touches = ['touchstart', 'touchend', 'touchcancel'] as const;
 
     // The last screen lives inside a sticky stage, so the browser can't scroll to it by itself.
     const toEnd = (smooth: boolean) => {
@@ -235,6 +253,8 @@ export function ScrollFilm({
     ro.observe(el);
     addEventListener('resize', measure);
     for (const t of inputs) addEventListener(t, onInput, { passive: true });
+    for (const t of touches) addEventListener(t, onTouch, { passive: true });
+    addEventListener('scroll', onScroll, { passive: true });
     start();
     return () => {
       cancelAnimationFrame(raf);
@@ -243,6 +263,8 @@ export function ScrollFilm({
       removeEventListener('resize', measure);
       document.removeEventListener('click', onClick);
       for (const t of inputs) removeEventListener(t, onInput);
+      for (const t of touches) removeEventListener(t, onTouch);
+      removeEventListener('scroll', onScroll);
     };
   }, [reduced, starts, duration, endAt, endId, firstHold]);
 

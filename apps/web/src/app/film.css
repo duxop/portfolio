@@ -931,15 +931,22 @@
   .hf-sh-bar span {
     margin-inline: auto;
   }
+  /* The output fills the row under the bar (a phone has no bar), so its height never depends on
+     its lines: a fresh terminal starts at the top, and once the lines fill it the newest sits at
+     the bottom and the oldest leave at the top. */
   .hf-sh-out {
-    align-self: start;
+    grid-row: 2;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    max-height: 100%;
+    min-height: 0;
     overflow: hidden;
     padding: 0.55rem 0.8rem;
     mask-image: linear-gradient(transparent, #000 0.55rem);
+  }
+  .hf-sh-out::after {
+    content: '';
+    flex: 1 0 0;
   }
   .hf-sl {
     flex: none;
@@ -1064,6 +1071,53 @@
     }
     .js .hf-hint::before {
       content: none;
+    }
+  }
+
+  /* A phone shows the tools as icons only, because their names crowd the row below; screen readers
+     still read them. The terminal shows four lines in a larger type, so the words above it and the
+     bench above them move up. The opening has the stage to itself, so it sits in the middle of the
+     free space, not down on the terminal. */
+  @media (max-width: 47.99rem) {
+    .js .hf-nm {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    /* Exactly four whole lines (the line height is 1.6em), like a real terminal: no half line
+       fading out at the top, the newest line and the cursor at the bottom. */
+    .js .hf-sh {
+      height: auto;
+      font-size: 0.6875rem;
+    }
+    .js .hf-sh-out {
+      height: calc(4 * 1.6em);
+      margin-block: 0.55rem;
+      padding-block: 0;
+      mask-image: none;
+    }
+    /* The ruler keeps clear of the header, and the bench starts under the ruler, so the counts
+       over the steps never meet the ruler's numbers. */
+    .js .hf .film-rail {
+      top: 4.25rem;
+    }
+    .js .hf-board {
+      --A-t: 8.4rem;
+      --A-b: min(57cqb, 100cqb - 22.5rem);
+      --C-t: 5.25rem;
+    }
+    /* A short phone has a short bench: the logos shrink with it, so its rows never touch. */
+    .js .hf-ic {
+      width: clamp(1rem, (var(--A-b) - var(--A-t)) / 10, 1.9rem);
+      height: clamp(1rem, (var(--A-b) - var(--A-t)) / 10, 1.9rem);
+    }
+    .js .hf-copy .film-ch {
+      padding-bottom: 10.9rem;
+    }
+    .js .hf-copy .film-ch[data-chapter='0'] {
+      padding-bottom: max(10.9rem, 50cqb - 9rem);
     }
   }
 

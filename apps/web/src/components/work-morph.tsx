@@ -11,7 +11,9 @@ import { useEffect } from 'react';
 // The boxes are up while the film's work is on (data-on on .hf-works, from 31.8 s; it scrubs both
 // ways) and at least a third of their row is on screen. While they are, <html> has data-boxes; the
 // CSS hides the capsule and shows the row. data-morph says this is running: without it the boxes
-// show as the film fades them in. With reduced motion the two swap without moving.
+// show as the film fades them in. With reduced motion the two swap without moving. The boxes come
+// up only once the page stops there: a page that scrolls past them (to Contact, say) leaves the
+// capsule as it is.
 //
 // On the way back the page is often scrolling (the visitor scrolls on below the film), so copies
 // of the boxes, fixed to the screen, shrink into the capsule; the real row hides at once.
@@ -21,6 +23,8 @@ const FADE_MS = 250;
 const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
 /** Up already when the page opens (a reload, the Back button): no flight, it would clash. */
 const SETTLE_MS = 800;
+/** The page counts as stopped when it has not scrolled for this long. */
+const STILL_MS = 200;
 
 type Box = { left: number; top: number; width: number; height: number };
 
@@ -53,6 +57,7 @@ export function WorkMorph() {
     let inView = false;
     let up = false;
     let flying: HTMLElement[] = [];
+    let scrolling = 0;
     root.setAttribute('data-morph', '');
 
     /** A fixed element on the page for the length of one flight. */
@@ -70,7 +75,7 @@ export function WorkMorph() {
 
     const update = () => {
       const next = works.hasAttribute('data-on') && inView;
-      if (next === up) return;
+      if (next === up || (next && scrolling)) return;
       up = next;
       flying.forEach((f) => f.remove());
       flying = [];
@@ -168,10 +173,20 @@ export function WorkMorph() {
       { threshold: [0, 0.34] },
     );
     screen.observe(row);
+    const onScroll = () => {
+      clearTimeout(scrolling);
+      scrolling = window.setTimeout(() => {
+        scrolling = 0;
+        update();
+      }, STILL_MS);
+    };
+    addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
       film.disconnect();
       screen.disconnect();
+      removeEventListener('scroll', onScroll);
+      clearTimeout(scrolling);
       flying.forEach((f) => f.remove());
       boxes.forEach((b) => b.getAnimations().forEach((a) => a.cancel()));
       root.removeAttribute('data-morph');
