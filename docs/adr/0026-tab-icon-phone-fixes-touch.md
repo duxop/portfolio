@@ -57,6 +57,14 @@ ffmpeg -i shelf/pillbox.mp4 -vf "crop=760:1350:1080:0,scale=720:1280:flags=lancz
 node --env-file=.env.local scripts/upload-media.mjs clinic/clinic-portrait-3.mp4 shelf/pillbox-portrait-2.mp4
 ```
 
+### 2026-11-30: the tab icon becomes "s."
+
+The owner found the yellow "SS" on near-black the one odd thing left on the site. Rejected on the way: an orb in the colour field, a terminal prompt `❯_`, the three project dots, a photo, and the orb and prompt together ("no relation to me"). The owner chose a mark from the name: option 5 of six initials ideas.
+
+- **The mark:** a white Albert Sans 600 "s" and a coral full stop (`#ff7b72`, the site's coral-400), on the colour field's indigo-to-amber (`#3b46c9` → `#6b3fb8` → `#c9822f`, top left to bottom right), in a tile with rounded corners (22%).
+- **Centred by its ink, not its text box:** the font puts space left of the "s" and under its baseline, so the first try sat left and high (the owner saw both). The s and the dot's ink box is centred, then moved right by 1.5% of the tile, because the dot is much lighter than the s. Measured at 512 px: 139 px above and 139 px below; 115 px left, 99 px right.
+- **Files:** `app/favicon.ico` (16, 32 and 48 px, each drawn at its own size so 16 px stays sharp) and `app/apple-icon.png` (180 px, square). Drawn in headless Chrome with a canvas, as before; no code ships for it.
+
 ## Consequences
 
 - The phone cuts: the clinic's 1.5 MB (was 1.4 MB), Shelfstack's 2.0 MB (was 1.8 MB). The clinic's is 608 × 1080, its source's own height, not scaled up.
