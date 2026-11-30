@@ -371,3 +371,10 @@
 **Then, after the owner's check on a phone:** the terminal on a phone shows four lines in a larger type, and the words and the bench above it move up to make room. In the clinic's hallway the crop now holds the nurse in the centre (all three people span more than a phone shows), then turns to the couple as she walks out (`clinic-portrait-3.mp4`, 1.5 MB). Checked at 390 × 844, 390 × 664 and 360 × 740.
 
 **Then, after a second check on the phone:** the terminal shows exactly four whole lines, the newest and the cursor at the bottom; before, half an older line faded out above them, so it looked like the middle of a scroll. The ruler moves 12 px down, clear of the header. The bench starts under the ruler, so the counts over Orders, Stock, Invoices, Payments and Reports no longer touch the ruler's numbers (they did at 390 × 664, Safari with its bars); its logos shrink with it on a short phone. Checked in Chrome at 390 × 844, 390 × 664 and 360 × 740 (no logos touch, the counts 11 px or more under the ruler, the last line flush with the terminal's bottom), and in WebKit 26 at 390 × 844 and 390 × 664. The ruler hiding under the header did not show in either engine; it now has 20 px of room.
+
+**Then, after the deploy (PR #24, `62eb13e`):**
+
+- **Email works.** Cloudflare Email Routing forwards `hello@buildwithshivam.in` to the owner's inbox. Resend has the domain verified, and `RESEND_API_KEY` is set for Production in Vercel. `ENQUIRY_TO` and `ENQUIRY_FROM` are not set, so the code's defaults apply (`hello@`, `enquiries@`). Checked: one test enquiry to the live site answered `202` and reached the inbox.
+- **The old phone cuts are deleted** from the store and from `public/media`: `clinic-portrait.mp4`, `clinic-portrait-2.mp4`, `pillbox-portrait.mp4`. They answer `404`; the live worlds play `clinic-portrait-3.mp4` and `pillbox-portrait-2.mp4`.
+
+**Still to confirm:** the WAF rate-limit rule on `POST /api/v1/enquiries` (ARCHITECTURE §5, ADR 0006). Without it, the honeypot is the only guard, and a bot can use up Resend's free 100 emails a day.
