@@ -28,9 +28,17 @@ A README cannot take typing. GitHub strips every script and input from it and sh
 
 - `lib/terminal.ts`: the engine, pure and tested: commands, a small file tree (`ls`, `cd`, `cat`, `pwd`), tab completion and "did you mean" for typos.
 - `content/terminal.ts`: builds the facts from the site's own content on the server. The browser gets only that small object, not `site.ts`.
-- `components/terminal/terminal.tsx`: the window. It opens by typing `whoami`, or runs `?run=<command>`; a key press stops the opening. Enter, Tab, ↑ and ↓, Ctrl+L and Ctrl+C work as in a shell. Buttons under the screen run the common commands, for phones.
+- `components/terminal/terminal.tsx`: the window. It opens by typing `fastfetch`, or runs `?run=<command>`; a key press stops the opening. Enter, Tab, ↑ and ↓, Ctrl+L and Ctrl+C work as in a shell. Buttons under the screen run the common commands, for phones.
 - **On the home page** the film's terminal carries a "Play in terminal" button to `/terminal`, for visitors who don't come from GitHub. It is a small box at the right end of the terminal's bar, so it moves, shrinks and fades with the terminal. The bar shows only on a desktop; a phone or a tablet leaves the button out, because typing there means a keyboard over half the screen. The page itself still works on a phone, tap first: it never opens the keyboard by itself, and only a tap on the typing line does. The terminal's bar and lines stay hidden from screen readers; the button does not.
-- Commands: `help`, `whoami`, `show work | stack | lines | <project>`, `contact`, `open <project | resume | github | linkedin | x>`, `neofetch`, `ls`, `cd`, `cat`, `pwd`, `history`, `!!`, `clear`, `echo`, `date`, `uname`, `home`, `exit`, plus a few jokes (`sudo`, `rm`).
+- Commands: `help`, `whoami`, `show work | stack | lines | <project>`, `contact`, `open <project | resume | github | linkedin | x>`, `fastfetch` (or `neofetch`), `ls`, `cd`, `cat`, `pwd`, `history`, `!!`, `clear`, `echo`, `date`, `uname`, `home`, `exit`, plus a few jokes (`sudo`, `rm`).
+
+### 2026-11-30: the fetch card
+
+The owner chose the fetch-card look for the README (after fastfetch, in the Dracula colours), with the dashboard's line meters in a titled panel.
+
+- **The card:** role, what I build, building software since 2022 and the education (from `resume.ts`), the work, the commits and the code. `/terminal` opens with it, in the site's colours; it sits beside the art on a wide screen and under it on a phone.
+- **Commits:** GitHub's own count, private repos included: 1,331 since the account began, 1,123 in the last 12 months (`terminal/count-commits.mjs` in the duxop repo). GitHub counts commits to each repo's default branch.
+- **The README** also shows the stack as logos and the contact as one row of social logos.
 
 ## Consequences
 

@@ -390,3 +390,5 @@
 **Checked**: the engine's 9 tests; in Chrome at 1280, 768 and 390 px, the opening, typed commands, Tab, ↑, Ctrl+L and reduced motion (the opening runs at once). The README through GitHub's own renderer at desktop and phone widths: no line runs past the phone version's edge.
 
 **Next:** the owner merges and deploys the site first, then pushes the README branch, so "Play with it" never lands on a 404. Open: which line counts the world pages show (ADR 0027).
+
+**Then, the fetch card** (ADR 0027): the README becomes a fastfetch card in the Dracula colours (art, who I am, building software since 2022, BITS Pilani, the work, 1,331 commits on GitHub and 1,123 in the last 12 months, the lines), then the projects, the lines by language in a titled panel with gradient meters, the stack as logos and the socials as one row of logos (duxop repo, branch `feat/fetch-card`). `/terminal` now opens with the same card, which stacks on a phone. Checked: 2 new engine tests; Chrome at 1280 and 390 px; the README through GitHub's renderer at desktop and phone widths.
