@@ -8,7 +8,7 @@ const counts: Counts = {
   yearAdded: 900,
   projects: { 'crusher-erp': 300, clinicxpert: 200, shelfstack: 50 },
   languages: { TypeScript: 400, Markdown: 150, Swift: 50 },
-  commits: { total: 1331, year: 1123 },
+  commits: 1056,
 };
 const d = terminalData(counts);
 const say = (lines: { t: string }[][]) => lines.map((l) => l.map((x) => x.t).join('')).join('\n');
@@ -32,6 +32,7 @@ describe('run', () => {
     expect(d.languages.reduce((s, [, n]) => s + n, 0)).toBe(d.total);
     const out = say(run('show lines', d, []).lines);
     expect(out).toContain('600 lines in 4 repos');
+    expect(out).toContain('1,056 in 4 repos');
     expect(out).toContain('900 lines in the last 12 months');
   });
 

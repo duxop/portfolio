@@ -37,8 +37,8 @@ export type TerminalData = {
   /** The year of the first software role. */
   since: string;
   education: string;
-  /** Commits on GitHub: in all, and in the last 12 months; and the lines added in those 12 months. */
-  commits: { total: number; year: number; lines: number };
+  /** My commits on main in the same repos, and the lines I added in the last 12 months. */
+  commits: { total: number; lines: number };
   uname: string;
 };
 
@@ -175,13 +175,7 @@ const linesByLanguage = (d: TerminalData): Line[] => [
   ...d.languages.map(([l, n]) => bar(d, l, n)),
   text('-'.repeat(BAR + 21), 'dim'),
   [p('total'.padEnd(12)), p(fmt(d.total), 'hi'), p(` lines in ${d.repos} repos`, 'dim')],
-  [
-    p('commits'.padEnd(12)),
-    p(fmt(d.commits.total), 'hi'),
-    p(' on GitHub · ', 'dim'),
-    p(fmt(d.commits.year), 'hi'),
-    p(' in the last 12 months', 'dim'),
-  ],
+  [p('commits'.padEnd(12)), p(fmt(d.commits.total), 'hi'), p(` in ${d.repos} repos`, 'dim')],
   [p(' '.repeat(12)), p(fmt(d.commits.lines), 'hi'), p(' lines in the last 12 months', 'dim')],
   BLANK,
   text(
@@ -237,7 +231,7 @@ const fastfetch = (d: TerminalData, cols: number): Line[] => {
     ['building', `software since ${d.since}`],
     ['education', d.education],
     ['work', '2 in production · 1 in build'],
-    ['commits', `${fmt(d.commits.total)} on GitHub · ${fmt(d.commits.year)} in the last 12 months`],
+    ['commits', `${fmt(d.commits.total)} in ${d.repos} repos`],
     [
       'code',
       `${fmt(d.total)} lines${top ? ` · ${Math.round((top[1] / d.total) * 100)}% ${top[0]}` : ''}`,

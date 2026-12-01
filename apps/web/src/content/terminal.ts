@@ -19,7 +19,7 @@ const countsSchema = z.object({
   yearAdded: z.number(),
   projects: z.record(z.string(), z.number()),
   languages: z.record(z.string(), z.number()),
-  commits: z.object({ total: z.number(), year: z.number() }),
+  commits: z.number(),
 });
 export type Counts = z.infer<typeof countsSchema>;
 
@@ -28,7 +28,9 @@ export type Counts = z.infer<typeof countsSchema>;
  * as it was.
  */
 export async function loadCounts(): Promise<Counts> {
-  const res = await fetch(COUNTS_URL);
+  // Next keeps a build's fetch in its cache and gives it to the next build, on Vercel too. A new
+  // URL on each build makes it read the file again.
+  const res = await fetch(`${COUNTS_URL}?build=${Date.now()}`);
   if (!res.ok) throw new Error(`The counts: ${res.status} from ${COUNTS_URL}`);
   return countsSchema.parse(await res.json());
 }
@@ -130,7 +132,7 @@ export function terminalData(counts: Counts): TerminalData {
     resume: resumeHref,
     since: String(since),
     education: `${resume.education.school} · B.E. Mechanical + M.Sc. Physics, ${resume.education.when.slice(-4)}`,
-    commits: { ...counts.commits, lines: counts.yearAdded },
+    commits: { total: counts.commits, lines: counts.yearAdded },
     uname: 'buildwithshivam.in · Next.js 16 · React 19 · Tailwind CSS 4 · Vercel',
   };
 }
