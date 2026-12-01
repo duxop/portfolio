@@ -1,5 +1,6 @@
 // The terminal page's copy and facts (ADR 0027). The facts come from the rest of the site's
 // content; the page builds them on the server and hands the browser only this small object.
+import { z } from 'zod';
 import type { TerminalData } from '@/lib/terminal';
 import { homeFilm, projects, stack } from './home';
 import { resumeHref, socials } from './links';
@@ -7,33 +8,30 @@ import { resume } from './resume';
 import { contact, emailHref, site, whatsappHref, worlds } from './site';
 
 /**
- * Lines of code, counted by `terminal/count-lines.mjs` in the duxop profile repo: non-blank lines
- * on each project's main branch, without lockfiles, generated code, docs or data. The profile
- * README shows the same numbers; recount both together.
+ * The line and commit counts. The "count" Action in the duxop profile repo makes them and commits
+ * them to `terminal/lines.json`, so the README and this page show the same numbers (ADR 0028).
  */
-const lines = {
-  counted: '2026-11-30',
-  projects: { 'crusher-erp': 96971, clinicxpert: 72802, shelfstack: 33662 } as Record<
-    string,
-    number
-  >,
-  languages: [
-    ['TypeScript', 157072],
-    ['Swift', 32919],
-    ['SQL', 6059],
-    ['Prisma', 3221],
-    ['Terraform', 2174],
-    ['CSS', 1338],
-    ['JavaScript', 340],
-    ['Shell', 312],
-  ] as [string, number][],
-};
+const COUNTS_URL = 'https://raw.githubusercontent.com/duxop/duxop/main/terminal/lines.json';
+
+const countsSchema = z.object({
+  total: z.number(),
+  repos: z.number(),
+  yearAdded: z.number(),
+  projects: z.record(z.string(), z.number()),
+  languages: z.record(z.string(), z.number()),
+  commits: z.object({ total: z.number(), year: z.number() }),
+});
+export type Counts = z.infer<typeof countsSchema>;
 
 /**
- * The owner's commits on GitHub, private repos included, from `terminal/count-commits.mjs` in the
- * duxop profile repo: every year since the account began, and the last 12 months.
+ * Reads the counts once, at build time. If the read fails, the build fails and the live site stays
+ * as it was.
  */
-const commits = { total: 1331, year: 1123 };
+export async function loadCounts(): Promise<Counts> {
+  const res = await fetch(COUNTS_URL);
+  if (!res.ok) throw new Error(`The counts: ${res.status} from ${COUNTS_URL}`);
+  return countsSchema.parse(await res.json());
+}
 
 /** The year of the first software role on the résumé. */
 const since = Math.min(...resume.experience.map((e) => Number(/\d{4}/.exec(e.when)?.[0] ?? 9999)));
@@ -84,9 +82,8 @@ export const terminalPage = {
   ],
 };
 
-/** Builds the terminal's data from the site's content. Runs on the server. */
-export function terminalData(): TerminalData {
-  const total = lines.languages.reduce((sum, [, n]) => sum + n, 0);
+/** Builds the terminal's data from the site's content and the counts. Runs on the server. */
+export function terminalData(counts: Counts): TerminalData {
   return {
     name: site.name.toLowerCase(),
     title: homeFilm.opening.eyebrow.toLowerCase(),
@@ -106,7 +103,7 @@ export function terminalData(): TerminalData {
         steps: b.steps,
         next: b.next,
         facts: b.facts,
-        lines: lines.projects[p.slug] ?? 0,
+        lines: counts.projects[p.slug] ?? 0,
       };
     }),
     stack: [
@@ -116,9 +113,9 @@ export function terminalData(): TerminalData {
       })),
       { layer: 'ios', tools: ['Swift 6', 'GRDB'] },
     ],
-    languages: lines.languages,
-    total,
-    counted: lines.counted,
+    languages: Object.entries(counts.languages),
+    total: counts.total,
+    repos: counts.repos,
     contact: [
       { label: 'email', text: contact.email, href: emailHref },
       { label: 'whatsapp', text: contact.whatsappDisplay, href: whatsappHref },
@@ -133,7 +130,7 @@ export function terminalData(): TerminalData {
     resume: resumeHref,
     since: String(since),
     education: `${resume.education.school} · B.E. Mechanical + M.Sc. Physics, ${resume.education.when.slice(-4)}`,
-    commits,
+    commits: { ...counts.commits, lines: counts.yearAdded },
     uname: 'buildwithshivam.in · Next.js 16 · React 19 · Tailwind CSS 4 · Vercel',
   };
 }

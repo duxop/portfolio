@@ -62,7 +62,7 @@ apps/web/src/
     resume.ts             the résumé, word for word from resume.tex; change both together
     social-icons.ts       the profiles' logos from Simple Icons (CC0)
     tech-icons.ts         logo paths from Simple Icons (CC0); regenerate, don't hand-edit
-    terminal.ts           the terminal page's copy, its facts built from the rest of content/, the line counts
+    terminal.ts           the terminal page's copy, its facts built from the rest of content/; the line counts come from duxop's lines.json at build (ADR 0028)
   components/
     film/scroll-film.tsx  the film engine: scroll clock, autoplay, click hold, ruler rail, data-at, data-tl
     home/home-film.tsx    the home film (server-rendered); its timeline is in seconds

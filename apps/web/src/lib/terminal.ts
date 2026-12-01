@@ -30,14 +30,15 @@ export type TerminalData = {
   stack: { layer: string; tools: string[] }[];
   languages: [string, number][];
   total: number;
-  counted: string;
+  /** How many repos the total counts. */
+  repos: number;
   contact: { label: string; text: string; href: string }[];
   resume: string;
   /** The year of the first software role. */
   since: string;
   education: string;
-  /** Commits on GitHub: in all, and in the last 12 months. */
-  commits: { total: number; year: number };
+  /** Commits on GitHub: in all, and in the last 12 months; and the lines added in those 12 months. */
+  commits: { total: number; year: number; lines: number };
   uname: string;
 };
 
@@ -67,7 +68,7 @@ export const COMMANDS: [string, string][] = [
   ['show work', 'what i have built'],
   ['show <project>', 'one project in full'],
   ['show stack', 'what i build with'],
-  ['show lines', 'lines of code, by language'],
+  ['show lines', 'my lines, by language'],
   ['contact', 'how to reach me'],
   ['open <name>', 'open a project, resume, github, linkedin or x'],
   ['fastfetch', 'everything on one card'],
@@ -173,11 +174,7 @@ const linesByLanguage = (d: TerminalData): Line[] => [
   BLANK,
   ...d.languages.map(([l, n]) => bar(d, l, n)),
   text('-'.repeat(BAR + 21), 'dim'),
-  [
-    p('total'.padEnd(12)),
-    p(fmt(d.total), 'hi'),
-    p(` lines in ${d.projects.length} projects`, 'dim'),
-  ],
+  [p('total'.padEnd(12)), p(fmt(d.total), 'hi'), p(` lines in ${d.repos} repos`, 'dim')],
   [
     p('commits'.padEnd(12)),
     p(fmt(d.commits.total), 'hi'),
@@ -185,11 +182,13 @@ const linesByLanguage = (d: TerminalData): Line[] => [
     p(fmt(d.commits.year), 'hi'),
     p(' in the last 12 months', 'dim'),
   ],
+  [p(' '.repeat(12)), p(fmt(d.commits.lines), 'hi'), p(' lines in the last 12 months', 'dim')],
   BLANK,
   text(
-    `counted ${d.counted}: non-blank lines on each project's main branch, without lockfiles, generated code, docs or data.`,
+    'total: every line on main in my repos that git blame gives to me, docs and blank lines too.',
     'dim',
   ),
+  text('last 12 months: every line in my commits, so a line changed twice counts twice.', 'dim'),
 ];
 
 const stackLines = (d: TerminalData): Line[] =>
