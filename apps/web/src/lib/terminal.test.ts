@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { terminalData } from '@/content/terminal';
+import { terminalData, type Counts } from '@/content/terminal';
 import { closest, complete, run } from './terminal';
 
-const d = terminalData();
+const counts: Counts = {
+  total: 600,
+  repos: 4,
+  yearAdded: 900,
+  projects: { 'crusher-erp': 300, clinicxpert: 200, shelfstack: 50 },
+  languages: { TypeScript: 400, Markdown: 150, Swift: 50 },
+  commits: 1056,
+};
+const d = terminalData(counts);
 const say = (lines: { t: string }[][]) => lines.map((l) => l.map((x) => x.t).join('')).join('\n');
 
 describe('run', () => {
@@ -22,7 +30,10 @@ describe('run', () => {
 
   it('adds the languages up to the total', () => {
     expect(d.languages.reduce((s, [, n]) => s + n, 0)).toBe(d.total);
-    expect(say(run('show lines', d, []).lines)).toContain(d.total.toLocaleString('en-US'));
+    const out = say(run('show lines', d, []).lines);
+    expect(out).toContain('600 lines in 4 repos');
+    expect(out).toContain('1,056 in 4 repos');
+    expect(out).toContain('900 lines in the last 12 months');
   });
 
   it('moves around the files and reads them', () => {
