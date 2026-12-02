@@ -142,6 +142,9 @@
 
 @layer base {
   html {
+    /* On a large screen (a 27-inch one is 2560 px wide) everything set in rem grows a little:
+       16 px up to 1920 px, 19 px from about 2560 px. Media queries still use the browser's 16 px. */
+    font-size: clamp(100%, 0.5vw + 0.4rem, 118.75%);
     /* Anchor jumps and focused elements never land under the 48 px sticky header (WCAG C43). */
     scroll-padding-top: 4rem;
     /* The browser's own scrollbar, thin and quiet (ADR 0024): a grey that reads on the dark and
