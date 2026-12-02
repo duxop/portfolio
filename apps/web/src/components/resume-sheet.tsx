@@ -11,7 +11,7 @@ import { socialIcons } from '@/content/social-icons';
 const WASH =
   'radial-gradient(55% 130% at 0% 0%, color-mix(in oklab, var(--pulse) 22%, transparent), transparent 72%), radial-gradient(45% 130% at 100% 0%, color-mix(in oklab, var(--ink-clinic) 14%, transparent), transparent 72%)';
 
-/** A small mark for each way to reach me: a drawn phone and envelope, the profiles' own logos. */
+/** A small mark for each way to reach me: a drawn phone, envelope and globe, the profiles' own logos. */
 function ContactIcon({ href }: { href: string }) {
   const logo = href.includes('linkedin')
     ? socialIcons.linkedin
@@ -38,10 +38,15 @@ function ContactIcon({ href }: { href: string }) {
     >
       {href.startsWith('tel:') ? (
         <path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2" />
-      ) : (
+      ) : href.startsWith('mailto:') ? (
         <>
           <rect x="3" y="5" width="18" height="14" rx="2" />
           <path d="m3 7 9 6 9-6" />
+        </>
+      ) : (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18" />
         </>
       )}
     </svg>

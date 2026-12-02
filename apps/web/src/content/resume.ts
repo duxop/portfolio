@@ -8,6 +8,7 @@ export const resume = {
   contact: [
     { label: '+91 74140 07642', href: 'tel:+917414007642' },
     { label: 'hello@buildwithshivam.in', href: 'mailto:hello@buildwithshivam.in' },
+    { label: 'buildwithshivam.in', href: 'https://buildwithshivam.in' },
     {
       label: 'linkedin.com/in/shivam-sangwan-414510173',
       href: 'https://www.linkedin.com/in/shivam-sangwan-414510173',
