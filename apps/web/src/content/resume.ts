@@ -1,10 +1,9 @@
-// The on-screen résumé, word for word from ../build-in-public/jobs/resume.tex (the PDF's source).
-// Change both together. **Bold** marks the figures the PDF sets in bold. The email is the site's
+// The on-screen résumé, word for word from ../build-in-public/jobs/resume.tex (the PDF's source),
+// in its sections and their order (ADR 0030). Change both together. **Bold** marks the figures the PDF sets in bold. The email is the site's
 // public address, not the PDF's personal one.
 
 export const resume = {
   name: 'Shivam Sangwan',
-  role: 'Full-stack software engineer',
   contact: [
     { label: '+91 74140 07642', href: 'tel:+917414007642' },
     { label: 'hello@buildwithshivam.in', href: 'mailto:hello@buildwithshivam.in' },
@@ -14,13 +13,6 @@ export const resume = {
       href: 'https://www.linkedin.com/in/shivam-sangwan-414510173',
     },
     { label: 'github.com/duxop', href: 'https://github.com/duxop' },
-  ],
-  /** Figures from the projects below, shown as a band at the top. */
-  glance: [
-    { value: '2', label: 'systems in production' },
-    { value: '7', label: 'live clinics on ClinicXpert' },
-    { value: '24/7', label: 'a crusher site runs on Crusher ERP' },
-    { value: '955', label: 'tests in Crusher ERP' },
   ],
   experience: [
     {
@@ -72,7 +64,7 @@ export const resume = {
       when: '',
       href: '/work/clinicxpert',
       project: 'clinic',
-      live: { label: 'clinicxpert.in ↗', href: 'https://clinicxpert.in' },
+      live: { label: 'clinicxpert.in', href: 'https://clinicxpert.in' },
       points: [
         'Runs **7 live clinics** migrated from the first version, with a **realtime appointment calendar**, prescriptions written by pen or dictated by voice, GST billing with prepaid packages, **WhatsApp** reminders and QR walk-in registration.',
         'Built the sign-in system with Google sign-in, **TOTP MFA** and recovery codes, **step-up re-authentication** for privileged actions, refresh-token rotation that revokes on replay, and lockouts serialised under advisory locks.',
@@ -134,12 +126,11 @@ export const resume = {
     '**500+ DSA problems**; LeetCode Global Rank **1609/22070** (Biweekly 95); **30+ Codeforces contests**, max rating **1220**.',
   ],
   labels: {
-    glance: 'At a glance',
+    education: 'Education',
     experience: 'Experience',
     projects: 'Projects',
-    education: 'Education',
-    skills: 'Technical skills',
-    achievements: 'Achievements',
-    caseStudy: 'Case study →',
+    achievements: 'Achievements / Competitive Programming',
+    skills: 'Technical Skills',
+    caseStudy: 'case study',
   },
 };

@@ -3,9 +3,10 @@ import { type CSSProperties, Fragment, type ReactNode } from 'react';
 import { resume } from '@/content/resume';
 import { socialIcons } from '@/content/social-icons';
 
-// The résumé, designed for the screen (ADR 0017): the same words as the PDF, set in the site's
-// type, in whichever world it opens. Download PDF gives the real file. Its colour comes from that
-// world's roles, and each project carries its own (ADR 0024).
+// The résumé, designed for the screen (ADR 0017): the PDF's words in the PDF's structure (one
+// column; the same sections in the same order, ADR 0030), set in the site's type, in whichever world
+// it opens. Download PDF gives the real file. Its colour comes from that world's roles, and each
+// project carries its own (ADR 0024).
 
 /** The header's wash: the world's pulse from the left, the clinic's teal from the right. */
 const WASH =
@@ -66,27 +67,100 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-function Heading({ n, children }: { n: string; children: ReactNode }) {
+/** A drawn mark for each section, in the PDF's order. */
+const SECTION_ICONS = {
+  education: (
+    <>
+      <path d="M2 9.5 12 5l10 4.5L12 14z" />
+      <path d="M6 11.5V16c3.5 2.5 8.5 2.5 12 0v-4.5" />
+    </>
+  ),
+  experience: (
+    <>
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18" />
+    </>
+  ),
+  projects: <path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />,
+  achievements: (
+    <>
+      <path d="M8 4h8v5a4 4 0 0 1-8 0z" />
+      <path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 4M16 6h2.5a2.5 2.5 0 0 1-2.6 4M12 13v4M8.5 20h7" />
+    </>
+  ),
+  skills: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="m7 10 3 2.5L7 15M12.5 15H17" />
+    </>
+  ),
+};
+
+/** A section title over a rule, as in the PDF, with its mark in the world's colour. */
+function Heading({ icon, children }: { icon: keyof typeof SECTION_ICONS; children: ReactNode }) {
   return (
-    <h3 className="type-label mb-6 flex items-center gap-3 text-[0.75rem] text-muted">
-      <span>
-        <span className="text-pulse">{n}</span> / {children}
+    <h3 className="mb-4">
+      <span className="flex items-center gap-2.5 text-[1.125rem] font-semibold text-foreground">
+        <span className="grid size-7 place-items-center rounded-md bg-pulse/12 text-pulse">
+          <svg
+            viewBox="0 0 24 24"
+            className="size-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            {SECTION_ICONS[icon]}
+          </svg>
+        </span>
+        {children}
       </span>
       <span
         aria-hidden="true"
-        className="h-px flex-1 bg-linear-to-r from-pulse/40 to-transparent"
+        className="mt-2 block h-px bg-linear-to-r from-pulse/70 via-divider to-divider"
       />
     </h3>
   );
 }
 
+/** Two lines as the PDF sets them: what and when, then the detail and where. */
+function Entry({
+  title,
+  when,
+  detail,
+  where,
+}: {
+  title: ReactNode;
+  when?: string;
+  detail?: ReactNode;
+  where?: string;
+}) {
+  return (
+    <>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h4 className="text-foreground">{title}</h4>
+        {when && <p className="text-[0.8125rem] whitespace-nowrap text-pulse">{when}</p>}
+      </div>
+      {(detail || where) && (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-[0.875rem] italic">
+          <p>{detail}</p>
+          {where && <p className="whitespace-nowrap">{where}</p>}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The bullets, with a dot in the world's colour, or the project's. */
 function Points({ items }: { items: readonly string[] }) {
   return (
-    <ul className="mt-3 grid gap-2">
+    <ul className="mt-2 grid gap-1.5">
       {items.map((p) => (
         <li
           key={p}
-          className="relative pl-4 before:absolute before:top-[0.7em] before:left-0 before:h-px before:w-2 before:bg-pulse"
+          className="relative pl-5 before:absolute before:top-[0.6em] before:left-1.5 before:size-1.5 before:rounded-full before:bg-[var(--mark,var(--pulse))]"
         >
           <Rich text={p} />
         </li>
@@ -95,29 +169,30 @@ function Points({ items }: { items: readonly string[] }) {
   );
 }
 
+const Bar = () => <span className="text-divider not-italic"> | </span>;
+
 export function ResumeSheet() {
   const r = resume;
   const l = r.labels;
   return (
-    <article className="px-5 py-8 text-[0.9375rem] leading-relaxed text-muted md:px-12 md:py-12">
+    <article className="text-[0.9375rem] leading-relaxed text-muted">
       <header
-        className="-mx-5 -mt-8 border-b border-divider px-5 pt-8 pb-8 md:-mx-12 md:-mt-12 md:px-12 md:pt-12 md:pb-10"
+        className="border-b border-divider px-5 pt-9 pb-8 text-center md:px-16 md:pt-12 md:pb-10"
         style={{ backgroundImage: WASH }}
       >
-        <p className="type-label text-[0.75rem] text-pulse">{r.role}</p>
         <h2
           id="resume-h"
-          className="mt-3 text-[2.5rem] leading-none font-bold tracking-[-0.03em] text-foreground md:text-[3.5rem]"
+          className="text-[2.5rem] leading-none font-bold tracking-[-0.03em] text-foreground md:text-[3.25rem]"
         >
           {r.name}
         </h2>
-        <ul className="mt-6 flex flex-wrap gap-2">
+        <ul className="mx-auto mt-5 flex max-w-[44rem] flex-wrap justify-center gap-x-5 gap-y-2 text-[0.8125rem]">
           {r.contact.map((c) => (
             <li key={c.href}>
               <a
                 href={c.href}
                 {...(c.href.startsWith('http') && { target: '_blank', rel: 'noopener' })}
-                className="inline-flex items-center gap-1.5 rounded-full border border-pulse/30 bg-background/50 px-3 py-1.5 text-[0.75rem] break-all text-foreground transition-colors hover:border-pulse"
+                className="inline-flex items-center gap-1.5 break-all text-foreground underline decoration-pulse/40 underline-offset-4 transition-colors hover:decoration-pulse"
               >
                 <span className="text-pulse">
                   <ContactIcon href={c.href} />
@@ -129,118 +204,112 @@ export function ResumeSheet() {
         </ul>
       </header>
 
-      <dl aria-label={l.glance} className="grid grid-cols-2 border-b border-divider md:grid-cols-4">
-        {r.glance.map((g, i) => (
-          <div
-            key={g.label}
-            className={`flex flex-col-reverse justify-end py-5 pr-4 ${i % 2 ? 'border-l border-divider pl-4' : ''} ${i === 2 ? 'border-t border-divider md:border-t-0 md:border-l md:pl-4' : ''} ${i === 3 ? 'border-t md:border-t-0' : ''}`}
-          >
-            <dt className="mt-2 text-[0.8125rem] leading-snug">{g.label}</dt>
-            <dd className="text-[2rem] leading-none font-bold tracking-[-0.02em] text-pulse">
-              {g.value}
-            </dd>
+      <div className="grid gap-10 px-5 py-9 md:px-16 md:py-11">
+        <section>
+          <Heading icon="education">{l.education}</Heading>
+          <div className="pl-1 md:pl-3">
+            <Entry
+              title={<strong className="font-semibold">{r.education.school}</strong>}
+              when={r.education.when}
+              detail={r.education.degree}
+              where={r.education.where}
+            />
           </div>
-        ))}
-      </dl>
+        </section>
 
-      <div className="mt-12 grid gap-12 md:grid-cols-[minmax(0,1fr)_16rem] md:gap-14">
-        <div className="grid content-start gap-12">
-          <section>
-            <Heading n="01">{l.experience}</Heading>
-            <ol className="grid gap-9 border-l border-divider pl-6">
-              {r.experience.map((job, i) => (
-                <li key={job.org} className="relative">
-                  <span
-                    aria-hidden="true"
-                    className={`absolute top-[0.55rem] -left-[1.85rem] size-2.5 rounded-full ring-4 ring-surface ${i === 0 ? 'bg-pulse shadow-[0_0_12px_var(--pulse)]' : 'bg-divider'}`}
-                  />
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h4 className="text-[1.125rem] font-semibold text-foreground">{job.org}</h4>
-                    <p className="type-label text-[0.75rem]">{job.when}</p>
-                  </div>
-                  <p className="mt-1 text-[0.875rem]">
-                    <span className="text-foreground">{job.role}</span>
-                    {job.stack && <> · {job.stack}</>} · {job.where}
-                  </p>
-                  <Points items={job.points} />
-                </li>
-              ))}
-            </ol>
-          </section>
+        <section>
+          <Heading icon="experience">{l.experience}</Heading>
+          <div className="grid gap-6 pl-1 md:pl-3">
+            {r.experience.map((job) => (
+              <div key={job.org}>
+                <Entry
+                  title={<strong className="font-semibold">{job.org}</strong>}
+                  when={job.when}
+                  detail={
+                    <>
+                      <span className="text-foreground">{job.role}</span>
+                      {job.stack && (
+                        <>
+                          <Bar />
+                          {job.stack}
+                        </>
+                      )}
+                    </>
+                  }
+                  where={job.where}
+                />
+                <Points items={job.points} />
+              </div>
+            ))}
+          </div>
+        </section>
 
-          <section>
-            <Heading n="02">{l.projects}</Heading>
-            <div className="grid gap-5">
-              {r.projects.map((p) => (
-                <div
-                  key={p.name}
-                  className="rounded-lg border border-l-[3px] border-divider border-l-(--tone) bg-background/40 bg-linear-to-r from-(--tone)/10 to-transparent to-60% p-5"
-                  style={{ '--tone': `var(--ink-${p.project})` } as CSSProperties}
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h4 className="text-[1.125rem] font-semibold text-foreground">
-                      <span className="text-(--tone)">{p.name}</span>{' '}
-                      <span className="font-normal text-muted">· {p.what}</span>
-                    </h4>
-                    {p.when && <p className="type-label text-[0.75rem]">{p.when}</p>}
-                  </div>
-                  <p className="mt-1 text-[0.75rem]">{p.stack}</p>
-                  <Points items={p.points} />
-                  <p className="type-label mt-4 flex flex-wrap gap-4 text-[0.75rem]">
-                    <Link href={p.href} className="text-link underline-offset-4 hover:underline">
-                      {l.caseStudy}
-                    </Link>
-                    {p.live && (
-                      <a
-                        href={p.live.href}
-                        target="_blank"
-                        rel="noopener"
-                        className="text-link underline-offset-4 hover:underline"
+        <section>
+          <Heading icon="projects">{l.projects}</Heading>
+          <div className="grid gap-6 pl-1 md:pl-3">
+            {r.projects.map((p) => (
+              <div
+                key={p.name}
+                style={
+                  {
+                    '--tone': `var(--ink-${p.project})`,
+                    '--mark': `var(--ink-${p.project})`,
+                  } as CSSProperties
+                }
+              >
+                <Entry
+                  title={
+                    <>
+                      <Link
+                        href={p.href}
+                        aria-label={`${p.name}, ${l.caseStudy}`}
+                        className="font-semibold text-(--tone) underline-offset-4 hover:underline"
                       >
-                        {p.live.label}
-                      </a>
-                    )}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
+                        {p.name}
+                      </Link>
+                      {p.live && (
+                        <a
+                          href={p.live.href}
+                          target="_blank"
+                          rel="noopener"
+                          aria-label={p.live.label}
+                          className="ml-1.5 inline-flex align-[-0.1em] text-(--tone) hover:opacity-80"
+                        >
+                          <ContactIcon href={p.live.href} />
+                        </a>
+                      )}
+                      <Bar />
+                      <span className="text-[0.875rem] text-muted italic">
+                        {p.what} ({p.stack})
+                      </span>
+                    </>
+                  }
+                  when={p.when}
+                />
+                <Points items={p.points} />
+              </div>
+            ))}
+          </div>
+        </section>
 
-        <aside className="grid content-start gap-12">
-          <section>
-            <Heading n="03">{l.education}</Heading>
-            <h4 className="font-semibold text-foreground">{r.education.school}</h4>
-            <p className="mt-1 text-[0.875rem]">{r.education.degree}</p>
-            <p className="type-label mt-2 text-[0.75rem]">
-              {r.education.when} · {r.education.where}
-            </p>
-          </section>
-          <section>
-            <Heading n="04">{l.skills}</Heading>
-            <div className="grid gap-5">
-              {r.skills.map((s) => (
-                <div key={s.group}>
-                  <h4 className="mb-2 text-[0.8125rem] font-semibold text-foreground">{s.group}</h4>
-                  <ul className="flex flex-wrap gap-1.5">
-                    {s.items.map((item) => (
-                      <li
-                        key={item}
-                        className="rounded border border-pulse/25 bg-pulse/5 px-2 py-1 text-[0.6875rem] leading-tight text-foreground"
-                      >
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-          <section>
-            <Heading n="05">{l.achievements}</Heading>
+        <section>
+          <Heading icon="achievements">{l.achievements}</Heading>
+          <div className="pl-1 md:pl-3">
             <Points items={r.achievements} />
-          </section>
-        </aside>
+          </div>
+        </section>
+
+        <section>
+          <Heading icon="skills">{l.skills}</Heading>
+          <ul className="grid gap-1 pl-1 md:pl-3">
+            {r.skills.map((s) => (
+              <li key={s.group}>
+                <strong className="font-semibold text-foreground">{s.group}</strong>:{' '}
+                {s.items.join(', ')}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </article>
   );
