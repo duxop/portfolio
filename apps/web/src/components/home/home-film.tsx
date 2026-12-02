@@ -1,15 +1,21 @@
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { ScrollFilm } from '@/components/film/scroll-film';
-import { WorkBoxes } from '@/components/home/work-boxes';
+import { StackBuild } from '@/components/home/stack-build';
+import { WorkIndex } from '@/components/home/work-index';
 import { ResumeLink } from '@/components/resume-link';
 import { homeFilm, projects, stack } from '@/content/home';
+import { worlds } from '@/content/site';
 import { type TechSlug, techIcons } from '@/content/tech-icons';
 import { seeded } from '@/lib/keyframes';
 
 // The home film (ADR 0015, homepage concepts round 5): a business process is read, modelled,
-// built, shipped and run, and the film ends on the stack, its data pouring into the projects.
-// A terminal types the command behind each change, and at Run the stack powers on (ADR 0023).
+// built, shipped and run. A terminal types the command behind each change, and at Run the stack
+// powers on (ADR 0023). At the end the stack spreads over the stage, AI strikes on above it and a
+// line says what it is. Then the stack becomes the app (ADR 0035): each tool turns into a card that
+// flies into the first project's laptop and lands as a part of its screen. That screen is the work
+// index's (ADR 0031). Autoplay rests on the first project; each screen of scrolling after it moves
+// to the next, then the page goes on.
 //
 // One clock. Every object has its own windows of time (data-tl, written below in seconds of
 // autoplay), so something changes about every second and scrolling plays it both ways. The windows
@@ -19,8 +25,17 @@ import { seeded } from '@/lib/keyframes';
 // between three layouts (film.css). Server-rendered: ScrollFilm only moves the clock.
 
 /** Seconds for autoplay to play the whole film. Every time below is in these seconds. */
-const DURATION = 32.6;
-const at = (sec: number) => Math.round((sec / DURATION) * 1e4) / 1e4;
+const DURATION = 52.1;
+/** The stack becomes the app (34 s to 37.1 s) has twice the scroll of a second elsewhere, and
+ * autoplay plays it twice as fast through that scroll, so it takes the same time (ADR 0036). */
+const STRETCH = { from: 34, to: 37.1, by: 2 };
+/** Seconds of scroll: the film's length on the page. */
+const SCROLL = DURATION + (STRETCH.to - STRETCH.from) * (STRETCH.by - 1);
+const at = (sec: number) => {
+  const { from, to, by } = STRETCH;
+  const s = sec <= from ? sec : sec >= to ? sec + (to - from) * (by - 1) : from + (sec - from) * by;
+  return Math.round((s / SCROLL) * 1e4) / 1e4;
+};
 /** A data-tl value: each named window runs from `a` to `b` seconds. */
 const tl = (windows: Record<string, readonly [number, number]>) =>
   Object.entries(windows)
@@ -28,26 +43,54 @@ const tl = (windows: Record<string, readonly [number, number]>) =>
     .join(';');
 
 const STARTS = [0, 4, 9, 15, 20, 26].map(at);
-/** From here the film counts as ended: the stack lifts and the work boxes come in. */
+/** From here the film counts as ended: the words and the terminal go, the stack spreads out. */
 const END_AT = at(29.6);
 const RAIL = [homeFilm.opening.rail, ...homeFilm.chapters.map((c) => c.rail)];
 
 /** Rows as fractions of the region: one per layer on a desktop, five tiles a row on a phone. */
-const ROW = { ui: 0.3, api: 0.49, data: 0.68, ops: 0.87 };
-const PHONE_ROWS = { ui: [0.17, 0.29], api: [0.42, 0.54], data: [0.67], ops: [0.8, 0.92] };
+const ROW = { ai: 0.11, ui: 0.3, api: 0.49, data: 0.68, ops: 0.87 };
+const PHONE_ROWS = {
+  ai: [0.05],
+  ui: [0.17, 0.29],
+  api: [0.42, 0.54],
+  data: [0.67],
+  ops: [0.8, 0.92],
+};
 const deskX = (slot: number) => 0.17 + slot * 0.1;
 const phoneX = (col: number) => 0.2 + col * 0.18;
 const chipX = (i: number) => ({ desk: 0.19 + i * 0.185, phone: 0.1 + i * 0.2 });
 /** When each layer lands: the first tile's start and the gap to the next, in seconds. */
-const LAND: Record<'ui' | 'api' | 'data' | 'ops', [number, number]> = {
+const LAND: Record<keyof typeof ROW, [number, number]> = {
   data: [15.5, 0.35],
   api: [16.5, 0.28],
-  ui: [17.7, 0.25],
+  ui: [17.7, 0.22],
   ops: [20.2, 0.12],
+  ai: [30.5, 0.25],
 };
 /** The power-on: the board flickers here, then the tools light in these groups, in seconds. */
 const STRIKE = 26.8;
 const POWER = [27.35, 27.65, 27.95, 28.25];
+/** AI comes last, in the place the business steps leave, and strikes on by itself. */
+const AI_ON = 31.6;
+/** Over the stack, a line says what it is, and holds while the AI row glows. */
+const LINE_IN: [number, number] = [31.9, 32.5];
+/** The stack becomes the app (ADR 0035): the line and the lanes go, and each tool gets a card. */
+const AWAY = STRETCH.from;
+const CARD: [number, number] = [34.05, 34.35];
+/** The laptop comes in, its screen dark. */
+const DEVICE: [number, number] = [34.2, 34.6];
+/** The cards fly in from here, the top row first, each in FLY s; the last one leaves SPREAD s later. */
+const LAND_AT = 34.3;
+const SPREAD = 1;
+const FLY = 0.85;
+/** The project's still comes in behind, and the screen's own light fills in once the parts are there. */
+const BG_IN: [number, number] = [35.7, 36.6];
+const FULL: [number, number] = [36.1, 36.45];
+/** The names come in after the screen. */
+const NAMES_IN: [number, number] = [36.45, 37];
+/** Autoplay rests here, on the first project; then each step of scrolling shows the next one. */
+const REST = STRETCH.to;
+const STEP = 5;
 
 /** Brand colours too dark to read on the dark page are lifted to near-white. */
 function readable(hex: string) {
@@ -68,6 +111,7 @@ function tiles() {
   // The power-on lights the tools in random groups, not row by row.
   const power = new Map(
     stack
+      .filter((l) => l.id !== 'ai')
       .flatMap((l) => l.items.map(([slug]) => ({ slug, key: rand() })))
       .sort((a, b) => a.key - b.key)
       .map(({ slug }, k, all) => {
@@ -75,6 +119,16 @@ function tiles() {
         return [slug, group + rand() * 0.1] as const;
       }),
   );
+  // The cards leave in reading order, top row first, so the screen builds from its top-left.
+  const order = stack
+    .flatMap((layer) =>
+      layer.items.map(([slug], i) => ({
+        slug,
+        key: ROW[layer.id] * 100 + deskX(layer.id === 'api' && i >= 6 ? i + 1 : i),
+      })),
+    )
+    .sort((a, b) => a.key - b.key)
+    .map(({ slug }) => slug);
   return stack.map((layer) => {
     const [first, gap] = LAND[layer.id];
     const items = layer.items.map(([slug, name], i) => {
@@ -89,8 +143,16 @@ function tiles() {
         '--mfx': f3(phoneX(i % 5)),
         '--mfy': PHONE_ROWS[layer.id][Math.floor(i / 5)] ?? 0,
         '--glow': `${colour}66`,
+        '--c': colour,
       };
-      const timeline = tl({ in: [start, start + 0.85] });
+      const rank = order.indexOf(slug) / (order.length - 1);
+      const fly = LAND_AT + rank * SPREAD;
+      const landed = fly + FLY;
+      const timeline = tl({
+        in: [start, start + 0.85],
+        land: [fly, landed],
+        set: [landed + 0.05, landed + 0.3],
+      });
       return {
         slug,
         name,
@@ -98,8 +160,11 @@ function tiles() {
         colour,
         style,
         timeline,
+        rank: f3(rank),
+        // When the part this card lands on shows (stack-build.tsx).
+        reveal: `${at(landed - 0.05)} ${at(landed + 0.25)}`,
         checked: checked.get(slug),
-        power: power.get(slug)!,
+        power: power.get(slug) ?? AI_ON + i * 0.15,
       };
     });
     return { layer, items, first };
@@ -136,7 +201,7 @@ const MESSAGES = [
 ];
 
 export function HomeFilm() {
-  const { opening, chapters, messages, business, sheet, schema, terminal, work } = homeFilm;
+  const { opening, chapters, messages, business, sheet, schema, terminal } = homeFilm;
   const stepIndex = (name: string) => business.findIndex((b) => b.name === name);
   const fed = messages.map((m) => stepIndex(m.step));
 
@@ -145,8 +210,10 @@ export function HomeFilm() {
       labelledBy="home-h"
       rail={RAIL}
       starts={STARTS}
-      duration={DURATION}
+      duration={SCROLL}
+      stretch={{ from: at(STRETCH.from), to: at(STRETCH.to), by: STRETCH.by }}
       endAt={END_AT}
+      restAt={at(REST)}
       endId="work"
       firstHold={400}
       skip={{ href: '#work', label: 'Skip to the work ↓' }}
@@ -190,7 +257,7 @@ export function HomeFilm() {
       <div
         className="hf-board"
         data-at={at(STRIKE)}
-        data-tl={tl({ run: [26, 26.8], end: [29.6, 31] })}
+        data-tl={tl({ run: [26, 26.8], end: [29.6, 31], away: [AWAY, AWAY + 0.35], card: CARD })}
       >
         <div className="hf-biz" aria-hidden="true">
           <span
@@ -322,6 +389,10 @@ export function HomeFilm() {
           </span>
         ))}
 
+        <h2 className="hf-tools" data-tl={tl({ in: LINE_IN, out: [AWAY, AWAY + 0.4] })}>
+          {homeFilm.tools}
+        </h2>
+
         {tiles().map(({ layer, items, first }) => (
           <div key={layer.id} className="hf-row">
             <span
@@ -334,27 +405,31 @@ export function HomeFilm() {
               <span className="short">{layer.short}</span>
             </span>
             <ul className="hf-layer" aria-label={layer.name}>
-              {items.map(({ slug, name, icon, colour, style, timeline, checked, power }) => (
-                <li
-                  key={slug}
-                  className="hf-tile"
-                  data-tl={timeline}
-                  data-at={at(power)}
-                  style={style}
-                >
-                  <span className="hf-t">
-                    <span
-                      className="hf-ic"
-                      data-at={checked === undefined ? undefined : at(checked)}
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path fill={colour} d={icon.path} />
-                      </svg>
+              {items.map(
+                ({ slug, name, icon, colour, style, timeline, rank, reveal, checked, power }) => (
+                  <li
+                    key={slug}
+                    className="hf-tile"
+                    data-tl={timeline}
+                    data-at={at(power)}
+                    data-rank={rank}
+                    data-reveal={reveal}
+                    style={style}
+                  >
+                    <span className="hf-t">
+                      <span
+                        className="hf-ic"
+                        data-at={checked === undefined ? undefined : at(checked)}
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path fill={colour} d={icon.path} />
+                        </svg>
+                      </span>
+                      <span className="hf-nm">{name}</span>
                     </span>
-                    <span className="hf-nm">{name}</span>
-                  </span>
-                </li>
-              ))}
+                  </li>
+                ),
+              )}
             </ul>
           </div>
         ))}
@@ -380,23 +455,31 @@ export function HomeFilm() {
         </div>
       </div>
 
+      {/* The picked project's still, behind the work index; it loads once the film has ended. */}
+      <div className="hf-bg" aria-hidden="true" data-tl={tl({ in: BG_IN })}>
+        {projects.map((p, i) => (
+          // A plain image, so it loads lazily, only once the film's end shows it.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={p.slug}
+            src={worlds[p.project].video?.poster}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            data-project={p.project}
+            data-pick={i === 0 ? '' : undefined}
+          />
+        ))}
+      </div>
       <div
         className="hf-works"
-        data-at={at(30.4)}
-        data-tl={tl({ in: [30.4, 31.6], pour: [29.9, 30.9] })}
+        data-at={at(FULL[1])}
+        data-tl={tl({ dev: DEVICE, full: FULL, names: NAMES_IN })}
       >
         <span id="work" className="film-end" />
-        <span className="hf-pour" aria-hidden="true" style={{ '--n': projects.length } as Vars}>
-          {projects.map((p, k) => (
-            <i key={p.slug} style={{ '--k': k } as Vars} />
-          ))}
-        </span>
-        <p className="hf-works-label">
-          <span>{work.label}</span>
-          <span className="hf-hint">{work.hint}</span>
-        </p>
-        <WorkBoxes />
+        <WorkIndex steps={[REST, REST + STEP, REST + 2 * STEP].map(at)} />
       </div>
+      <StackBuild />
     </ScrollFilm>
   );
 }

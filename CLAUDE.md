@@ -64,11 +64,13 @@ apps/web/src/
     tech-icons.ts         logo paths from Simple Icons (CC0); regenerate, don't hand-edit
     terminal.ts           the terminal page's copy, its facts built from the rest of content/; the line counts come from duxop's lines.json at build (ADR 0028)
   components/
-    film/scroll-film.tsx  the film engine: scroll clock, autoplay, click hold, ruler rail, data-at, data-tl
+    film/scroll-film.tsx  the film engine: scroll clock, autoplay, click hold, checkpoints, ruler rail, data-at, data-tl
     home/home-film.tsx    the home film (server-rendered); its timeline is in seconds
     home/work-boxes.tsx   the work boxes, one per project, and the three products' main screens with demo data
+    home/work-index.tsx   the film's last screen: the projects' names and the picked one's screen (ADR 0031)
+    home/work-pick.tsx    the index's pick: a click on a name, or the scroll's steps (ADR 0032)
+    home/stack-build.tsx  lands the tools' cards on the index's first screen: its parts and their times (ADR 0035)
     work-bar.tsx          the work bar at the foot of home (ADR 0022): a pill that opens into a card per project
-    work-morph.tsx        the bar's capsule grows into the film's work boxes and back (ADR 0022)
     terminal/terminal.tsx the terminal window: the opening, typing, history, Tab, quick commands (ADR 0027)
     resume-link.tsx       the résumé link and the page's one résumé dialog
     resume-sheet.tsx      the designed résumé (loads when the dialog first opens)

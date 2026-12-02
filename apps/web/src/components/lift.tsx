@@ -4,20 +4,25 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { type MouseEvent, type ReactNode, useLayoutEffect, useRef } from 'react';
 import { blendField } from '@/components/field';
+import { pickWork } from '@/components/home/work-pick';
 import { type World, worldOf } from '@/lib/field';
 
 // The ways in and out of a project's world (ADR 0019).
 //
 // In, the lift: the clicked box's screen lifts off its device as a shape in the project's colour,
-// rounds, flies to the middle and grows until it covers the screen. The page behind fades and the
+// rounds, flies to the middle and grows until it covers the screen, its corners round to the end
+// (ADR 0037). The page behind fades and the
 // field blends to the project's colours. Under the shape the router changes page; then it fades.
+// The film's work index shows its screen large already (ADR 0031): there the screen itself grows,
+// a laptop's or a monitor's until it is 70% of the window wide, a phone's until it nearly fits, and
+// the shape opens out of it (ADR 0033).
 //
 // Out, the same move in reverse: the shape covers the project, home comes in under it, and the
-// shape shrinks back (ADR 0022). "All work" lands at the boxes at the film's end and shrinks into
-// the project's box. The browser's Back button returns to the place the visitor left, and the
-// shape shrinks into what they clicked to go in: a film box, the work bar's capsule, or the dock's
-// Work button. If that is not on screen, into the capsule; failing that, to the middle. The site
-// never reloads between pages, so MoveOut sees the address change and covers at once.
+// shape shrinks back (ADR 0022). "All work" lands at the work index, on the project's screen. The
+// browser's Back button returns to the place the visitor left, and the shape shrinks into what
+// they clicked to go in: the work index, the work bar's capsule, or the dock's Work button. If
+// that is not on screen, into the capsule; failing that, to the middle. The site never reloads
+// between pages, so MoveOut sees the address change and covers at once.
 //
 // With reduced motion, without JavaScript, or in a new tab, every link here is a plain link.
 
@@ -28,7 +33,7 @@ const EASE = 'cubic-bezier(0.7, 0, 0.25, 1)';
 
 type Project = Exclude<World, 'home'>;
 type Box = { left: number; top: number; width: number; height: number };
-/** Where a lift started: a film box, a card in the work bar, or a box in the dock's pop-up. */
+/** Where a lift started: the film's work index, a card in the work bar, or a box in the dock's pop-up. */
 type Origin = 'box' | 'bar' | 'pop';
 
 /** The last lift into a world, so the way back can land where it began. */
@@ -46,7 +51,21 @@ const frame = (b: Box, radius: number, opacity: number) => ({
   borderRadius: `${radius}px`,
   opacity,
 });
-const screenBox = (): Box => ({ left: 0, top: 0, width: innerWidth, height: innerHeight });
+/** The colour's corners: about 48 px on a laptop, 24 px on a phone (ADR 0037). */
+const corner = () => Math.min(64, Math.max(24, Math.min(innerWidth, innerHeight) * 0.055));
+/** The shape when it covers the window: round corners, reaching past the edges so that the
+ * corners leave the window covered. */
+function covering() {
+  const radius = corner();
+  const past = radius * 0.3;
+  const box = {
+    left: -past,
+    top: -past,
+    width: innerWidth + 2 * past,
+    height: innerHeight + 2 * past,
+  };
+  return frame(box, radius, 1);
+}
 /** Halfway, the shape keeps the screen's proportions (height ÷ width), centred, at any viewport. */
 function middle(ratio: number): Box {
   const width = Math.min(innerWidth * 0.6, Math.max(innerWidth * 0.42, 260));
@@ -81,11 +100,13 @@ export function LiftLink({
   href,
   project,
   className,
+  tabIndex,
   children,
 }: {
   href: string;
   project: Project;
   className: string;
+  tabIndex?: number;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -96,7 +117,11 @@ export function LiftLink({
     if (document.querySelector('.lift')) return;
 
     const link = e.currentTarget;
-    const from = (link.querySelector('.wb-screen') ?? link).getBoundingClientRect();
+    // In the work index, a name and its screen both lift from the screen.
+    const shot = link
+      .closest('.wi')
+      ?.querySelector<HTMLElement>(`.wi-shot[data-project="${project}"]`);
+    const from = ((shot ?? link).querySelector('.wb-screen') ?? link).getBoundingClientRect();
     lastLift = {
       project,
       origin: link.closest('.wbar') ? 'bar' : link.closest('dialog') ? 'pop' : 'box',
@@ -108,31 +133,20 @@ export function LiftLink({
     router.prefetch(href);
     blendField(project);
 
-    // Opacity only: a transform here would move the film's fixed and sticky parts.
-    const fade = [...document.querySelectorAll<HTMLElement>('body header, #main, .wbar')].map(
-      (el) =>
-        el.animate({ opacity: [1, 0] }, { duration: 400, easing: 'ease-in', fill: 'forwards' }),
+    // Opacity only: a transform here would move the film's fixed and sticky parts. From the index
+    // the screen stays, so the rest of the page fades around it.
+    const fading = shot
+      ? 'body header, aside, .wbar, .film-rail, .wi-head, .wi-names, .wi-note'
+      : 'body header, #main, .wbar';
+    const fade = [...document.querySelectorAll<HTMLElement>(fading)].map((el) =>
+      el.animate({ opacity: [1, 0] }, { duration: 400, easing: 'ease-in', fill: 'forwards' }),
     );
 
     const s = shape(project);
-    const lifted = {
-      left: from.left,
-      top: from.top - innerHeight * 0.02,
-      width: from.width,
-      height: from.height,
-    };
-    const mid = middle(from.height / from.width);
-    const lift = s.animate(
-      [
-        frame(from, 4, 0),
-        { offset: 0.2, ...frame(lifted, from.height * 0.2, 1) },
-        { offset: 0.55, ...frame(mid, mid.height * 0.45, 1) },
-        frame(screenBox(), 0, 1),
-      ],
-      { duration: MOVE_MS, easing: EASE, fill: 'forwards' },
-    );
+    const lift = shot ? grow(shot, from, s) : fly(from, s);
+    fade.push(...lift.slice(1));
 
-    void lift.finished.then(async () => {
+    void lift[0].finished.then(async () => {
       router.push(href);
       await arrived(href, project);
       // The old page is gone; if it is still here (a slow load), it shows again.
@@ -143,10 +157,72 @@ export function LiftLink({
   };
 
   return (
-    <Link href={href} className={className} onClick={onClick}>
+    <Link href={href} className={className} tabIndex={tabIndex} onClick={onClick}>
       {children}
     </Link>
   );
+}
+
+/** The lift from a small screen: the shape lifts off it, rounds, and grows from the middle. */
+function fly(from: DOMRect, s: HTMLElement): [Animation] {
+  const lifted = {
+    left: from.left,
+    top: from.top - innerHeight * 0.02,
+    width: from.width,
+    height: from.height,
+  };
+  const mid = middle(from.height / from.width);
+  return [
+    s.animate(
+      [
+        frame(from, 4, 0),
+        { offset: 0.2, ...frame(lifted, from.height * 0.2, 1) },
+        { offset: 0.55, ...frame(mid, mid.height * 0.45, 1) },
+        covering(),
+      ],
+      { duration: MOVE_MS, easing: EASE, fill: 'forwards' },
+    ),
+  ];
+}
+
+/**
+ * The lift from the work index's large screen: the screen grows, never to the window's edges, and
+ * the shape opens out of it to fill the window. The second animation is the screen's, to undo.
+ */
+function grow(shot: HTMLElement, from: DOMRect, s: HTMLElement): [Animation, Animation] {
+  const tall = from.height > from.width;
+  const fit = Math.min(innerWidth / from.width, innerHeight / from.height);
+  const k = tall ? fit * 0.86 : Math.max(1, Math.min((innerWidth * 0.7) / from.width, fit * 0.8));
+  const e = shot.getBoundingClientRect();
+  // With its origin at the shot's corner, this puts the screen's middle at the window's middle.
+  const dx = innerWidth / 2 - e.left - (from.left + from.width / 2 - e.left) * k;
+  const dy = innerHeight / 2 - e.top - (from.top + from.height / 2 - e.top) * k;
+  const grown: Box = {
+    left: (innerWidth - from.width * k) / 2,
+    top: (innerHeight - from.height * k) / 2,
+    width: from.width * k,
+    height: from.height * k,
+  };
+  // A phone's screen has its own round corners; a laptop's or a monitor's colour has the lift's.
+  const radius = tall ? grown.width * 0.12 : corner();
+  return [
+    s.animate(
+      [
+        frame(grown, radius, 0),
+        { offset: 0.5, ...frame(grown, radius, 0) },
+        { offset: 0.62, ...frame(grown, radius, 1) },
+        covering(),
+      ],
+      { duration: MOVE_MS * 1.15, easing: EASE, fill: 'forwards' },
+    ),
+    shot.animate(
+      [
+        { transformOrigin: '0 0', transform: 'none' },
+        { transformOrigin: '0 0', transform: `translate(${dx}px, ${dy}px) scale(${k})` },
+      ],
+      { duration: MOVE_MS * 0.6, easing: EASE, fill: 'forwards' },
+    ),
+  ];
 }
 
 /** A link from a project's world back to home: the shape covers the page, then MoveOut takes over. */
@@ -196,20 +272,23 @@ function onScreen(selector: string): Box | null {
 }
 
 /**
- * Shrinks the cover back into home: by "All work" into the project's box at the film's end; by
+ * Shrinks the cover back into home: by "All work" into the project's screen in the work index; by
  * the Back button into what the visitor clicked to go in. Then the capsule, then the middle.
  */
 async function shrink(s: HTMLElement, project: Project, allWork: boolean) {
-  const box = `.hf-works .wb.${project} .wb-screen`;
+  const box = `.wi-shot[data-project="${project}"] .wb-screen`;
   const capsule = '.wbar-pill';
   const origin = !allWork && lastLift?.project === project ? lastLift.origin : 'box';
   // A box moves with the page: wait under the cover while the film jumps to its end and the
   // browser puts the scroll back. The capsule and the dock are fixed, so two frames will do.
   if (origin === 'box') await settled();
   else await nextFrame().then(nextFrame);
+  // After the film's own steps have picked: the index shows the project the visitor comes back
+  // from, at once, so it is still to land on.
+  pickWork(project, true);
   const first = { box, bar: capsule, pop: 'aside button[aria-haspopup="dialog"]' }[origin];
   const firstBox = onScreen(first);
-  const capsuleBox = document.documentElement.hasAttribute('data-boxes') ? null : onScreen(capsule);
+  const capsuleBox = onScreen(capsule);
   const hit = firstBox
     ? { to: firstBox, round: origin !== 'box' }
     : capsuleBox
@@ -222,7 +301,7 @@ async function shrink(s: HTMLElement, project: Project, allWork: boolean) {
   s.getAnimations().forEach((a) => a.cancel());
   await s.animate(
     [
-      frame(screenBox(), 0, 1),
+      covering(),
       { offset: 0.45, ...frame(mid, mid.height * 0.45, 1) },
       { offset: 0.85, ...frame(to, radius, 1) },
       frame(to, radius, 0),
@@ -246,7 +325,13 @@ export function MoveOut() {
       cover?.remove();
       return;
     }
-    void shrink(cover ?? shape(from), from, !!cover);
+    // On Back the browser puts the scroll back where the visitor left. Smooth, that scroll would play
+    // the film through to the index under the cover and pick each project on the way (ADR 0037).
+    const html = document.documentElement;
+    html.style.scrollBehavior = 'auto';
+    void shrink(cover ?? shape(from), from, !!cover).finally(() =>
+      html.style.removeProperty('scroll-behavior'),
+    );
   }, [path]);
 
   return null;

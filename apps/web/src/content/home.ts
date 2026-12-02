@@ -135,11 +135,14 @@ export const homeFilm = {
       { at: 29.6, line: 'GET  /api/v1/reports   200  62ms' },
     ] satisfies { at: number; line: string; checks?: TechSlug[] }[],
   },
-  work: { label: 'Selected work', hint: 'Step into any one' },
+  /** Over the stack at the film's end, before the tools streak into the work. */
+  tools: 'The tools I build with',
+  /** `enter` comes before the project's name, on the link into its world. */
+  work: { label: 'Selected work', hint: 'Step into any one', enter: 'The making of' },
 };
 
 export type Layer = {
-  id: 'ui' | 'api' | 'data' | 'ops';
+  id: 'ui' | 'api' | 'data' | 'ops' | 'ai';
   name: string;
   short: string;
   items: [TechSlug, string][];
@@ -200,6 +203,15 @@ export const stack: Layer[] = [
       ['cloudflare', 'Cloudflare'],
       ['nginx', 'Nginx'],
       ['vitest', 'Vitest'],
+    ],
+  },
+  {
+    id: 'ai',
+    name: 'AI',
+    short: 'AI',
+    items: [
+      ['claude', 'Claude Code'],
+      ['openai', 'ChatGPT'],
     ],
   },
 ];
