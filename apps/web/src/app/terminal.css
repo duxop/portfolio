@@ -59,6 +59,20 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* Each line fades in as it comes, like the profile README's terminal. */
+.tm-log > .tm-line {
+  animation: tm-in 0.3s ease-out both;
+}
+@keyframes tm-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-log > .tm-line {
+    animation: none;
+  }
+}
 .tm-row {
   display: flex;
   align-items: baseline;
