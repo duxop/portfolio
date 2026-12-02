@@ -184,19 +184,29 @@
     align-items: center;
     gap: 0.75rem;
   }
+  /* Play and pause: a glass pill with its word, like the header's buttons. */
   .film-play {
     position: relative;
-    display: grid;
-    place-items: center;
-    width: 2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     height: 2rem;
+    padding: 0 0.85rem 0 0.7rem;
     cursor: pointer;
     border: 1px solid var(--field);
-    border-radius: 4px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--background) 45%, transparent);
+    backdrop-filter: blur(8px);
+    font: 400 0.6875rem / 1 var(--font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--foreground);
     transition:
       border-color 0.15s,
       color 0.15s;
+  }
+  .film-play svg {
+    flex: none;
   }
   .film-play:hover {
     border-color: var(--foreground);
@@ -206,18 +216,94 @@
     border-color: transparent;
     color: var(--pulse);
   }
-  .film[data-held] .film-play::after {
+  .film[data-held] :is(.film-play, .film-resume-mark)::after {
     content: '';
     position: absolute;
     inset: -1px;
     padding: 2px;
-    border-radius: 5px;
+    border-radius: 999px;
     background: conic-gradient(var(--pulse) var(--held), var(--divider) 0);
     mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
     mask-composite: exclude;
     animation: film-held 10s linear forwards;
+  }
+  /* The film stands still (paused, or held by a click): a sign in the middle says how to go on.
+     It lets clicks through to the film, which plays it. */
+  .js .film-resume {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    position: absolute;
+    z-index: 9;
+    left: 50%;
+    top: 50%;
+    margin: 0;
+    translate: -50% -50%;
+    scale: 0.9;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    font: 400 0.6875rem / 1 var(--font-sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--foreground);
+    transition:
+      opacity 0.3s,
+      scale 0.3s,
+      visibility 0s 0.3s;
+  }
+  .js .film:is([data-paused], [data-held]) .film-resume {
+    scale: 1;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.3s,
+      scale 0.3s;
+    /* After a moment it steps back, so the words under it can be read through it. */
+    animation: film-resume-rest 0.8s ease 3s forwards;
+  }
+  .film-resume-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 1px solid var(--field);
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--background) 70%, transparent);
+    color: var(--pulse);
+  }
+  .film-resume-mark svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    translate: 0.1rem 0;
+  }
+  /* A soft ring goes out from the mark, so the eye finds it. */
+  .film-resume-mark::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    animation: film-ping 2s ease-out infinite;
+  }
+  .film-resume-fine,
+  .film-resume-touch {
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--background) 70%, transparent);
+  }
+  .film-resume-touch {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .film-resume-fine {
+      display: none;
+    }
+    .film-resume-touch {
+      display: block;
+    }
   }
   .film-skip {
     font: 400 0.6875rem var(--font-sans);
@@ -304,7 +390,20 @@
     .film-rail-name {
       font-size: 0.8125rem;
     }
+    /* Play sits on top of the ruler, where the eye starts; the skip link stays at its foot. */
+    .film-rail-controls {
+      display: contents;
+    }
+    .film-play {
+      order: -1;
+      align-self: flex-start;
+    }
   }
+}
+
+/* Without the film (reduced motion, or no JavaScript), the sign never shows. */
+.film-resume {
+  display: none;
 }
 
 /* ==========================================================================
@@ -322,6 +421,19 @@
   syntax: '<angle>';
   inherits: false;
   initial-value: 0deg;
+}
+@keyframes film-resume-rest {
+  to {
+    opacity: 0.4;
+  }
+}
+@keyframes film-ping {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--pulse) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 1rem transparent;
+  }
 }
 @keyframes film-held {
   from {
@@ -487,7 +599,7 @@
 /* ---------- The home film, playing ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .js .hf {
-    --film-length: 600svh;
+    --film-length: 575svh;
   }
   .js .hf .film-stage {
     display: block;
@@ -1517,5 +1629,61 @@
 @keyframes hf-pour {
   to {
     background-position: 0 9px;
+  }
+}
+
+/* Standing still, the home film still breathes (ADR 0029): the tools bob and now and then twinkle,
+   the steps and the messages glow in turn, the sheet's errors blink, and a cursor waits after the
+   terminal's last line. Only a few pixels, light and colour, on properties the film's clock never
+   writes, so it starts again from where it stood. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hf:is([data-paused], [data-held]) .hf-ic {
+    animation:
+      hf-idle-bob 3.6s ease-in-out infinite,
+      hf-idle-twinkle 5.2s linear infinite;
+    animation-delay:
+      calc((var(--fx) * 11 + var(--fy) * 5) * -1s), calc((var(--fx) * 17 + var(--fy) * 23) * -1s);
+  }
+  .js .hf:is([data-paused], [data-held]) :is(.hf-chip, .hf-msg) {
+    animation: hf-idle-glow 2.8s ease-in-out infinite;
+    animation-delay: calc(var(--fx, var(--dx, 0)) * -7s);
+  }
+  .js .hf:is([data-paused], [data-held]) .hf-sheet .bad[data-on] {
+    animation: hf-flash 1.6s ease-in-out infinite;
+  }
+  .js
+    .hf:is([data-paused], [data-held])
+    .hf-sl[data-on]:not(:has(~ .hf-sl[data-on])):not(:has(.hf-ty))::after {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+    height: 1.15em;
+    margin-left: 0.2em;
+    vertical-align: text-bottom;
+    background: var(--muted);
+    animation: hf-caret 1s steps(1, end) infinite;
+  }
+}
+@keyframes hf-idle-bob {
+  50% {
+    translate: 0 -0.2rem;
+  }
+}
+@keyframes hf-idle-twinkle {
+  0%,
+  86%,
+  100% {
+    filter: none;
+  }
+  92% {
+    filter: brightness(1.9) saturate(1.2);
+  }
+}
+@keyframes hf-idle-glow {
+  50% {
+    border-color: color-mix(in oklab, var(--pulse) 65%, transparent);
+    box-shadow:
+      0 0.75rem 1.5rem rgb(0 0 0 / 0.35),
+      0 0 0.9rem rgb(255 209 102 / 0.22);
   }
 }
