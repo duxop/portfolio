@@ -8,12 +8,12 @@ import { useEffect } from 'react';
 // fit, so its screen grows (or shrinks) with the shape and shows from halfway. The glass fades as
 // the screen takes over, so the screen is sharp before it lands.
 //
-// The boxes are up while the film's work is on (data-on on .hf-works, from 31.8 s; it scrubs both
+// The boxes are up while the film's work is on (data-on on .hf-works, from 30.4 s; it scrubs both
 // ways) and at least a third of their row is on screen. While they are, <html> has data-boxes; the
 // CSS hides the capsule and shows the row. data-morph says this is running: without it the boxes
 // show as the film fades them in. With reduced motion the two swap without moving. The boxes come
-// up only once the page stops there: a page that scrolls past them (to Contact, say) leaves the
-// capsule as it is.
+// up only once the visitor's scroll stops there: a page that scrolls past them (to Contact, say)
+// leaves the capsule as it is. Autoplay's own scrolling doesn't count, so they come up on time.
 //
 // On the way back the page is often scrolling (the visitor scrolls on below the film), so copies
 // of the boxes, fixed to the screen, shrink into the capsule; the real row hides at once.
@@ -173,7 +173,10 @@ export function WorkMorph() {
       { threshold: [0, 0.34] },
     );
     screen.observe(row);
+    // Autoplay moving the page is the film reaching its work, not the visitor passing it.
+    const section = works.closest('.film');
     const onScroll = () => {
+      if (section?.hasAttribute('data-autoplay')) return;
       clearTimeout(scrolling);
       scrolling = window.setTimeout(() => {
         scrolling = 0;

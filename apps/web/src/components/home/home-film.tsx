@@ -12,12 +12,14 @@ import { seeded } from '@/lib/keyframes';
 // A terminal types the command behind each change, and at Run the stack powers on (ADR 0023).
 //
 // One clock. Every object has its own windows of time (data-tl, written below in seconds of
-// autoplay), so something changes about every second and scrolling plays it both ways. Where
+// autoplay), so something changes about every second and scrolling plays it both ways. The windows
+// are short beats, 0.7 s at most, with still gaps between them, so a pause can always stop between
+// two moves (ADR 0029). Where
 // things are is CSS: each object holds fractions of a region, and the region itself moves
 // between three layouts (film.css). Server-rendered: ScrollFilm only moves the clock.
 
 /** Seconds for autoplay to play the whole film. Every time below is in these seconds. */
-const DURATION = 34;
+const DURATION = 32.6;
 const at = (sec: number) => Math.round((sec / DURATION) * 1e4) / 1e4;
 /** A data-tl value: each named window runs from `a` to `b` seconds. */
 const tl = (windows: Record<string, readonly [number, number]>) =>
@@ -27,7 +29,7 @@ const tl = (windows: Record<string, readonly [number, number]>) =>
 
 const STARTS = [0, 4, 9, 15, 20, 26].map(at);
 /** From here the film counts as ended: the stack lifts and the work boxes come in. */
-const END_AT = at(31);
+const END_AT = at(29.6);
 const RAIL = [homeFilm.opening.rail, ...homeFilm.chapters.map((c) => c.rail)];
 
 /** Rows as fractions of the region: one per layer on a desktop, five tiles a row on a phone. */
@@ -137,7 +139,6 @@ export function HomeFilm() {
   const { opening, chapters, messages, business, sheet, schema, terminal, work } = homeFilm;
   const stepIndex = (name: string) => business.findIndex((b) => b.name === name);
   const fed = messages.map((m) => stepIndex(m.step));
-  let later = 0;
 
   return (
     <ScrollFilm
@@ -189,22 +190,23 @@ export function HomeFilm() {
       <div
         className="hf-board"
         data-at={at(STRIKE)}
-        data-tl={tl({ run: [26, 26.8], end: [31, 32.4] })}
+        data-tl={tl({ run: [26, 26.8], end: [29.6, 31] })}
       >
         <div className="hf-biz" aria-hidden="true">
           <span
             className="hf-flow"
-            data-tl={tl({ in: [11.4, 12.2], gone: [31, 31.8] })}
+            data-tl={tl({ in: [11.6, 12.2], gone: [29.6, 30.4] })}
             style={{ '--fx': chipX(0).desk, '--fw': f3(chipX(4).desk - chipX(0).desk) } as Vars}
           />
           {business.map((b, i) => {
             const from = fed.indexOf(i);
-            const t = from >= 0 ? 9.6 + from * 0.5 : 10.9 + later++ * 0.25;
+            // A step fed by a message grows as the message lands in it; the others follow.
+            const grow: [number, number] = from >= 0 ? [9.25, 9.6] : [9.9, 10.4];
             return (
               <span
                 key={b.name}
                 className="hf-chip"
-                data-tl={tl({ in: [t, t + 0.5], cnt: [28.9, 31], gone: [31, 31.8] })}
+                data-tl={tl({ in: grow, cnt: [28.4, 29.6], gone: [29.6, 30.4] })}
                 style={{ '--fx': f3(chipX(i).desk), '--mfx': f3(chipX(i).phone) } as Vars}
               >
                 {b.name}
@@ -216,7 +218,7 @@ export function HomeFilm() {
         <span
           className="hf-link"
           aria-hidden="true"
-          data-tl={tl({ in: [13.6, 14.3], out: [15, 15.4] })}
+          data-tl={tl({ in: [13.6, 14.2], out: [15, 15.4] })}
           style={{ '--fx': f3(chipX(stepIndex('Orders')).desk) } as Vars}
         />
 
@@ -230,7 +232,7 @@ export function HomeFilm() {
                 data-at={at(5.4 + i * 1.2)}
                 data-tl={tl({
                   in: [4.8 + i * 1.2, 5.3 + i * 1.2],
-                  fly: [9 + i * 0.5, 10 + i * 0.5],
+                  fly: [9, 9.6],
                 })}
                 style={
                   {
@@ -258,7 +260,7 @@ export function HomeFilm() {
         <div
           className="hf-doc"
           aria-hidden="true"
-          data-tl={tl({ in: [4.6, 5.3], m: [10.6, 11.6], drop: [15, 15.9], fade: [15.55, 15.95] })}
+          data-tl={tl({ in: [4.6, 5.2], m: [10.7, 11.3], drop: [15, 15.9], fade: [15.55, 15.95] })}
           style={
             {
               '--tx': f3(deskX(0)),
@@ -358,7 +360,7 @@ export function HomeFilm() {
         ))}
       </div>
 
-      <div className="hf-sh" data-tl={tl({ dock: [3.3, 4.2], gone: [31, 31.8] })}>
+      <div className="hf-sh" data-tl={tl({ dock: [3, 3.6], gone: [29.6, 30.4] })}>
         {/* The bar holds "Play in terminal" (ADR 0027); only the link is for screen readers. */}
         <p className="hf-sh-bar">
           <i aria-hidden="true" />
@@ -380,8 +382,8 @@ export function HomeFilm() {
 
       <div
         className="hf-works"
-        data-at={at(31.8)}
-        data-tl={tl({ in: [31.8, 33], pour: [31.3, 32.3] })}
+        data-at={at(30.4)}
+        data-tl={tl({ in: [30.4, 31.6], pour: [29.9, 30.9] })}
       >
         <span id="work" className="film-end" />
         <span className="hf-pour" aria-hidden="true" style={{ '--n': projects.length } as Vars}>

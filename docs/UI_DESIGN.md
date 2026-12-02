@@ -40,6 +40,8 @@ All copy on it is draft; bracketed values are placeholders. Once approved, it re
 
 **Revision 2026-11-30, glass and colour** ([ADR 0024](adr/0024-header-glass-contact-resume-colour.md)): the header is clear glass over the colour field, with its links centred on the screen. The page's scrollbar is thin and grey over a clear track. Contact is one container, the person on the left and a shorter form on the right, and from a desktop up it fits one screen with the footer. The résumé keeps its layout and gains colour from its world: a washed header, icons on the contact chips, figures in the pulse colour, and each project in its own colour. Home's field has a sparse grid of small, sharp dots, fading at the edges (design round 9).
 
+**Revision 2026-12-02, a film that says when it stands still** ([ADR 0029](adr/0029-film-says-when-it-stands-still.md)): the header's links end with "Terminal". The play control is a pill with its word (Play, Pause, Replay); on a desktop it sits on top of the ruler. While the film is paused or held, a play mark with "Click to play" shows in the middle of the screen, then fades to 40% after 3 s; a click anywhere on the film plays it. While it stands still, the home film keeps moving a little: the tools bob and twinkle, the steps and messages glow, the sheet's red cells blink, and the terminal's cursor blinks. The work boxes come in 1.4 s sooner, at 30.4 s of a 32.6 s film, and come up with the film, not after it. A pause or a click shows at once, and the film stops after the short move under way: its moves are beats of 0.7 s at most.
+
 ---
 
 ## 1. Principles

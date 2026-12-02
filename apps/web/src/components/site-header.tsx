@@ -52,6 +52,9 @@ export function SiteHeader({ inProject = false }: { inProject?: boolean }) {
             <a href={`${home}#contact`} className="hover:text-foreground">
               Contact
             </a>
+            <Link href="/terminal" className="hover:text-foreground">
+              Terminal
+            </Link>
           </nav>
           <div className="flex items-center gap-2 md:justify-self-end">
             <ResumeLink className="type-label inline-flex h-8 items-center rounded-full border border-field px-4 text-[0.75rem] whitespace-nowrap transition-colors hover:border-foreground">
