@@ -19,8 +19,27 @@ export type TerminalCopy = {
 const QUICK = ['help', 'fastfetch', 'whoami', 'show work', 'show lines', 'show stack', 'contact'];
 /** The screen keeps this many lines; older ones leave the top. */
 const KEEP = 600;
-/** The opening types `whoami` by itself, this fast per character. */
+/** The opening types its command by itself, this fast per character. */
 const TYPE_MS = 85;
+/** A quick command types faster: the visitor asked for it. */
+const QUICK_MS = 45;
+/** Output comes in one line at a time, like the profile README's terminal. */
+const LINE_MS = 60;
+
+/** Types `cmd` into the line one character at a time, then runs it. Returns the timers. */
+function typeOut(
+  cmd: string,
+  wait: number,
+  ms: number,
+  step: (s: 'type' | 'run', text: string) => void,
+) {
+  return [
+    ...[...cmd].map((_, i) =>
+      window.setTimeout(() => step('type', cmd.slice(0, i + 1)), wait + i * ms),
+    ),
+    window.setTimeout(() => step('run', cmd), wait + cmd.length * ms + 400),
+  ];
+}
 
 function Prompt({ path }: { path: string }) {
   return (
@@ -72,17 +91,23 @@ export function Terminal({ data, copy }: { data: TerminalData; copy: TerminalCop
   const [entries, setEntries] = useState<Entry[]>(() =>
     copy.welcome.map((t, id) => ({ id, line: [{ t, tone: 'dim' }] })),
   );
+  // Lines with an id below this show; the rest wait their turn.
+  const [shown, setShown] = useState(0);
   const [input, setInput] = useState('');
   const [cwd, setCwd] = useState<Cwd>([]);
   const [history, setHistory] = useState<string[]>([]);
   const walk = useRef<number | null>(null);
   const draft = useRef('');
-  const opening = useRef(true);
+  // True while the terminal types by itself: the opening, or a quick command. A key press stops it.
+  const typing = useRef(true);
+  const [tapped, setTapped] = useState<{ cmd: string } | null>(null);
   const field = useRef<HTMLInputElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const path = promptPath(cwd);
 
   const add = (more: Omit<Entry, 'id'>[], fresh = false) => {
+    // What is still coming shows at once, and so does the typed command.
+    setShown(ids.current + (more[0]?.typed !== undefined ? 1 : 0));
     const made = more.map((e) => ({ ...e, id: ids.current++ }));
     setEntries((prev) => [...(fresh ? [] : prev), ...made].slice(-KEEP));
   };
@@ -112,7 +137,8 @@ export function Terminal({ data, copy }: { data: TerminalData; copy: TerminalCop
   };
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    opening.current = false;
+    typing.current = false;
+    setShown(ids.current);
     if (e.key === 'Enter') {
       e.preventDefault();
       submit(input);
@@ -144,12 +170,12 @@ export function Terminal({ data, copy }: { data: TerminalData; copy: TerminalCop
     }
   };
 
-  // The opening: type `whoami` (or run ?run=), unless the visitor starts first.
+  // The opening: type `fastfetch` (or run ?run=), unless the visitor starts first.
   const boot = useEffectEvent((step: 'type' | 'run', text: string) => {
-    if (!opening.current) return;
+    if (!typing.current) return;
     if (step === 'type') setInput(text);
     else {
-      opening.current = false;
+      typing.current = false;
       submit(text);
     }
   });
@@ -159,21 +185,35 @@ export function Terminal({ data, copy }: { data: TerminalData; copy: TerminalCop
     const fast = !!asked || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const timers = fast
       ? [window.setTimeout(() => boot('run', cmd), 0)]
-      : [
-          ...[...cmd].map((_, i) =>
-            window.setTimeout(() => boot('type', cmd.slice(0, i + 1)), 600 + i * TYPE_MS),
-          ),
-          window.setTimeout(() => boot('run', cmd), 600 + cmd.length * TYPE_MS + 400),
-        ];
+      : typeOut(cmd, 600, TYPE_MS, (step, text) => boot(step, text));
     if (matchMedia('(pointer: fine)').matches) field.current?.focus({ preventScroll: true });
     return () => timers.forEach(clearTimeout);
   }, []);
+
+  // A quick command types itself, like the opening.
+  useEffect(() => {
+    if (!tapped) return;
+    const timers = typeOut(tapped.cmd, 0, QUICK_MS, (step, text) => boot(step, text));
+    return () => timers.forEach(clearTimeout);
+  }, [tapped]);
+
+  // The next line waits LINE_MS; with reduced motion, everything shows at once.
+  const next = entries.find((e) => e.id >= shown)?.id;
+  useEffect(() => {
+    if (next === undefined) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t = window.setTimeout(
+      () => setShown(still ? ids.current : next + 1),
+      still ? 0 : LINE_MS,
+    );
+    return () => clearTimeout(t);
+  }, [next]);
 
   // A terminal keeps its newest line in view.
   useEffect(() => {
     const s = screen.current;
     if (s) s.scrollTop = s.scrollHeight;
-  }, [entries]);
+  }, [entries, shown]);
 
   // With a mouse, a click anywhere puts the cursor back in the line. On a touch screen only a tap on
   // the line does, so scrolling and tapping the output never pops the keyboard up.
@@ -193,21 +233,24 @@ export function Terminal({ data, copy }: { data: TerminalData; copy: TerminalCop
         </span>
       </p>
       <div className="tm-screen" ref={screen} onClick={focusField}>
-        <div role="log" aria-live="polite" aria-relevant="additions">
-          {entries.map((e) => (
-            <div key={e.id} className="tm-line" style={hang(e.line)}>
-              {e.typed !== undefined ? (
-                <>
-                  <Prompt path={e.path ?? '~'} />
-                  {e.typed}
-                </>
-              ) : (
-                <Pieces line={e.line ?? []} />
-              )}
-            </div>
-          ))}
+        <div className="tm-log" role="log" aria-live="polite" aria-relevant="additions">
+          {entries
+            .filter((e) => e.id < shown)
+            .map((e) => (
+              <div key={e.id} className="tm-line" style={hang(e.line)}>
+                {e.typed !== undefined ? (
+                  <>
+                    <Prompt path={e.path ?? '~'} />
+                    {e.typed}
+                  </>
+                ) : (
+                  <Pieces line={e.line ?? []} />
+                )}
+              </div>
+            ))}
         </div>
-        <label className="tm-line tm-row">
+        {/* Like a real terminal, the prompt comes back when the output ends. */}
+        <label className="tm-line tm-row" style={next === undefined ? undefined : { opacity: 0 }}>
           <Prompt path={path} />
           <span className="sr-only">{copy.inputLabel}</span>
           <input
@@ -215,7 +258,7 @@ export function Terminal({ data, copy }: { data: TerminalData; copy: TerminalCop
             className="tm-input"
             value={input}
             onChange={(e) => {
-              opening.current = false;
+              typing.current = false;
               setInput(e.target.value);
             }}
             onKeyDown={onKey}
@@ -235,8 +278,10 @@ export function Terminal({ data, copy }: { data: TerminalData; copy: TerminalCop
             key={q}
             type="button"
             onClick={() => {
-              opening.current = false;
-              submit(q);
+              setShown(ids.current);
+              typing.current = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+              if (typing.current) setTapped({ cmd: q });
+              else submit(q);
             }}
           >
             {q}
