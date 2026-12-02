@@ -53,4 +53,4 @@ With reduced motion, the film is the static layout as before: no sign, no pill a
 
 - The sign and the new pill are in the film engine, so each project's chapters film gets them too. The idle motion is on the home film only.
 - The sign covers a few words for 3 s each time the film stops (option 1).
-- Until Build, Ship and Run are cut into beats, a pause there stops at once, sometimes in the middle of a move.
+- Until Build, Ship and Run are cut into beats, a pause there stops at once, sometimes in the middle of a move. (Superseded by ADR 0032: a stop now always lets the move finish, in 0.9 s at most, and a scroll rests only at checkpoints too.)

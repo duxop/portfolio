@@ -476,9 +476,11 @@
   .js .wf-ch .wf-flow {
     justify-content: flex-start;
   }
+  /* The picture stands in the middle of its column, so a wide screen has no empty right side. */
   .js .wf-ch .wf-media {
     width: 100%;
     max-width: 44rem;
+    justify-self: center;
   }
   .js .wf-build .wf-media {
     max-width: 52rem;
@@ -489,6 +491,21 @@
   }
   .js .wf-pic svg {
     max-height: 56svh;
+  }
+}
+@media (min-width: 120rem) {
+  .js .film.wf .film-ch {
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    column-gap: 6rem;
+  }
+  .js .wf-ch .wf-media {
+    max-width: 56rem;
+  }
+  .js .wf-build .wf-media {
+    max-width: 64rem;
+  }
+  .js .wf-pic svg {
+    max-height: 60svh;
   }
 }
 

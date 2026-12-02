@@ -4,8 +4,9 @@
    Each box is one dark frame with a device in it; the device shows the product's real main
    screen, rebuilt from its code with made-up data. A screen is 40em by 25em and its em is 2.5%
    of the screen's width, so it scales like a picture and stays sharp. The loops run for 8 s
-   and only while the boxes are on screen: at the film's end, in the dock's work pop-up, or
-   without JavaScript. With reduced motion each screen holds its first state.
+   and only while a screen is in view: the picked one in the film's work index (from the start
+   of its turn), the boxes in the dock's work pop-up, or without JavaScript. With reduced motion
+   each screen holds its first state.
    ========================================================================== */
 
 /* A row of boxes, one per project: in one line from a tablet up; on a phone, a row that scrolls
@@ -54,13 +55,13 @@
 .wb:hover {
   translate: 0 -3px;
 }
-:is(.wb, .wbar-item, .wbar-card).crusher {
+:is(.wb, .wbar-item, .wbar-card, .wi-item, .wi-shot).crusher {
   --acc: var(--color-signal);
 }
-:is(.wb, .wbar-item, .wbar-card).clinic {
+:is(.wb, .wbar-item, .wbar-card, .wi-item, .wi-shot).clinic {
   --acc: var(--color-clinic);
 }
-:is(.wb, .wbar-item, .wbar-card).shelf {
+:is(.wb, .wbar-item, .wbar-card, .wi-item, .wi-shot).shelf {
   --acc: var(--color-shelf-amber);
 }
 .wb-stage {
@@ -214,26 +215,6 @@
   }
   .wb-line {
     font-size: 0.8125rem;
-  }
-}
-
-/* In the film, the boxes fill the space the film gives them. */
-@media (prefers-reduced-motion: no-preference) {
-  .js .hf .wb-row {
-    height: 100%;
-  }
-  .js .hf .wb {
-    aspect-ratio: auto;
-  }
-  /* The data has arrived: each box glows once, softly, in its project's colour. */
-  .js .hf[data-end] .wb {
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.07),
-      0 0 2.4rem -0.8rem color-mix(in oklab, var(--acc) 60%, transparent),
-      0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.8);
-    transition:
-      translate 0.25s,
-      box-shadow 1s 0.6s;
   }
 }
 
@@ -1400,78 +1381,83 @@
 
 /* ---------- The loops ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  :is(:root:not(.js), .hf[data-end], .work-pop) .wb {
+  :is(:root:not(.js) .wb, .work-pop .wb, .hf-works[data-on] .wi-shot[data-pick]) {
     --loop: 8s;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .wb :is(.wb-a12, .wb-b12) {
+  :is(:root:not(.js) .wb, .work-pop .wb, .hf-works[data-on] .wi-shot[data-pick])
+    :is(.wb-a12, .wb-b12) {
     animation: wb-a12 var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .wb .wb-b12 {
+  :is(:root:not(.js) .wb, .work-pop .wb, .hf-works[data-on] .wi-shot[data-pick]) .wb-b12 {
     animation-name: wb-b12;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .wb :is(.wb-a37, .wb-b37) {
+  :is(:root:not(.js) .wb, .work-pop .wb, .hf-works[data-on] .wi-shot[data-pick])
+    :is(.wb-a37, .wb-b37) {
     animation: wb-a37 var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .wb .wb-b37 {
+  :is(:root:not(.js) .wb, .work-pop .wb, .hf-works[data-on] .wi-shot[data-pick]) .wb-b37 {
     animation-name: wb-b37;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .wb :is(.wb-a50, .wb-b50) {
+  :is(:root:not(.js) .wb, .work-pop .wb, .hf-works[data-on] .wi-shot[data-pick])
+    :is(.wb-a50, .wb-b50) {
     animation: wb-a50 var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .wb .wb-b50 {
+  :is(:root:not(.js) .wb, .work-pop .wb, .hf-works[data-on] .wi-shot[data-pick]) .wb-b50 {
     animation-name: wb-b50;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .wb :is(.wb-a62, .wb-b62) {
+  :is(:root:not(.js) .wb, .work-pop .wb, .hf-works[data-on] .wi-shot[data-pick])
+    :is(.wb-a62, .wb-b62) {
     animation: wb-a62 var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .wb .wb-b62 {
+  :is(:root:not(.js) .wb, .work-pop .wb, .hf-works[data-on] .wi-shot[data-pick]) .wb-b62 {
     animation-name: wb-b62;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .wb :is(.wb-gap-a, .wb-gap-b) {
+  :is(:root:not(.js) .wb, .work-pop .wb, .hf-works[data-on] .wi-shot[data-pick])
+    :is(.wb-gap-a, .wb-gap-b) {
     animation: wb-gap-a var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .wb .wb-gap-b {
+  :is(:root:not(.js) .wb, .work-pop .wb, .hf-works[data-on] .wi-shot[data-pick]) .wb-gap-b {
     animation-name: wb-gap-b;
   }
 
   /* Crusher: a truck arrives on the scale, its exit weight comes in live, then it is priced. */
-  :is(:root:not(.js), .hf[data-end], .work-pop) .cr-card.live {
+  :is(:root:not(.js), .work-pop, .hf-works[data-on] .wi-shot[data-pick]) .cr-card.live {
     animation: cr-live var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .cr-kg {
+  :is(:root:not(.js), .work-pop, .hf-works[data-on] .wi-shot[data-pick]) .cr-kg {
     animation: cr-kg var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .cr-scale i,
-  :is(:root:not(.js), .hf[data-end], .work-pop) .cr-chip.live i {
+  :is(:root:not(.js), .work-pop, .hf-works[data-on] .wi-shot[data-pick]) .cr-scale i,
+  :is(:root:not(.js), .work-pop, .hf-works[data-on] .wi-shot[data-pick]) .cr-chip.live i {
     animation: wb-blink 0.8s steps(2) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .cr-press {
+  :is(:root:not(.js), .work-pop, .hf-works[data-on] .wi-shot[data-pick]) .cr-press {
     animation: cr-press var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .cr-glow {
+  :is(:root:not(.js), .work-pop, .hf-works[data-on] .wi-shot[data-pick]) .cr-glow {
     animation: cr-glow var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .cr-cursor {
+  :is(:root:not(.js), .work-pop, .hf-works[data-on] .wi-shot[data-pick]) .cr-cursor {
     animation: cr-cursor var(--loop) infinite;
   }
 
   /* Clinic: a visit is completed and billed on WhatsApp, then the queue moves on. */
-  :is(:root:not(.js), .hf[data-end], .work-pop) .cx-press.p12 {
+  :is(:root:not(.js), .work-pop, .hf-works[data-on] .wi-shot[data-pick]) .cx-press.p12 {
     animation: cx-p12 var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .cx-press.p37 {
+  :is(:root:not(.js), .work-pop, .hf-works[data-on] .wi-shot[data-pick]) .cx-press.p37 {
     animation: cx-p37 var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .cx-press.p62 {
+  :is(:root:not(.js), .work-pop, .hf-works[data-on] .wi-shot[data-pick]) .cx-press.p62 {
     animation: cx-p62 var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .cx-done {
+  :is(:root:not(.js), .work-pop, .hf-works[data-on] .wi-shot[data-pick]) .cx-done {
     animation: cx-done var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .cx-toast {
+  :is(:root:not(.js), .work-pop, .hf-works[data-on] .wi-shot[data-pick]) .cx-toast {
     animation: cx-toast var(--loop) infinite;
   }
-  :is(:root:not(.js), .hf[data-end], .work-pop) .cx-cursor {
+  :is(:root:not(.js), .work-pop, .hf-works[data-on] .wi-shot[data-pick]) .cx-cursor {
     animation: cx-cursor var(--loop) infinite;
   }
 }

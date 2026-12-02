@@ -229,8 +229,8 @@
     mask-composite: exclude;
     animation: film-held 10s linear forwards;
   }
-  /* The film stands still (paused, or held by a click): a sign in the middle says how to go on.
-     It lets clicks through to the film, which plays it. */
+  /* The film stands still (paused, or held by a click): a sign in the middle says how to go on,
+     once the move under way has ended. It lets clicks through to the film, which plays it. */
   .js .film-resume {
     display: grid;
     justify-items: center;
@@ -254,7 +254,7 @@
       scale 0.3s,
       visibility 0s 0.3s;
   }
-  .js .film:is([data-paused], [data-held]) .film-resume {
+  .js .film:is([data-paused], [data-held]):not([data-moving]) .film-resume {
     scale: 1;
     opacity: 1;
     visibility: visible;
@@ -409,11 +409,11 @@
 /* ==========================================================================
    The home film (homepage concepts, round 5): a business process becomes the stack
 
-   Static first: the headline, the business, the stack in rows and the two work boxes.
+   Static first: the headline, the business, the stack in rows and the work index.
    In the film, the stage is a size container and the board covers it, so cq units are the
    stage. Each object holds fractions of a region R (--fx/--fy on a desktop, --mfx/--mfy on a
-   phone), and R moves between three layouts: A, the bench (chapters 0–4); B, the full stage
-   (Run); C, the top, over the work boxes (the end). --run and --end move it. Each object's own
+   phone), and R moves between three layouts: A, the bench (chapters 0–4); B, the bench larger
+   (Run); C, the middle of the whole stage (the end). --run and --end move it. Each object's own
    windows (--in, --fly, --drop, …) come from data-tl, so everything rides the one clock.
    ========================================================================== */
 
@@ -501,8 +501,16 @@
 .hf-doc,
 .hf-wire,
 .hf-sh,
-.hf-pour {
+.hf-bg {
   display: none;
+}
+/* The line over the stack: what the tools are. */
+.hf-tools {
+  margin: 0.5rem 0 0;
+  font: 300 1.75rem / 1.08 var(--font-display);
+  letter-spacing: -0.035em;
+  text-transform: lowercase;
+  text-wrap: balance;
 }
 .hf-row {
   display: grid;
@@ -550,25 +558,197 @@
   color: var(--foreground);
   white-space: nowrap;
 }
-.hf-works {
+/* The work index (ADR 0031): the projects' names, and the picked one's screen. Static first:
+   on a phone and a tablet the screen sits over the names; on a desktop the heading and the names
+   stand, together in the middle, beside it. */
+.wi {
   display: grid;
+  grid-template-areas: 'head' 'shots' 'names';
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 1rem;
+  height: 100%;
 }
-.hf-works-label {
+.wi-head {
+  grid-area: head;
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.5em;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--color-mist-400) 35%, transparent);
+}
+/* The heading is a small label over a rule, and the names hang from the rule, so it reads as
+   their header and not as a fourth name. */
+.wi-h {
   margin: 0;
-  font: 400 0.75rem var(--font-sans);
+  font: 500 0.75rem / 1.2 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-mist-100);
+}
+.wi-hint {
+  margin: 0;
+  font: 400 0.875rem / 1.2 var(--font-sans);
+  color: var(--color-mist-400);
+}
+.wi-names {
+  grid-area: names;
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A name is a button: a click or a tap picks its project. */
+.wi-name {
+  display: grid;
+  justify-items: start;
+  margin: 0;
+  padding: 0 0 0.2rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: color-mix(in oklab, var(--color-mist-400) 60%, transparent);
+  cursor: pointer;
+  transition: color 0.35s;
+}
+[data-pick] > .wi-name,
+.wi-name:hover {
+  color: var(--color-mist-100);
+}
+:is(.wi-name, .wi-enter):focus-visible {
+  outline: 2px solid var(--pulse);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.wi-tag {
+  font: 400 0.625rem var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.wi-nm {
+  font: italic 300 2rem / 1.05 var(--font-display);
+  letter-spacing: -0.04em;
+  text-transform: lowercase;
+}
+/* The picked name opens to say what the project is, with the way into it. Closed, its link is
+   hidden, so the keyboard never lands on what can't be seen. Without JavaScript nothing picks, so
+   every name stays open. */
+.wi-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+    visibility 0s 0.45s;
+}
+[data-pick] .wi-more,
+:root:not(.js) .wi-more {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+    visibility 0s;
+}
+/* Room inside the clip for the link's focus ring. */
+.wi-in {
+  min-height: 0;
+  overflow: hidden;
+  margin: 0 -8px;
+  padding: 0 8px 8px;
+}
+.wi-line {
+  max-width: 26em;
+  margin: 0;
+  padding-top: 0.25rem;
+  font: 400 0.8125rem / 1.4 var(--font-sans);
+  color: var(--color-mist-400);
+  text-wrap: pretty;
+}
+/* The way into the project's world, in its colour. */
+.wi-enter {
+  display: inline-flex;
+  gap: 0.5em;
+  margin-top: 0.75rem;
+  padding: 0.6em 1.1em;
+  border: 1px solid color-mix(in oklab, var(--acc) 65%, transparent);
+  border-radius: 999px;
+  font: 500 0.75rem / 1 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-mist-100);
+  text-decoration: none;
+  transition: background-color 0.25s;
+}
+.wi-enter:hover {
+  background: color-mix(in oklab, var(--acc) 22%, transparent);
+}
+.wi-shots {
+  grid-area: shots;
+  position: relative;
+  min-height: 0;
+  aspect-ratio: 16 / 11;
+}
+/* The screens lie on one another; the picked one rises into place as the last one fades. */
+.wi-shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 1.25rem;
+  transition:
+    opacity 0.3s,
+    translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0s 0.6s;
+}
+.wi-shot[data-pick] {
+  opacity: 1;
+  visibility: visible;
+  translate: none;
+  transition:
+    opacity 0.5s 0.15s,
+    translate 0.6s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0s;
+}
+.wi[data-instant] .wi-shot,
+.wi[data-instant] .wi-more {
+  transition: none;
+}
+.wi-go {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: radial-gradient(
+    60% 55% at 50% 50%,
+    color-mix(in oklab, var(--acc) 22%, transparent),
+    transparent 72%
+  );
+}
+.wi-go .wb-stage {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.wi-go .wb-device {
+  transition: scale 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* The phone stands as tall as the screen lets it, not at the laptop's scale. */
+.wi-go .wb-device.phone {
+  width: min(50cqi, 42cqb);
+}
+.wi-go:hover .wb-device {
+  scale: 1.025;
+}
+.wi-note {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  font: 400 0.5625rem var(--font-sans);
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: var(--muted);
-}
-.hf-works-label span:first-child {
-  color: var(--foreground);
-}
-.hf-hint::before {
-  content: '· ';
+  color: var(--color-mist-400);
 }
 
 @media (min-width: 48rem) {
@@ -586,6 +766,47 @@
   }
 }
 @media (min-width: 64rem) {
+  .wi {
+    grid-template-areas: '. shots' 'head shots' 'names shots' '. shots';
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    gap: 1.25rem 3rem;
+  }
+  .wi-head {
+    margin-bottom: 1rem;
+  }
+  .wi-names {
+    gap: 1rem;
+  }
+  .wi-shots {
+    align-self: center;
+    max-height: 100%;
+  }
+}
+@media (min-width: 48rem) {
+  .hf-tools {
+    font-size: clamp(2rem, 3.4cqi, 4rem);
+  }
+  .wi-h {
+    font-size: clamp(0.75rem, 0.95cqi, 1.125rem);
+  }
+  .wi-hint {
+    font-size: clamp(0.875rem, 1.05cqi, 1.25rem);
+  }
+  .wi-tag {
+    font-size: 0.6875rem;
+  }
+  .wi-nm {
+    font-size: clamp(2.5rem, 5.3cqi, 7.5rem);
+  }
+  .wi-line {
+    font-size: clamp(0.875rem, 1.1cqi, 1.25rem);
+  }
+  .wi-enter {
+    font-size: clamp(0.75rem, 0.8cqi, 0.9375rem);
+  }
+}
+@media (min-width: 64rem) {
   .hf .film-stage {
     grid-template-columns: 5fr 7fr;
     align-items: center;
@@ -599,7 +820,7 @@
 /* ---------- The home film, playing ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .js .hf {
-    --film-length: 575svh;
+    --film-length: 1265svh;
   }
   .js .hf .film-stage {
     display: block;
@@ -624,7 +845,7 @@
     padding: 2.5rem 1rem 9.5rem;
     background: linear-gradient(to top, var(--background) 72%, transparent);
   }
-  /* The film has ended: the stack and the work boxes speak. */
+  /* The film has ended: the stack, then the work index, speak. */
   .js .hf[data-end] .hf-copy {
     opacity: 0;
     visibility: hidden;
@@ -650,9 +871,9 @@
     --B-s: 1;
     --C-l: 1rem;
     --C-r: calc(100cqi - 2.25rem);
-    --C-t: 4.4rem;
-    --C-b: 51cqb;
-    --C-s: 0.8;
+    --C-t: 11rem;
+    --C-b: calc(100cqb - 6.5rem);
+    --C-s: 1;
     --chip-y: 0.03;
     --R-l: calc(
       var(--A-l) + (var(--B-l) - var(--A-l)) * var(--run, 0) + (var(--C-l) - var(--B-l)) *
@@ -680,6 +901,11 @@
   .js .hf-biz {
     display: block;
   }
+  /* At the very end the stack becomes the app (ADR 0035); the lanes and the wires fade first. */
+  .js :is(.hf-wire, .hf-board > .hf-row > .hf-lane) {
+    opacity: calc(var(--in, 1) * (1 - var(--away, 0)));
+  }
+
   /* These move or fade on every frame: their own layers keep that off the painter. */
   .js :is(.hf-tile, .hf-chip, .hf-msg, .hf-doc, .hf-works, .hf-sh) {
     will-change: translate, transform, opacity;
@@ -690,16 +916,50 @@
     position: absolute;
     left: 0;
     top: 0;
-    z-index: 1;
+    /* Over the work index's screen while the cards fly into it. */
+    z-index: calc(1 + 8 * var(--card, 0));
     width: auto;
     --kx: var(--mfx);
     --ky: var(--mfy);
-    translate: calc(var(--R-l) + var(--kx) * var(--R-w))
-      calc(var(--R-t) + var(--ky) * var(--R-h) - (1 - var(--in, 0)) * 1.2rem);
-    opacity: var(--in, 0);
+    /* Its slot; at the end, on an arc to the middle of its part of the screen (--tx, --ty, from
+       stack-build.tsx). */
+    --sx: calc(var(--R-l) + var(--kx) * var(--R-w));
+    --sy: calc(var(--R-t) + var(--ky) * var(--R-h) - (1 - var(--in, 0)) * 1.2rem);
+    --l: var(--land, 0);
+    translate: calc(var(--sx) + (var(--tx, var(--sx)) - var(--sx)) * var(--l))
+      calc(
+        var(--sy) + (var(--ty, var(--sy)) - var(--sy)) * var(--l) - sin(var(--l) * 180deg) * 2cqb
+      );
+    opacity: calc(var(--in, 0) * (1 - var(--set, 0)));
   }
   .js .hf-t {
-    transform: translate(-50%, -50%) scale(calc(var(--R-s) * (0.86 + 0.14 * var(--in, 0))));
+    transform: translate(-50%, -50%)
+      scale(calc(var(--R-s) * (0.86 + 0.14 * var(--in, 0)) * (1 - 0.4 * var(--l))));
+    opacity: clamp(0, (0.7 - var(--l)) * 2, 1);
+  }
+  /* The card (ADR 0035): it frames the logo, then grows into its part's box as it flies, turns
+     white like the app's surfaces, and lifts on a shadow in the middle of the flight. */
+  .js .hf-tile::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    top: 0;
+    --s0: clamp(2.75rem, 5.6cqi, 6rem);
+    --f: clamp(0, (var(--l) - 0.25) / 0.6, 1);
+    --lift: sin(var(--l) * 180deg);
+    width: calc(var(--s0) + (var(--tw, var(--s0)) - var(--s0)) * var(--l));
+    height: calc(var(--s0) + (var(--th, var(--s0)) - var(--s0)) * var(--l));
+    translate: -50% -50%;
+    border-radius: calc(0.75rem - 0.45rem * var(--l));
+    background: color-mix(
+      in oklab,
+      #fff calc(var(--f) * 100%),
+      rgb(20 24 36 / calc(0.55 * var(--card, 0)))
+    );
+    box-shadow:
+      inset 0 0 0 1px rgb(169 176 194 / calc(0.45 * var(--card, 0) * (1 - var(--f)))),
+      0 calc(var(--lift) * 1.6cqb) calc(var(--lift) * 3.5cqb) rgb(0 0 0 / calc(0.5 * var(--lift)));
   }
   .js .hf-ic {
     width: clamp(1.4rem, 3.4cqb, 1.9rem);
@@ -713,7 +973,7 @@
   }
   .js .hf-nm {
     font-size: 0.5625rem;
-    opacity: var(--in, 0);
+    opacity: calc(var(--in, 0) * (1 - min(1, var(--away, 0) * 4)));
   }
   /* Ship: each pipeline step checks the tools that ran it. A blink; the colour waits for power. */
   .js .hf-tile:not([data-on]) .hf-ic[data-on] svg {
@@ -1135,92 +1395,119 @@
     animation: hf-caret 1s steps(1, end) infinite;
   }
 
-  /* The end: the stack lifts, and its data pours into the projects. */
+  /* The end: the work index takes the stage, over the capsule (ADR 0031). It is there only from
+     the start of its turn, so its links can't be reached while it can't be seen. */
+  /* The line over the stack, above its first row; it goes as the tools leave. */
+  .js .hf-tools {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    max-width: var(--R-w);
+    margin: 0;
+    translate: var(--R-l) calc(var(--R-t) - 100% - clamp(1rem, 3cqb, 2rem));
+    opacity: calc(var(--in, 0) * (1 - var(--out, 0)));
+    transform: translateY(calc((1 - var(--in, 0)) * 0.75rem - var(--out, 0) * 1rem));
+  }
+  /* The laptop comes in with its screen dark; the parts show as the cards land on them
+     (stack-build.tsx), and the screen's own light fills in last. The screen is never scaled, so
+     the cards land where the parts are. */
   .js .hf-works {
     position: absolute;
     z-index: 7;
-    left: 1rem;
-    right: 1rem;
-    top: 53%;
-    bottom: 1rem;
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: 0.6rem;
-    opacity: var(--in, 0);
-    transform: translateY(calc((1 - var(--in, 0)) * 2rem));
+    inset: 4.75rem 2.25rem 4.75rem 1rem;
+  }
+  .js .hf-works .wi-shots {
+    opacity: var(--dev, 0);
+  }
+  .js .hf-works :is(.wi-head, .wi-names) {
+    opacity: var(--names, 0);
+    translate: calc((1 - var(--names, 0)) * -1.5rem) 0;
+  }
+  .js .hf-works .wi-shot [data-tl] {
+    opacity: var(--part, 1);
+  }
+  .js .hf-works .cr {
+    background: color-mix(in oklab, #eef0f4 calc(var(--full, 1) * 100%), #0b0d12);
+  }
+  /* The parts with no surface of their own bring the screen's light with them. */
+  .js .hf-works .cr :is(.cr-date, .cr-head > span:first-child) {
+    background: #eef0f4;
+    border-radius: 0.2em;
+    box-shadow: 0 0 0 0.35em #eef0f4;
+  }
+  .js .hf-works .cr-filter {
+    border-top-color: rgb(195 198 211 / var(--full, 1));
+  }
+  .js .hf-works .wi-note {
+    opacity: var(--full, 1);
+  }
+  /* The screen's loops start once it is whole, 5% in, where the live card already shows. */
+  .js .hf-works .wi-shot * {
+    animation-delay: -0.4s;
+  }
+  /* Until then the index can't be reached: the names are hidden and the screen takes no clicks. */
+  .js .hf-works:not([data-on]) {
     pointer-events: none;
   }
-  /* The work bar's capsule grows into the boxes (work-morph.tsx): the label and the streams still
-     fade in with the film; the boxes grow out of the capsule with its shapes. */
-  .js[data-morph] .hf-works {
-    opacity: 1;
-    transform: none;
+  .js .hf-works:not([data-on]) :is(.wi-head, .wi-names) {
+    visibility: hidden;
   }
-  .js[data-morph] :is(.hf-works-label, .hf-pour) {
-    opacity: var(--in, 0);
+  /* The ruler has told the story, and the skip link has nothing left to skip: the work index has
+     the stage to itself. */
+  .js .hf :is(.film-scale, .film-skip) {
+    transition:
+      opacity 0.4s,
+      visibility 0s;
   }
-  .js[data-morph] .hf .wb-row {
+  .js .hf:has(.hf-works[data-on]) :is(.film-scale, .film-skip) {
     opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s,
+      visibility 0s 0.4s;
   }
-  .js[data-boxes] .hf .wb-row {
+  /* Behind the index, the picked project's still from its world, darkest under the names. It is
+     only laid out once the film has ended, so the stills load then, not with the page. */
+  .js .hf[data-end] .hf-bg {
+    display: block;
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    opacity: var(--in, 0);
+    pointer-events: none;
+  }
+  .hf-bg img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.9s;
+  }
+  .hf-bg img[data-pick] {
     opacity: 1;
   }
-  .js .hf[data-end] .hf-works {
-    pointer-events: auto;
-  }
-  /* On a phone the label is short and centred, between the two streams in view. */
-  .js .hf-works-label {
-    justify-content: center;
-  }
-  .js .hf-hint {
-    display: none;
+  .hf-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgb(10 12 17 / 0.85), transparent 40%),
+      linear-gradient(90deg, rgb(10 12 17 / 0.9), rgb(10 12 17 / 0.6) 55%, rgb(10 12 17 / 0.5));
   }
   .js .hf-works > .film-end {
     position: absolute;
   }
-  .js .hf-pour {
-    display: block;
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -2.5cqb;
-    height: calc(2.5cqb + 1.6rem);
-    pointer-events: none;
-  }
-  .hf-pour i {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc((44% + 0.5rem) * var(--k) + 22%);
-    width: 2px;
-    margin-left: -1px;
-    background: repeating-linear-gradient(to bottom, var(--pulse) 0 4px, transparent 4px 9px);
-    box-shadow: 0 0 8px var(--pulse);
-    transform-origin: top;
-    scale: 1 var(--pour, 0);
-    animation: hf-pour 0.6s linear infinite;
-  }
-  .hf-pour i:nth-child(n + 3) {
-    display: none;
-  }
-
-  /* From a tablet up the label sits at the left, clear of the first stream; from a desktop up
-     the hint joins it at the right, clear of the last. */
-  @media (min-width: 48rem) {
-    .js .hf-works-label {
-      justify-content: space-between;
+  /* On a phone and a tablet the play control sits under the header, so the work starts under
+     it, and the screen takes the height the names leave. On a desktop the screen keeps its shape. */
+  @media (max-width: 63.99rem) {
+    .js .hf-works {
+      top: 6.25rem;
     }
-    .hf-pour i,
-    .hf-pour i:nth-child(n + 3) {
-      display: block;
-      left: calc((100% + 1rem) * (var(--k) + 0.5) / var(--n) - 0.5rem);
-    }
-  }
-  @media (min-width: 64rem) {
-    .js .hf-hint {
-      display: inline;
-    }
-    .js .hf-hint::before {
-      content: none;
+    .js .wi-shots {
+      aspect-ratio: auto;
     }
   }
 
@@ -1256,7 +1543,6 @@
     .js .hf-board {
       --A-t: 8.4rem;
       --A-b: min(57cqb, 100cqb - 22.5rem);
-      --C-t: 5.25rem;
     }
     /* A short phone has a short bench: the logos shrink with it, so its rows never touch. */
     .js .hf-ic {
@@ -1304,7 +1590,7 @@
      to full width at the end, and the lanes use their short names until then. */
   @media (min-width: 64rem) and (max-width: 79.99rem) {
     .js .hf-nm {
-      opacity: calc(var(--in, 0) * var(--end, 0));
+      opacity: calc(var(--in, 0) * var(--end, 0) * (1 - min(1, var(--away, 0) * 4)));
     }
     .js .hf-lane .short {
       display: inline;
@@ -1342,7 +1628,7 @@
       opacity: calc(1 - var(--shrink, 0));
     }
     /* A, the bench on the right; B, the bench a little larger, while the words and the terminal
-       keep the left (Run); C, the top, over the work. Each stops short of the dock. */
+       keep the left (Run); C, the middle of the stage. Each stops short of the dock. */
     .js .hf-board {
       --A-l: 48cqi;
       --A-r: 93cqi;
@@ -1353,11 +1639,11 @@
       --B-t: 12cqb;
       --B-b: 90cqb;
       --B-s: 1.06;
-      --C-l: calc(13rem + 2cqi);
-      --C-r: 92cqi;
-      --C-t: -1.8cqb;
-      --C-b: 54.3cqb;
-      --C-s: 0.9;
+      --C-l: 12cqi;
+      --C-r: 86cqi;
+      --C-t: 24cqb;
+      --C-b: 88cqb;
+      --C-s: 1;
     }
     .js .hf-tile {
       --kx: var(--fx);
@@ -1432,28 +1718,19 @@
     .hf-sh-bar {
       display: flex;
     }
-    /* The work takes the full width, short of the dock. The ruler ends above it, in time with the
-       stack rising, just before the capsule grows into the boxes: shorter, with fewer ticks and no
-       labels, so it never looks crowded. */
+    /* The work index sits in the middle of the stage, clear of the ruler and the dock. The ruler
+       drops its chapter names at the end, so the names on the left are the only ones. */
     .js .hf-works {
-      left: 2rem;
-      right: 5.5rem;
-      top: 54%;
-      bottom: 3%;
+      inset: 5.5rem max(5.5rem, 7cqi) 5.25rem;
     }
-    .js .hf .film-rail {
-      transition: bottom 1s cubic-bezier(0.65, 0, 0.35, 1);
+    /* The phone takes the index's full height, not only the laptop's box. */
+    .js .wi-shot.shelf {
+      inset: calc(50% - 50cqb + 5.375rem) 0;
     }
     .js .hf .film-rail li button {
       transition:
         opacity 0.4s 0.3s,
         visibility 0s;
-    }
-    .js .hf[data-end] .film-rail {
-      bottom: calc(46% + 1rem);
-    }
-    .js .hf[data-end] .film-scale {
-      --sub: 5;
     }
     .js .hf[data-end] .film-rail li button {
       opacity: 0;
@@ -1626,33 +1903,28 @@
     top: 100%;
   }
 }
-@keyframes hf-pour {
-  to {
-    background-position: 0 9px;
-  }
-}
 
 /* Standing still, the home film still breathes (ADR 0029): the tools bob and now and then twinkle,
    the steps and the messages glow in turn, the sheet's errors blink, and a cursor waits after the
    terminal's last line. Only a few pixels, light and colour, on properties the film's clock never
    writes, so it starts again from where it stood. */
 @media (prefers-reduced-motion: no-preference) {
-  .js .hf:is([data-paused], [data-held]) .hf-ic {
+  .js .hf:is([data-paused], [data-held]):not([data-moving]) .hf-ic {
     animation:
       hf-idle-bob 3.6s ease-in-out infinite,
       hf-idle-twinkle 5.2s linear infinite;
     animation-delay:
       calc((var(--fx) * 11 + var(--fy) * 5) * -1s), calc((var(--fx) * 17 + var(--fy) * 23) * -1s);
   }
-  .js .hf:is([data-paused], [data-held]) :is(.hf-chip, .hf-msg) {
+  .js .hf:is([data-paused], [data-held]):not([data-moving]) :is(.hf-chip, .hf-msg) {
     animation: hf-idle-glow 2.8s ease-in-out infinite;
     animation-delay: calc(var(--fx, var(--dx, 0)) * -7s);
   }
-  .js .hf:is([data-paused], [data-held]) .hf-sheet .bad[data-on] {
+  .js .hf:is([data-paused], [data-held]):not([data-moving]) .hf-sheet .bad[data-on] {
     animation: hf-flash 1.6s ease-in-out infinite;
   }
   .js
-    .hf:is([data-paused], [data-held])
+    .hf:is([data-paused], [data-held]):not([data-moving])
     .hf-sl[data-on]:not(:has(~ .hf-sl[data-on])):not(:has(.hf-ty))::after {
     content: '';
     display: inline-block;

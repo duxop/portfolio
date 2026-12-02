@@ -2,8 +2,9 @@ import type { CSSProperties } from 'react';
 import { LiftLink } from '@/components/lift';
 import { demo, demoNote, projects } from '@/content/home';
 
-// The work boxes at the end of the home film and in the dock's pop-up (ADR 0022): each project's
-// real main screen, rebuilt from its code with made-up data, on its device in one dark frame.
+// The work boxes in the dock's pop-up (ADR 0022): each project's real main screen, rebuilt from
+// its code with made-up data, on its device in one dark frame. The film's work index (ADR 0031)
+// shows the same screens on the same devices (WorkStage), large.
 // The screens are sized in em, so they stay sharp at any size, and they move in CSS loops
 // (work-boxes.css): a truck is weighed and priced; a clinic's queue moves on.
 
@@ -468,7 +469,7 @@ export function ProductScreen({ project }: { project: ProjectId }) {
 }
 
 /** A product's main screen on its device. */
-function WorkStage({ project }: { project: ProjectId }) {
+export function WorkStage({ project }: { project: ProjectId }) {
   const { device } = products[project];
   return (
     <span className="wb-stage" aria-hidden="true">

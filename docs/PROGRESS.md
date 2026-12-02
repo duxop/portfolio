@@ -402,3 +402,90 @@
 **Checked:** format, lint, typecheck, 27 tests and the build pass. The dialog at 1414 px and 360 px.
 
 **Found, not fixed:** on the live home film, the WORK dock covers the end of the headline between about 430 and 540 px wide. At 430 px (iPhone Pro Max and Plus) it touches "deploy."; at 540 px it covers "from". At 390 px and 500 px the headline is clear.
+
+## 2026-12-02: The terminal page stops growing, and the film ends on a work index
+
+**Fixed:** on `/terminal`, the page grew with the log, so the page scrolled as well as the terminal. The input's screen-reader label is positioned absolutely, and nothing above it was positioned, so it sat under the last line in the page itself. `.tm-screen` is now `position: relative`. In Chrome, 5 commands (88 lines) took the page from 1393 px to 2112 px tall before the fix; after it, the page stays 1393 px tall, and 844 px on a 390 px phone.
+
+**Built** (ADR 0031, design round 8):
+
+- **The film's end:** the stack spreads over the middle of the stage, an AI row (Claude Code, ChatGPT) lands above Frontend and strikes on, and the tools fall away. The film is 34.8 s long.
+- **The work index:** the three names on the left and the picked project's screen on the right. The names take turns, one 8 s screen loop each. A hover or keyboard focus picks a name and holds the turn.
+- **The lift from the index:** the screen grows until it fills the window, then the project's colour. Back and "← All work" land on the index with that project picked.
+- **The capsule stays** at the foot of the screen; `work-morph.tsx` is deleted.
+- **The résumé** lists "AI Tools: Claude Code, ChatGPT", in `resume.tex` (build-in-public) and `content/resume.ts`. It still fits one page.
+
+**Checked:** format, lint, typecheck, tests and the build. In Chrome at 360, 768, 1024, 1280, 1414 and 2560 px wide, and with reduced motion (the static index). The turn from Crusher ERP to ClinicXpert after 8 s; a lift in from the screen and from a name, and Back to the index with the same project picked.
+
+**Then, from the owner's first look on the laptop:**
+
+- **Scroll steps:** autoplay rests on Crusher ERP; each screen of scrolling moves to the next project, and after Shelfstack the page goes on to the proof strip. The film is 49 s and 864svh.
+- **The worlds' stills** behind the index, changing with the project; they load once the film has ended.
+- **No ruler** and no "Skip to the work" while the index is on.
+- **The phone's lift:** the phone grows until it fits the window, then the colour opens out from it. A plain zoom had cut its screen into a blurred slice.
+
+**Checked:** at 1414 px, one screen of scrolling at a time: Crusher ERP, ClinicXpert, Shelfstack, then the proof strip, and back up to ClinicXpert. A fresh visit's autoplay rests at 34.1 s on Crusher ERP. The phone's lift into Shelfstack, frame by frame. The index at 360 and 2560 px.
+
+**Then, from the owner's second look:**
+
+- **The tools' exit:** they streak into the middle of the first project's screen, each with a trail in its own colour. Their glow gathers there and the screen comes in out of it; the names follow.
+- **A line over the stack,** "The tools I build with", once AI has lit.
+- **The heading** "selected work" at the size of the chapter headings, with "Step into any one" under it in readable type.
+- **The phone** in the index stands as tall as the screen's column. Its shadow had been cut into a hard edge by its box; now it shows.
+- The film is 51.4 s and 906svh; autoplay rests at 36.4 s.
+
+**Checked:** at 1414 px, the end frame by frame (the line, the streaks, the glow, the screen, the names), the phone's lift and Back onto Shelfstack. The end at 360, 768 and 2560 px, and the static page with reduced motion. The streaks' target matches the screen's middle within 2 px at 2560.
+
+**Then, from the owner's third look (ADR 0032):**
+
+- **Checkpoints.** The film rests only between moves. If a scroll rests inside one, the film goes on to its end in the direction of the scroll, or back to its start, in 0.9 s at most. A pause or a hold also finishes its move. Build's Frontend row lands at 0.22 s steps, so Build's tools finish before Ship.
+- **More scroll, same autoplay.** 1178svh (was 906svh); autoplay keeps its seconds.
+- **The picture eases to the scroll** over about 0.3 s, so a flick plays its moves.
+- **The ruler's chapter buttons** land just before the chapter's start.
+- **The work index picks only on scroll or click.** No hover pick and no 8 s turns. A click on a name picks it and scrolls to its step. The picked project shows "The making of {name} →".
+
+**Checked:** at 1414 px, a scroll rested at 35 s going up settles at 34 s, at 34.6 s going down at 36.2 s, at 17.5 s going up at 15 s, at 18.5 s going down at 20.05 s (before the row change), and at 23 s (a gap) it stays. A pause at 16.2 s rests at 19.87 s, in Build. The chapter buttons land in Ship, Build and Run. On the index, a hover picks nothing, a click on Shelfstack picks only Shelfstack (no ClinicXpert on the way) and scrolls to 46.4 s, and the next scroll goes on from there. The link lifts into ClinicXpert. At 360 px the link fits; with reduced motion a click picks without scrolling.
+
+**Résumé PDF:** the owner copied the rebuilt PDF (with "AI Tools: Claude Code, ChatGPT", still one page) into `public/shivam-sangwan-resume.pdf` and `build-in-public/jobs/resume.pdf`.
+
+**Dropped (2026-12-02):** the terminal in the index. The owner decided against it.
+
+**Then, from the owner's fourth look (ADR 0033):**
+
+- **The heading** is a small label, "Selected work", with "Step into any one" on its right and a thin rule under them. The names hang from the rule, 15% larger.
+- **The lift** from a laptop or a monitor grows the screen to 70% of the window's width, then opens the project's colour out of it, as the phone's lift does.
+- **The move from the stack to the index** is still open: the four calm options of Round 9 were "very basic". Round 10 of the design history has five new concepts, waiting for the owner's pick.
+
+**Large screens (ADR 0034),** from the owner's look at a 27-inch screen:
+
+- **The header** spans the whole width; its ends line up with the ruler and the dock.
+- **Type** grows on large screens: 16 px up to 1920 px, 19 px at about 2560 px. Text, spacing and section widths grow with it.
+- **A project's chapters** put the picture in the middle of its column, larger from 1920 px, so the right side is no longer empty.
+- **The footer's line** sits above the work bar, which had covered the email.
+
+**Checked:** at 2560 × 1440, home's opening, Read, the index and the contact; the Crusher ERP chapters Observe and Build. At 1414 px the index (label and names), the lift into ClinicXpert frame by frame (the monitor grows to about 70%, then the colour opens out of its screen), and the footer. On a 390 px phone, the footer. Format, lint, typecheck, 27 tests and the build pass.
+
+**The stack becomes the app (ADR 0035),** the owner's pick from Round 10:
+
+- At the film's end each tool gets a card. The cards fly into Crusher ERP's laptop, grow into the parts of its screen and turn white. Each part of the real screen shows as its card lands, and the screen's light fills in last. The streak and the glow are gone.
+- Autoplay rests on the index at 37.1 s (was 36.4 s). The film is 52.1 s and 1194svh, so the scroll per second is the same.
+- `home/stack-build.tsx` measures the 18 parts and gives each its time.
+
+**Checked:** frame by frame at 1414 × 876, 2560 × 1440, 768 px, a 390 px and a 360 px phone; with reduced motion the index stands as before.
+
+**A slower stack move and a quiet end (ADR 0036),** from the owner's look at ADR 0035:
+
+- The stack-to-app move has twice the scroll (142svh); autoplay still plays it in 3.1 s. The film's scroll is 1265svh.
+- A scroll that stops in the move finishes it at autoplay's pace, not in 0.9 s.
+- The "Click to play" mark waits until the film stands still. A click in the last move lets the film rest on the index; a click on the index at rest does nothing.
+
+**Checked** in Chrome at 1414 × 876: autoplay crosses the move in 3.1 s; a scroll left at 35 s finishes at autoplay's pace (2 s to 37 s); a click at 34.6 s shows no mark and rests on the index with Replay; a click on the index changes nothing; a click at 15.4 s shows the mark only when the picture stops at 19.87 s.
+
+**Round corners and an instant Back (ADR 0037):**
+
+- The lift's colour keeps round corners as it opens, from the index, the work bar and the pop-up, and the way back starts from the same shape.
+- Back from a project no longer scrolls smoothly from the top of the film under the colour. That scroll had passed Crusher ERP's step, so the index showed ClinicXpert, then Crusher ERP, then ClinicXpert.
+
+**Checked** in Chrome at 1414 × 876: the lift into ClinicXpert, slowed to 35%, frame by frame; Back from ClinicXpert lands at once on its step with ClinicXpert picked throughout; "← All work" picks ClinicXpert before the colour shrinks.
+
+- Then smaller (ADR 0037): the owner found a quarter of the window too round. The corners are now about 48 px on a laptop and 24 px on a phone, from the moment the colour shows until it fills the window. Checked slowed down into ClinicXpert at 1414 × 876.

@@ -1,12 +1,10 @@
 import { ProductScreen } from '@/components/home/work-boxes';
 import { LiftLink } from '@/components/lift';
-import { WorkMorph } from '@/components/work-morph';
 import { projects, workBar } from '@/content/home';
 
 // The work bar (ADR 0022): the projects, always in reach at the foot of the screen. A hover or
 // keyboard focus opens it on a desktop; a tap opens it as a native popover, which closes on a tap
-// outside or Escape. When the film's work boxes come up, its capsule grows into them, and they
-// shrink back into it when they leave (work-morph.tsx), so the work never shows twice.
+// outside or Escape. It stays in place at the film's end, under the work index (ADR 0031).
 
 /** The work bar: a pill with each project's name that opens into a card per project. */
 export function WorkBar() {
@@ -38,7 +36,6 @@ export function WorkBar() {
           ))}
         </ul>
       </div>
-      <WorkMorph />
       <button type="button" popoverTarget="work-bar" className="wbar-pill">
         <span className="wbar-label">{workBar.label}</span>
         {projects.map((p) => (

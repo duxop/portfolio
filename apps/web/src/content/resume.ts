@@ -121,6 +121,7 @@ export const resume = {
         'CI-enforced invariants',
       ],
     },
+    { group: 'AI Tools', items: ['Claude Code', 'ChatGPT'] },
   ],
   achievements: [
     '**500+ DSA problems**; LeetCode Global Rank **1609/22070** (Biweekly 95); **30+ Codeforces contests**, max rating **1220**.',
