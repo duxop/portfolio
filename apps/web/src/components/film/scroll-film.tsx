@@ -11,12 +11,22 @@ import { useReducedMotion } from '@/lib/client-state';
 // layout and nothing here runs.
 //
 // Autoplay is for the first time through (ADR 0017). A click on the film holds it for 10 s so it
-// can be read, and a second click lets it go on. Once the film has reached its end, by autoplay
-// or by scrolling, it stays where the visitor puts it; it plays again only from the very top.
+// can be read, and a second click lets it go on; a click on a paused or ended film plays it. While
+// it stands still, a sign in the middle says so (.film-resume).
+//
+// A pause or a hold shows at once, but the film stops between moves, never in one (ADR 0029). The
+// film's moves are short beats (data-tl windows of 0.7 s at most, with still gaps between them), so
+// the move under way finishes at its own pace and the film stops after it. If no still gap comes
+// within FINISH_S (a stretch not yet cut into beats), it stops at once. Changes from data-at and
+// chapter starts are CSS transitions: they finish by themselves, so they never hold a stop back.
+//
+// Once the film has reached its end, by autoplay or by scrolling, it stays where the visitor puts
+// it; it plays again from the very top, or from where it is on a click.
 //
 // The engine writes state onto the <section> for the CSS to use:
 //   data-ch      the chapter playing          data-end     the film has reached its end
 //   data-paused  the visitor paused it        data-held    a click is holding it
+//   data-autoplay  autoplay is moving the page (work-morph.tsx ignores those scrolls)
 //   --p          progress, 0 to 1             --r          the rail's scale, chapter by chapter
 //   [data-chapter] children get data-active on their chapter
 //   [data-at]      children get data-on once progress passes their value (scrubs both ways)
@@ -29,10 +39,13 @@ const INPUT_HOLD_MS = 1600;
 const CLICK_HOLD_MS = 10_000;
 /** Back at the very top after the film has played: a short beat, then it plays again. */
 const REPLAY_HOLD_MS = 1200;
+/** A stop lets the move under way finish if it ends within this many film seconds. */
+const FINISH_S = 0.8;
 /** Clicks on these do their own job and don't hold the film. */
 const INTERACTIVE = 'a, button, input, select, textarea, label, summary, dialog, [role="button"]';
 
 type Mode = 'playing' | 'paused' | 'done';
+type Stop = 'pause' | 'hold';
 type Vars = CSSProperties & Record<`--${string}`, number>;
 
 type Props = {
@@ -55,6 +68,21 @@ type Props = {
   children: ReactNode;
 };
 
+/** Rounded play, pause and replay marks, drawn in the text colour. */
+function PlayIcon({ shape }: { shape: 'play' | 'pause' | 'replay' }) {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="currentColor">
+      {shape === 'pause' ? (
+        <path d="M3 1.5h1.5a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V2a.5.5 0 0 1 .5-.5zm4.5 0H9a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-.5.5H7.5A.5.5 0 0 1 7 10V2a.5.5 0 0 1 .5-.5z" />
+      ) : shape === 'replay' ? (
+        <path d="M6 1.5a4.5 4.5 0 1 1-4.3 3.2l1.4.5A3 3 0 1 0 6 3v1.8L3 2.3 6 0z" />
+      ) : (
+        <path d="M3.5 1.9a.6.6 0 0 1 .9-.5l6.1 4.1a.6.6 0 0 1 0 1l-6.1 4.1a.6.6 0 0 1-.9-.5z" />
+      )}
+    </svg>
+  );
+}
+
 export function ScrollFilm({
   labelledBy,
   rail,
@@ -74,6 +102,8 @@ export function ScrollFilm({
   const hold = useRef(0);
   /** A hold asked for from an event handler, in ms; the frame loop turns it into a deadline. */
   const holdRequest = useRef(0);
+  /** A stop asked for from an event handler; the frame loop finds its still moment. */
+  const stopRequest = useRef<Stop | null>(null);
   const target = useRef<number | null>(null);
 
   const [chapter, setChapter] = useState(0);
@@ -108,6 +138,26 @@ export function ScrollFilm({
     let wasEnded = false;
     let held = false;
     let touching = false;
+    let auto = false;
+    /** Where a stop asked for lets the film come to rest. */
+    let stop: number | null = null;
+    /** The next still moment from p: outside every move, before the next chapter, within FINISH_S. */
+    const nextStill = (p: number) => {
+      let q = p;
+      for (let moved = true; moved;) {
+        moved = false;
+        for (const { a, b } of spans) {
+          if (a < q && q < b) {
+            q = b;
+            moved = true;
+          }
+        }
+      }
+      // chapterAt counts 0.001 before a chapter's start as inside it; stay clear of that.
+      const next = (starts.find((s) => s > p) ?? 1.002) - 0.002;
+      q = Math.min(q, next);
+      return (q - p) * duration <= FINISH_S ? q : p;
+    };
     hold.current = last + firstHold;
 
     const setModeNow = (m: Mode) => {
@@ -117,6 +167,16 @@ export function ScrollFilm({
     const release = () => {
       held = false;
       el.removeAttribute('data-held');
+    };
+    /** Pause the film, or hold it for CLICK_HOLD_MS from now. */
+    const halt = (then: Stop, now: number) => {
+      if (then === 'pause') {
+        setModeNow('paused');
+        return;
+      }
+      held = true;
+      hold.current = now + CLICK_HOLD_MS;
+      el.setAttribute('data-held', '');
     };
     const measure = () => {
       top = el.getBoundingClientRect().top + scrollY;
@@ -133,19 +193,29 @@ export function ScrollFilm({
       // A dialog over the film (the résumé, the work) holds it until it closes.
       if (document.querySelector('dialog[open]')) hold.current = Math.max(hold.current, now + 400);
       let p = clamp01((scrollY - top) / range);
+      const pinned = scrollY >= top - 1;
+      // The stop shows at once; the move under way plays on to its end.
+      if (stopRequest.current) {
+        halt(stopRequest.current, now);
+        stop = nextStill(p);
+        stopRequest.current = null;
+      }
       // Only once the stage is pinned: a film lower on the page waits for the visitor to reach it.
-      // Never under a finger: a phone drops the visitor's drag if the page moves beneath it.
-      if (
-        modeRef.current === 'playing' &&
+      // Never under a finger: a phone drops the visitor's drag if the page moves beneath it. A move
+      // finishing before a stop plays on through the pause or the hold.
+      const plays =
         !touching &&
-        now > hold.current &&
+        pinned &&
         p < 1 &&
-        scrollY >= top - 1
-      ) {
+        (stop !== null || (modeRef.current === 'playing' && now > hold.current));
+      if (plays !== auto) el.toggleAttribute('data-autoplay', (auto = plays));
+      if (plays) {
         target.current = (target.current ?? scrollY) + (range * dt) / (duration * 1000);
+        if (stop !== null) target.current = Math.min(target.current, top + stop * range);
         scrollTo({ top: target.current, behavior: 'instant' });
         p = clamp01((target.current - top) / range);
       }
+      if (stop !== null && (p >= stop - 1e-4 || !pinned)) stop = null;
       // However the visitor got there, the film has been seen: it rests until the very top.
       if (p >= 1 && modeRef.current !== 'done') setModeNow('done');
       if (modeRef.current === 'done' && scrollY <= top + 1) {
@@ -191,7 +261,9 @@ export function ScrollFilm({
       }
     };
     // Any input from the visitor hands them the wheel for a moment, never cutting a longer hold.
+    // A move finishing before a stop stops where it is.
     const onInput = () => {
+      stop = null;
       hold.current = Math.max(hold.current, performance.now() + INPUT_HOLD_MS);
       target.current = null;
     };
@@ -229,16 +301,19 @@ export function ScrollFilm({
       }
       // A click on the film itself holds it to be read; a second click lets it go on.
       if (!hit || !el.contains(hit) || hit.closest(INTERACTIVE)) return;
-      if (modeRef.current !== 'playing') return;
+      // A paused film plays on; so does one that has ended, from wherever the visitor scrolled it.
+      if (modeRef.current !== 'playing') {
+        setModeNow('playing');
+        hold.current = 0;
+        target.current = null;
+        return;
+      }
       if (held) {
         release();
         hold.current = 0;
         return;
       }
-      held = true;
-      hold.current = performance.now() + CLICK_HOLD_MS;
-      target.current = null;
-      el.setAttribute('data-held', '');
+      stopRequest.current = 'hold';
     };
 
     measure();
@@ -282,7 +357,7 @@ export function ScrollFilm({
   const togglePlay = () => {
     target.current = null;
     if (mode === 'playing') {
-      setMode('paused');
+      stopRequest.current = 'pause';
       return;
     }
     if (replay) {
@@ -293,6 +368,7 @@ export function ScrollFilm({
   };
   const playing = mode === 'playing';
   const playLabel = playing ? 'Pause the story' : replay ? 'Replay the story' : 'Play the story';
+  const playWord = playing ? 'Pause' : replay ? 'Replay' : 'Play';
 
   return (
     <section
@@ -300,7 +376,7 @@ export function ScrollFilm({
       aria-labelledby={labelledBy}
       data-ch={chapter}
       data-end={ended ? '' : undefined}
-      data-paused={mode === 'paused' && !ended ? '' : undefined}
+      data-paused={mode === 'paused' ? '' : undefined}
       className={`film ${className}`}
     >
       <div className="film-stage">
@@ -329,21 +405,8 @@ export function ScrollFilm({
           </div>
           <div className="film-rail-controls">
             <button type="button" onClick={togglePlay} aria-label={playLabel} className="film-play">
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 12 12"
-                aria-hidden="true"
-                fill="currentColor"
-              >
-                {playing ? (
-                  <path d="M2 1h3v10H2zM7 1h3v10H7z" />
-                ) : replay ? (
-                  <path d="M6 1.5a4.5 4.5 0 1 1-4.3 3.2l1.4.5A3 3 0 1 0 6 3v1.8L3 2.3 6 0z" />
-                ) : (
-                  <path d="M2.5 1l8 5-8 5z" />
-                )}
-              </svg>
+              <PlayIcon shape={playing ? 'pause' : replay ? 'replay' : 'play'} />
+              <span aria-hidden="true">{playWord}</span>
             </button>
             {skip && (
               <a href={skip.href} className="film-skip">
@@ -352,6 +415,15 @@ export function ScrollFilm({
             )}
           </div>
         </nav>
+        {/* The film stands still: a click anywhere on it plays it again (the rail's button is
+            the control for keyboards and screen readers). */}
+        <p className="film-resume" aria-hidden="true">
+          <span className="film-resume-mark">
+            <PlayIcon shape="play" />
+          </span>
+          <span className="film-resume-fine">Click to play</span>
+          <span className="film-resume-touch">Tap to play</span>
+        </p>
         {children}
       </div>
     </section>
