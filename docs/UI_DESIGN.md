@@ -42,6 +42,8 @@ All copy on it is draft; bracketed values are placeholders. Once approved, it re
 
 **Revision 2026-12-02, a film that says when it stands still** ([ADR 0029](adr/0029-film-says-when-it-stands-still.md)): the header's links end with "Terminal". The play control is a pill with its word (Play, Pause, Replay); on a desktop it sits on top of the ruler. While the film is paused or held, a play mark with "Click to play" shows in the middle of the screen, then fades to 40% after 3 s; a click anywhere on the film plays it. While it stands still, the home film keeps moving a little: the tools bob and twinkle, the steps and messages glow, the sheet's red cells blink, and the terminal's cursor blinks. The work boxes come in 1.4 s sooner, at 30.4 s of a 32.6 s film, and come up with the film, not after it. A pause or a click shows at once, and the film stops after the short move under way: its moves are beats of 0.7 s at most.
 
+**Revision 2026-12-02, the résumé** ([ADR 0030](adr/0030-resume-follows-the-pdf.md)): the on-screen résumé follows the PDF: one column with its sections in its order (Education, Experience, Projects, Achievements / Competitive Programming, Technical Skills), each entry set as in the PDF, and no role line or figures band. It keeps the world's colour: a washed header, icons on the contact items and section titles, dates and bullet dots in the accent, and each project in its own colour.
+
 ---
 
 ## 1. Principles

@@ -394,3 +394,11 @@
 **Then, the fetch card** (ADR 0027): the README becomes a fastfetch card in the Dracula colours (art, who I am, building software since 2022, BITS Pilani, the work, 1,331 commits on GitHub and 1,123 in the last 12 months, the lines), then the projects, the lines by language in a titled panel with gradient meters, the stack as logos and the socials as one row of logos (duxop repo, branch `feat/fetch-card`). `/terminal` now opens with the same card, which stacks on a phone. Checked: 2 new engine tests; Chrome at 1280 and 390 px; the README through GitHub's renderer at desktop and phone widths.
 
 **Then, a new tab icon** (ADR 0026): "s." in white with a coral full stop, on the colour field's indigo-to-amber, centred by its ink. It replaces the yellow "SS" on near-black. Checked: equal space above and below at 512 px; read at 16 px on a light and a dark Chrome tab bar.
+
+## 2026-12-01: The site's link on the résumé
+
+**Built:** the résumé header links buildwithshivam.in, in `resume.tex` (build-in-public) and in `content/resume.ts`, in the same order: phone, email and site, then LinkedIn and GitHub. The PDF is rebuilt with tectonic (still one page) and copied to `public/shivam-sangwan-resume.pdf`. The résumé dialog marks a plain web link with a drawn globe; before, every link that was not a phone, LinkedIn or GitHub got the envelope.
+
+**Checked:** format, lint, typecheck, 27 tests and the build pass. The dialog at 1414 px and 360 px.
+
+**Found, not fixed:** on the live home film, the WORK dock covers the end of the headline between about 430 and 540 px wide. At 430 px (iPhone Pro Max and Plus) it touches "deploy."; at 540 px it covers "from". At 390 px and 500 px the headline is clear.
